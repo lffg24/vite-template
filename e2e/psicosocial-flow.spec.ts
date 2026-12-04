@@ -208,6 +208,25 @@ test.describe("Flujos psicosociales críticos", () => {
     expect(tenantHeader).toBe("empresa-1");
   });
 
+  test("guardar asignación cierra el panel y el lápiz lleva a edición", async ({ page }) => {
+    await mockPsicologoSession(page, { initiallyAuthenticated: true });
+    await page.route(`${API_ORIGIN}/psicosocial/admin/empresas/empresa-1/aplicaciones/77`, (route) =>
+      fulfillJson(route, { ...applicationDetail, empleados: applicationDetail.empleados.map(emp => ({ ...emp, web_direct_assignment: { forma_asignada: "A", fecha_nacimiento: "1990-05-12", habilitado: true } })) }),
+    );
+    await page.route(`${API_ORIGIN}/psicosocial/access/aplicaciones/77/web-direct/participants`, async route => {
+      expect(route.request().postDataJSON()).toMatchObject({ empleado_id: 501, forma_asignada: "A", fecha_nacimiento: "1990-05-12" });
+      await fulfillJson(route, { ok: true, aplicacion_id: 77, empleado_id: 501, forma_asignada: "A" });
+    });
+    await page.goto("/psicosocial/empresas/empresa-1/aplicaciones/77");
+    await page.getByRole("button", { name: "Ver datos de Laura Gomez" }).click();
+    await page.getByRole("button", { name: "Guardar asignación" }).click();
+    await expect(page.getByRole("complementary", { name: "Datos de Laura Gomez" })).toHaveCount(0);
+    await expect(page.getByText("Formulario actualizado", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Ver datos de Laura Gomez" }).click();
+    await page.getByRole("button", { name: "Editar datos del colaborador" }).click();
+    await expect(page).toHaveURL(/\/psicosocial\/empleados\/501\?editar=1$/);
+  });
+
   test("detalle de aplicacion ajusta la tabla al ancho disponible con el menu abierto", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await mockPsicologoSession(page, { initiallyAuthenticated: true });

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   BriefcaseBusiness,
@@ -366,6 +366,7 @@ function EditBaseEmployeeModal({ perfil, onClose, onSaved }: { perfil: PsicoEmpl
             <BaseField label="Cédula *" error={errors.cedula}><TextInput value={form.cedula} onChange={(value) => update("cedula", value)} inputMode="numeric" /></BaseField>
             <AbrilDatePicker
               id="employee-birth-date"
+              initialMonth="2000-01-01"
               label="Fecha de nacimiento"
               value={form.fecha_nacimiento}
               min="1900-01-01"
@@ -421,7 +422,8 @@ export default function PsicoEmpleadoPerfilPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAppModal, setShowAppModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [editParams] = useSearchParams();
+  const [showEditModal, setShowEditModal] = useState(editParams.get("editar") === "1");
   const [tab, setTab] = useState<"perfil" | "aplicaciones">("perfil");
 
   useEffect(() => {

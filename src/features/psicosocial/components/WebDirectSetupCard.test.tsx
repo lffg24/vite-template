@@ -35,6 +35,17 @@ const employees = [{
 }];
 
 describe("WebDirectSetupCard", () => {
+  it("refresca el contador cuando cambia la asignación de colaboradores", async () => {
+    const { rerender } = render(<WebDirectSetupCard applicationId={7} employees={employees} />);
+    await waitFor(() => expect(getStatus).toHaveBeenCalledTimes(1));
+    getStatus.mockResolvedValue({ ok: true, configurado: true, activo: true, enlace_generado_en: null, datos_certificados_en: null, participantes_habilitados: 1, public_url: "https://example.com/ready" });
+    rerender(<WebDirectSetupCard applicationId={7} employees={[...employees]} />);
+    await waitFor(() => expect(getStatus).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: /Opciones de aplicación web/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Ver enlace y código QR/i }));
+    expect(await screen.findByText("1", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Requisitos para responder" })).toBeInTheDocument();
+  });
   it("genera enlace sin carga masiva ni colaboradores habilitados", async () => {
     getStatus.mockResolvedValue({ ok: true, configurado: false, activo: false, enlace_generado_en: null, datos_certificados_en: null, participantes_habilitados: 0 });
     vi.mocked(configureWebDirectAccess).mockResolvedValue({ ok: true, aplicacion_id: 7, participantes_habilitados: 0, public_url: "https://example.com/public/new-token" });

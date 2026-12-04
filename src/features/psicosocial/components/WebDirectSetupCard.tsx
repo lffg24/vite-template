@@ -37,6 +37,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   getWebDirectStatus,
   regenerateWebDirectAccess,
@@ -67,6 +68,7 @@ function formatGenerationDate(value: string | null): string {
 
 export function WebDirectSetupCard({
   applicationId,
+  employees,
   disabled = false,
   onParticipantsChanged,
 }: WebDirectSetupCardProps) {
@@ -97,7 +99,7 @@ export function WebDirectSetupCard({
 
   useEffect(() => {
     void loadStatus();
-  }, [loadStatus]);
+  }, [loadStatus, employees]);
 
   const openBulkUpload = () => {
     setMenuOpen(false);
@@ -130,6 +132,8 @@ export function WebDirectSetupCard({
         public_url: result.public_url,
       });
       setRegenerateOpen(false);
+      const refreshed = await getWebDirectStatus(applicationId);
+      setStatus((current) => current ? { ...current, participantes_habilitados: refreshed.participantes_habilitados } : current);
     } catch (reason) {
       setStatusError(reason instanceof Error ? reason.message : "No fue posible regenerar el enlace virtual.");
     } finally {
@@ -280,7 +284,7 @@ export function WebDirectSetupCard({
                   <section className="rounded-2xl border border-border bg-surface p-4" aria-labelledby="web-direct-info-title">
                     <h3 id="web-direct-info-title" className="font-heading font-black text-foreground">Información del enlace</h3>
                     <dl className="mt-3 space-y-2.5 text-sm">
-                      <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Users className="h-4 w-4" aria-hidden="true" /> Colaboradores habilitados</dt><dd className="font-bold text-foreground">{status?.participantes_habilitados ?? 0}</dd></div>
+                      <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Users className="h-4 w-4" aria-hidden="true" /> Colaboradores que pueden responder <TooltipProvider><Tooltip><TooltipTrigger asChild><button type="button" aria-label="Requisitos para responder" className="rounded-full text-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Info className="h-4 w-4" /></button></TooltipTrigger><TooltipContent className="max-w-xs">Cuenta a quienes tienen acceso habilitado, formulario A/B y fecha de nacimiento registrados, y aún no han enviado la aplicación. Sin formulario o fecha de nacimiento, el colaborador no podrá responder.</TooltipContent></Tooltip></TooltipProvider></dt><dd className="font-bold text-foreground">{status?.participantes_habilitados ?? 0}</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><CalendarClock className="h-4 w-4" aria-hidden="true" /> Fecha de generación</dt><dd className="text-right font-bold text-foreground">{formatGenerationDate(status?.enlace_generado_en ?? null)}</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Link2 className="h-4 w-4" aria-hidden="true" /> Tipo de acceso</dt><dd className="text-right font-bold text-foreground">Público, sin inicio de sesión</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Validación</dt><dd className="text-right font-bold text-foreground">Documento y fecha de nacimiento</dd></div>

@@ -4,6 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import { DatePicker } from "./DatePicker";
 
 describe("DatePicker compartido", () => {
+  it("abre en 2000 sin asignar una fecha ni limitar nacimientos anteriores", () => {
+    const onChange = vi.fn();
+    render(<DatePicker label="Nacimiento" min="1900-01-01" initialMonth="2000-01-01" onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /nacimiento/i }));
+    expect(screen.getByRole("grid", { name: "enero de 2000" })).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Mes anterior" }));
+    expect(screen.getByRole("grid", { name: "diciembre de 1999" })).toBeInTheDocument();
+  });
   it("ofrece cambio de mes y año y bloquea fechas anteriores al mínimo", () => {
     render(
       <DatePicker

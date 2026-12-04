@@ -43,6 +43,7 @@ export type DatePickerProps = {
   disabled?: boolean;
   required?: boolean;
   describedBy?: string;
+  initialMonth?: string;
 };
 
 /** Selector común de fecha para módulos actuales y futuros de ABRIL360. */
@@ -58,10 +59,11 @@ export function DatePicker({
   disabled = false,
   required = false,
   describedBy,
+  initialMonth,
 }: DatePickerProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  const initial = parseIso(value) ?? parseIso(min) ?? new Date();
+  const initial = parseIso(value) ?? parseIso(initialMonth) ?? parseIso(min) ?? new Date();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
 
