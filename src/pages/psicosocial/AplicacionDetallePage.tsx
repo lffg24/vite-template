@@ -2095,6 +2095,7 @@ export default function AplicacionDetallePage() {
                     id="detail-web-birth-date"
                     label="Fecha de nacimiento"
                     value={detailBirthDate}
+                    min="1900-01-01"
                     onChange={(value) => {
                       setDetailBirthDate(value);
                       setDetailAssignmentError(null);
@@ -2330,6 +2331,7 @@ export default function AplicacionDetallePage() {
                       id="new-employee-web-birth-date"
                       label="Fecha de nacimiento"
                       value={employeeForm.fecha_nacimiento}
+                      min="1900-01-01"
                       onChange={(value) =>
                         updateEmployeeForm("fecha_nacimiento", value)
                       }

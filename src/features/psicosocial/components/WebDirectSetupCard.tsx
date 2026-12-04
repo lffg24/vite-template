@@ -40,6 +40,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import {
   getWebDirectStatus,
   regenerateWebDirectAccess,
+  configureWebDirectAccess,
   type WebDirectStatusResponse,
 } from "@/features/psicosocial/api/psicoAccessService";
 import type { AplicacionDetalleEmpleado } from "@/features/psicosocial/api/psicoAdminService";
@@ -114,7 +115,9 @@ export function WebDirectSetupCard({
     setRegenerating(true);
     setStatusError(null);
     try {
-      const result = await regenerateWebDirectAccess(applicationId);
+      const result = status?.activo
+        ? await regenerateWebDirectAccess(applicationId)
+        : await configureWebDirectAccess(applicationId, []);
       setPublicUrl(result.public_url);
       setCopied(false);
       setStatus({
@@ -190,13 +193,13 @@ export function WebDirectSetupCard({
           </button>
           <button
             type="button"
-            disabled={!active || statusLoading}
-            onClick={openAccessDetails}
+            disabled={disabled || statusLoading || regenerating}
+            onClick={active ? openAccessDetails : () => { setMenuOpen(false); setAccessOpen(true); void regenerate(); }}
             className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              <strong className="block text-sm text-foreground">Ver enlace y código QR</strong>
+              <strong className="block text-sm text-foreground">{active ? "Ver enlace y código QR" : "Generar enlace y código QR"}</strong>
               <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">Copia, descarga o regenera el acceso público.</span>
             </span>
           </button>
@@ -288,14 +291,14 @@ export function WebDirectSetupCard({
 
                 <div className="flex gap-3 rounded-2xl border border-info/25 bg-info/5 p-3 text-sm leading-5 text-foreground-soft">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-info" aria-hidden="true" />
-                  <p><strong className="block text-foreground">Importante</strong>Si regeneras el enlace, el anterior dejará de funcionar. Comparte el nuevo acceso con quienes aún no hayan completado la aplicación.</p>
+                  <p><strong className="block text-foreground">Importante</strong>Solo pueden responder los colaboradores con formulario y fecha de nacimiento registrados. Si regeneras el enlace, el anterior dejará de funcionar.</p>
                 </div>
               </>
             ) : (
               <section className="grid gap-5 rounded-2xl border border-info/25 bg-info/5 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div>
-                  <h3 className="font-heading text-lg font-black text-foreground">El acceso está activo</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Este enlace fue creado antes de habilitar su consulta segura. Regénéralo una sola vez para poder verlo, copiarlo y descargar su QR desde aquí.</p>
+                  <h3 className="font-heading text-lg font-black text-foreground">{regenerating ? "Generando acceso…" : "Acceso de la aplicación"}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Genera el enlace para compartir la aplicación. Cada colaborador necesita su formulario y fecha de nacimiento registrados para poder responder.</p>
                   <Button type="button" className="mt-4" disabled={disabled || regenerating} onClick={() => setRegenerateOpen(true)}><RefreshCw aria-hidden="true" /> Habilitar consulta del enlace</Button>
                 </div>
                 <Illustration name="psicoWebCompartirQr" size="sm" className="mx-auto w-32" />

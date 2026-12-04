@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getWebDirectStatus,
   regenerateWebDirectAccess,
+  configureWebDirectAccess,
 } from "@/features/psicosocial/api/psicoAccessService";
 
 import { WebDirectSetupCard } from "./WebDirectSetupCard";
@@ -11,6 +12,7 @@ import { WebDirectSetupCard } from "./WebDirectSetupCard";
 vi.mock("@/features/psicosocial/api/psicoAccessService", () => ({
   getWebDirectStatus: vi.fn(),
   regenerateWebDirectAccess: vi.fn(),
+  configureWebDirectAccess: vi.fn(),
   previewWebDirectBulkImport: vi.fn(),
   importWebDirectBulkParticipants: vi.fn(),
 }));
@@ -33,6 +35,17 @@ const employees = [{
 }];
 
 describe("WebDirectSetupCard", () => {
+  it("genera enlace sin carga masiva ni colaboradores habilitados", async () => {
+    getStatus.mockResolvedValue({ ok: true, configurado: false, activo: false, enlace_generado_en: null, datos_certificados_en: null, participantes_habilitados: 0 });
+    vi.mocked(configureWebDirectAccess).mockResolvedValue({ ok: true, aplicacion_id: 7, participantes_habilitados: 0, public_url: "https://example.com/public/new-token" });
+    render(<WebDirectSetupCard applicationId={7} employees={employees} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Opciones de aplicación web/i }));
+    const generate = await screen.findByRole("button", { name: /Generar enlace y código QR/i });
+    await waitFor(() => expect(generate).toBeEnabled());
+    fireEvent.click(generate);
+    expect(await screen.findByDisplayValue(/new-token/)).toBeInTheDocument();
+    expect(configureWebDirectAccess).toHaveBeenCalledWith(7, []);
+  });
   beforeEach(() => {
     getStatus.mockReset();
     regenerate.mockReset();
