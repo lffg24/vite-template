@@ -2091,3 +2091,101 @@ describe("el núcleo es uno solo", () => {
     ).toEqual([]);
   });
 });
+
+/**
+ * Reutilizar antes de construir, comprobado y no solo escrito.
+ *
+ * Las instrucciones (`AGENTS.md`, las skills) piden buscar en el kit y, si falta
+ * una pieza, crearla en `shared/ui` y sumarla al catálogo en el mismo cambio.
+ * Nadie lo comprobaba. Estas guardias sí: una pieza nueva sin catálogo, sin
+ * fila en la guía o sin cabecera falla, y una pantalla que se dibuja su propia
+ * gráfica también. Las listas son deuda anterior y solo pueden menguar.
+ */
+describe("el kit se mantiene al día", () => {
+  const PIEZAS = TODOS.map(comoRuta).filter(
+    (r) => r.startsWith("shared/ui/") && r.endsWith(".tsx"),
+  );
+  const fuente = (r: string) => readFileSync(join(RAIZ, r), "utf-8");
+  const catalogo = TODOS.filter((r) => comoRuta(r).startsWith("pages/dev/"))
+    .map((r) => readFileSync(r, "utf-8"))
+    .join("\n");
+  const guia = readFileSync(join(process.cwd(), "docs/GUIA_UI_KIT.md"), "utf-8");
+
+  const sinCatalogo = (r: string) => !new RegExp(r.replace(/\.tsx$/, "") + "(?![A-Za-z0-9_/])").test(catalogo);
+  const sinGuia = (r: string) =>
+    !new RegExp(`(?<![A-Za-z0-9_])${r.split("/").pop()!.replace(/\.tsx$/, "")}(?![A-Za-z0-9_])`).test(guia);
+  const sinCabecera = (r: string) => !/^\s*(\/\/|\/\*)/.test(fuente(r));
+
+  const DEUDA_CATALOGO: string[] = [
+    "shared/ui/Autorizaciones.tsx",
+    "shared/ui/BotonVolver.tsx",
+    "shared/ui/CabeceraParticipante.tsx",
+    "shared/ui/CodigoQr.tsx",
+    "shared/ui/Escena.tsx",
+    "shared/ui/ListaOrdenable.tsx",
+    "shared/ui/Panel.tsx",
+    "shared/ui/TransicionDePagina.tsx",
+    "shared/ui/illustration/IllustratedEmptyState.tsx",
+    "shared/ui/illustration/IllustratedFormSheet.tsx",
+    "shared/ui/illustration/IllustratedHero.tsx",
+    "shared/ui/illustration/Illustration.tsx",
+    "shared/ui/illustration/IllustrationSurface.tsx",
+    "shared/ui/tablero/AvatarPersona.tsx",
+    "shared/ui/tablero/DialogoTransicion.tsx",
+    "shared/ui/tablero/IndicadorPrioridad.tsx",
+    "shared/ui/tablero/ListaTareas.tsx",
+    "shared/ui/tablero/PanelTarea.tsx",
+    "shared/ui/tablero/Tablero.tsx",
+    "shared/ui/tablero/TarjetaTarea.tsx",
+    "shared/ui/tablero/VistaTareas.tsx",
+  ];
+  const DEUDA_GUIA: string[] = [
+    "shared/ui/Autorizaciones.tsx",
+    "shared/ui/Ayuda.tsx",
+    "shared/ui/BotonVolver.tsx",
+    "shared/ui/CabeceraParticipante.tsx",
+    "shared/ui/CodigoQr.tsx",
+    "shared/ui/DialogoConfirmacion.tsx",
+    "shared/ui/Escena.tsx",
+    "shared/ui/FiltroChips.tsx",
+    "shared/ui/ListaOrdenable.tsx",
+    "shared/ui/TransicionDePagina.tsx",
+    "shared/ui/illustration/IllustratedEmptyState.tsx",
+    "shared/ui/illustration/IllustratedFormSheet.tsx",
+    "shared/ui/illustration/IllustratedHero.tsx",
+    "shared/ui/tablero/AvatarPersona.tsx",
+    "shared/ui/tablero/IndicadorPrioridad.tsx",
+    "shared/ui/tablero/ListaTareas.tsx",
+    "shared/ui/tablero/PanelTarea.tsx",
+    "shared/ui/tablero/Tablero.tsx",
+    "shared/ui/tablero/TarjetaTarea.tsx",
+  ];
+  const DEUDA_CABECERA: string[] = [
+    "shared/ui/BotonAccion.tsx",
+    "shared/ui/CabeceraParticipante.tsx",
+    "shared/ui/DatePicker.tsx",
+    "shared/ui/illustration/IllustratedFormSheet.tsx",
+    "shared/ui/illustration/IllustratedHero.tsx",
+    "shared/ui/illustration/Illustration.tsx",
+    "shared/ui/illustration/IllustrationSurface.tsx",
+  ];
+
+  it.each([
+    ["está en el catálogo `/ui-kit`", sinCatalogo, DEUDA_CATALOGO],
+    ["está en docs/GUIA_UI_KIT.md", sinGuia, DEUDA_GUIA],
+    ["empieza explicando qué es y por qué existe", sinCabecera, DEUDA_CABECERA],
+  ])("toda pieza de shared/ui %s", (_regla, incumple, deuda) => {
+    const hoy = PIEZAS.filter(incumple).sort();
+    expect(hoy, "Una pieza nueva se suma al catálogo y a la guía en el mismo cambio").toEqual([...deuda].sort());
+  });
+
+  it("las pantallas no dibujan sus propias gráficas", () => {
+    const culpables = DENTRO_DEL_PERIMETRO.filter((ruta) =>
+      /<svg\b|from ["'](recharts|chart\.js|react-chartjs-2|d3[\w-]*)["']|conic-gradient/.test(contenido(ruta)),
+    ).map(comoRuta);
+    expect(
+      culpables,
+      "Las gráficas salen de `@/shared/ui/reporte`. Si falta una forma, se crea allí.",
+    ).toEqual([]);
+  });
+});

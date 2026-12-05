@@ -11,6 +11,12 @@ Aplica a Codex, Claude y cualquier agente que edite este repositorio.
 3. La skill `abril360-ui-kit` (`.agents/skills/` o `.claude/skills/`) resume
    las leyes; las comprueba `src/shared/ui/nucleo.test.ts`.
 
+## Reportes y dashboards
+
+Carga la skill `abril360-reportes-dashboards` (`.agents/skills/` o
+`.claude/skills/`) antes de crear o modificar un reporte, tablero, indicador o
+gráfica. Las gráficas salen de `src/shared/ui/reporte`.
+
 ## Verificación mínima
 
 ```
