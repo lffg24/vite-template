@@ -891,6 +891,12 @@
   .desplegable-casa select::picker-icon {
     display: none;
   }
+  /* El control tiene alto fijo: un valor largo en una caja angosta se recorta,
+     no se parte en dos líneas que se salen del borde. */
+  .desplegable-casa select {
+    overflow: hidden;
+    white-space: nowrap;
+  }
   .desplegable-casa select::picker(select) {
     margin-top: 0.375rem;
     padding: 0.375rem;
@@ -921,6 +927,7 @@
     }
   }
   .desplegable-casa select option {
+    white-space: normal;
     display: flex;
     align-items: center;
     gap: 0.5rem;
