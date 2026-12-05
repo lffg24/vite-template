@@ -61,7 +61,7 @@ function ultimoMes(datos: ResumenResultadosCx): Hallazgo | null {
   if (antes === ahora) return null;
   return {
     clave: "tendencia",
-    titulo: `${escribirMes(ultimo.mes)} quedó por ${ahora > antes ? "encima" : "debajo"} de ${escribirMes(anterior.mes)}`,
+    titulo: `${NOMBRE_INDICADOR[tipo]} de ${escribirMes(ultimo.mes)} quedó por ${ahora > antes ? "encima" : "debajo"} del de ${escribirMes(anterior.mes)}`,
     evidencia:
       `${NOMBRE_INDICADOR[tipo]} ${escribirIndicador(tipo, ahora)} (n=${ultimo.indicador.n}) frente a ` +
       `${escribirIndicador(tipo, antes)} (n=${anterior.indicador.n}). Sin prueba de significancia.`,

@@ -48,7 +48,7 @@ export const GRUPOS_NPS: { clave: GrupoNpsCx; nombre: string; rango: string; ton
 ];
 
 const FECHA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Bogota" });
-const MES = new Intl.DateTimeFormat("es-CO", { month: "short", year: "2-digit", timeZone: "UTC" });
+const MES = new Intl.DateTimeFormat("es-CO", { month: "short", timeZone: "UTC" });
 
 /** `AAAA-MM-DD` o fecha con hora, escrita para Colombia. */
 export function escribirFecha(valor: string | null | undefined): string {
@@ -56,6 +56,7 @@ export function escribirFecha(valor: string | null | undefined): string {
   return FECHA.format(new Date(valor.length === 10 ? `${valor}T12:00:00-05:00` : valor));
 }
 
+/** «nov 2026»: el formato corto de es-CO escribe «nov de 26», que se lee como un día. */
 export function escribirMes(mes: string): string {
-  return MES.format(new Date(`${mes}-15T12:00:00Z`));
+  return `${MES.format(new Date(`${mes}-15T12:00:00Z`)).replace(".", "")} ${mes.slice(0, 4)}`;
 }

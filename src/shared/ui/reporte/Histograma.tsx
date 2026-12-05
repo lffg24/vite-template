@@ -28,11 +28,11 @@ export function Histograma({
       <div aria-hidden="true" className="flex items-end gap-1">
         {barras.map((b) => (
           <div key={b.clave} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-            <span className="text-xs tabular-nums text-rel-dark">{b.valor}</span>
-            <span className="flex h-28 w-full items-end">
+            <span className="flex h-32 w-full flex-col items-center justify-end gap-1">
+              <span className="text-xs tabular-nums text-rel-dark">{b.valor}</span>
               <span
                 className={cn("w-full rounded-t-sm", RELLENO_TONO[b.tono ?? "marca"])}
-                style={{ height: `${(b.valor / maximo) * 100}%` }}
+                style={{ height: `${(b.valor / maximo) * 80}%` }}
               />
             </span>
             <span className="text-xs tabular-nums text-rel-muted">{b.etiqueta}</span>
