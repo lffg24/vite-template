@@ -145,7 +145,7 @@ export default function ResultadosCxPage() {
       <label className="grid min-w-0 gap-1 text-xs font-semibold text-rel-muted" htmlFor={`f-${claveId}`}>
         {NOMBRE_DIMENSION[dimension]}
         <Desplegable id={`f-${claveId}`} value={filtros[claveId] ?? ""} onChange={(e) => cambiar({ [claveId]: e.target.value })}>
-          <option value="">Todo</option>
+          <option value="">Sin filtrar</option>
           {(opciones.current?.[dimension] ?? []).map(([id, nombre]) => (
             <option key={id} value={id}>{nombre}</option>
           ))}
@@ -215,7 +215,7 @@ export default function ResultadosCxPage() {
         <label className="grid min-w-0 gap-1 text-xs font-semibold text-rel-muted" htmlFor="f-indicador">
           Indicador
           <Desplegable id="f-indicador" value={filtros.tipo_indicador ?? ""} onChange={(e) => cambiar({ indicador: e.target.value })}>
-            <option value="">Principal disponible</option>
+            <option value="">Automático</option>
             {indicadores.current.map((tipo) => (
               <option key={tipo} value={tipo}>{NOMBRE_INDICADOR[tipo]}</option>
             ))}
