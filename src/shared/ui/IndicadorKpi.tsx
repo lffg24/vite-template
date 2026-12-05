@@ -8,8 +8,14 @@
 //
 // El tono es semántico por la misma regla que `Pill`: el azulejo rojo lo lleva
 // lo vencido, no lo que se quiera destacar.
+//
+// `variacion` y `accion` son opcionales y no cambian a quien no las pasa. La
+// variación se dice con flecha Y texto: «+8,2 puntos frente a …», nunca solo
+// con color, y la dirección «favorable» la decide quien conoce el indicador
+// (en CES bajar es mejorar).
 
 import type { LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -23,6 +29,8 @@ export function IndicadorKpi({
   icono,
   tono = "marca",
   visual,
+  variacion,
+  accion,
   className,
 }: {
   etiqueta: string;
@@ -32,8 +40,13 @@ export function IndicadorKpi({
   tono?: TonoAzulejo;
   /** En lugar del azulejo, p. ej. un `AnilloProgreso`. */
   visual?: ReactNode;
+  /** Cambio frente a una referencia. `texto` debe nombrar la referencia. */
+  variacion?: { texto: string; sentido: "sube" | "baja" | "igual"; favorable?: boolean };
+  /** Llevar al detalle que explica la cifra. */
+  accion?: { etiqueta: string; alActivar: () => void };
   className?: string;
 }) {
+  const Flecha = variacion?.sentido === "sube" ? ArrowUpRight : variacion?.sentido === "baja" ? ArrowDownRight : ArrowRight;
   return (
     <div
       className={cn(
@@ -48,6 +61,26 @@ export function IndicadorKpi({
           {valor}
         </p>
         {contexto ? <p className="text-xs text-rel-muted">{contexto}</p> : null}
+        {variacion ? (
+          <p
+            className={cn(
+              "mt-1 flex items-start gap-1 text-xs font-semibold",
+              variacion.favorable === undefined ? "text-rel-muted" : variacion.favorable ? "text-rel-success" : "text-rel-danger"
+            )}
+          >
+            <Flecha aria-hidden="true" className="h-4 w-4 shrink-0" />
+            {variacion.texto}
+          </p>
+        ) : null}
+        {accion ? (
+          <button
+            type="button"
+            onClick={accion.alActivar}
+            className="mt-1 min-h-11 rounded-rel-control text-xs font-semibold text-rel-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-rel-primary"
+          >
+            {accion.etiqueta}
+          </button>
+        ) : null}
       </div>
     </div>
   );

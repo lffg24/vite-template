@@ -190,6 +190,7 @@ export function TablaDatos<T>({
   cargando = false,
   vacio,
   escenaVacio = "ninguna",
+  pieSoloSiExcede = false,
 }: {
   filas: T[];
   columnas: ColumnaTabla<T>[];
@@ -227,6 +228,12 @@ export function TablaDatos<T>({
    * intensidad por superficie y ahí es baja—.
    */
   escenaVacio?: IllustrationName | "ninguna";
+  /**
+   * Para las tablas de un reporte: tres sedes o cinco meses no necesitan una
+   * barra de paginación. Solo aplica cuando pagina el cliente y todo cabe; por
+   * omisión el pie se sigue pintando siempre, que es lo correcto en un listado.
+   */
+  pieSoloSiExcede?: boolean;
 }) {
   const [ordenPropio, setOrdenPropio] = useState<Orden | null>(
     ordenInicial ? { clave: ordenInicial.clave, direccion: ordenInicial.direccion ?? "asc" } : null
@@ -418,7 +425,7 @@ export function TablaDatos<T>({
          como `pie` y no como hijo para que no se desplace de lado con las
          columnas en una tabla ancha. */
       pie={
-        cursor ? (
+        pieSoloSiExcede && !servidor && filas.length <= tamanoPaginaInicial ? null : cursor ? (
           <CursorPagination
             page={cursor.pagina}
             mostrados={cargando ? undefined : visibles.length}

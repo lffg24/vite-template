@@ -58,8 +58,23 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una cifra que es el punto | `IndicadorKpi` | `shared/ui/IndicadorKpi.tsx` |
 | Una decisión corta | `DialogoCasa` | `shared/ui/DialogoCasa.tsx` |
 | Crear/editar con varios campos | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
+| Filtros de un reporte y sus fichas | `BarraFiltros` + `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
+| Evolución de un indicador | `LineaTemporal` | `shared/ui/reporte/LineaTemporal.tsx` |
+| Partes de un total | `ComposicionBarra` | `shared/ui/reporte/ComposicionBarra.tsx` |
+| Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |
+| Comparar segmentos | `BarrasClasificadas` | `shared/ui/reporte/BarrasClasificadas.tsx` |
+| Brecha entre grupos | `Mancuerna` | `shared/ui/reporte/Mancuerna.tsx` |
+| Qué mirar primero, con evidencia | `HallazgoClave` | `shared/ui/reporte/HallazgoClave.tsx` |
+| La tabla que respalda una gráfica | `DatosDeGrafica` | `shared/ui/reporte/DatosDeGrafica.tsx` |
+| Escribir cifras y exportar CSV | `formatearCifra`, `descargarCsv` | `shared/ui/reporte/formato.ts` |
 | Una imagen de estado | `Illustration` + nombre del registro | `shared/ui/illustration/` |
 | Un icono con fondo | `AzulejoIcono` | `shared/ui/AzulejoIcono.tsx` |
+
+### Reportes y tableros
+
+Antes de construir uno, lee la skill `abril360-reportes-dashboards`: fija el
+orden de lectura, los estados obligatorios y qué no se hace. Las gráficas salen
+de `shared/ui/reporte`; una pantalla no dibuja las suyas.
 
 ## 4. Cómo se añade una pieza nueva
 

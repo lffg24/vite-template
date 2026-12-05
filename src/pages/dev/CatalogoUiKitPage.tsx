@@ -89,7 +89,18 @@ import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
-import { GraficaBarrasFactores, GraficaComposicionNps, GraficaEvolucionMensual, GraficaHistogramaNps, GraficaPalancasFactores } from "@/shared/ui/GraficasCx";
+import {
+  BarraFiltros,
+  BarrasClasificadas,
+  ComposicionBarra,
+  DatosDeGrafica,
+  FiltrosActivos,
+  formatearCifra,
+  HallazgoClave,
+  Histograma,
+  LineaTemporal,
+  Mancuerna,
+} from "@/shared/ui/reporte";
 import DemoTablero from "@/pages/dev/DemoTablero";
 import { Illustration, IllustrationSurface } from "@/shared/ui/illustration";
 import {
@@ -109,7 +120,7 @@ const SECCIONES = [
   { id: "contenedores", nombre: "Contenedores" },
   { id: "navegacion", nombre: "Navegación" },
   { id: "datos", nombre: "Datos" },
-  { id: "graficas", nombre: "Gráficas" },
+  { id: "reportes", nombre: "Reportes y tableros" },
   { id: "progreso", nombre: "Progreso" },
   { id: "tareas", nombre: "Tareas y tableros" },
   { id: "superposiciones", nombre: "Superposiciones" },
@@ -762,15 +773,131 @@ export default function CatalogoUiKitPage() {
             </Pieza>
           </Seccion>
 
-          <Seccion id="graficas" titulo="Gráficas" descripcion="La visualización resume datos; la pantalla conserva una tabla accesible para examinarlos.">
-            <Pieza nombre="Resultados CX" archivo="shared/ui/GraficasCx.tsx" cuando="Composición, distribución, tendencia y comparación de factores con muestra visible.">
-              <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-                <GraficaComposicionNps distribucion={{ promotores: 34, pasivos: 14, detractores: 20 }} />
-                <GraficaHistogramaNps valores={{ "0": 2, "1": 1, "2": 2, "3": 2, "4": 2, "5": 3, "6": 8, "7": 6, "8": 8, "9": 14, "10": 20 }} />
-                <GraficaEvolucionMensual puntos={[{ mes: "2026-09", valor: 18 }, { mes: "2026-10", valor: null }, { mes: "2026-11", valor: 22 }]} />
-                <GraficaBarrasFactores filas={[{ nombre: "Atención", media: 4.2, n: 48 }, { nombre: "Oportunidad", media: 3.7, n: 41 }]} />
-                <GraficaPalancasFactores filas={[{ nombre: "Atención", promotores: { media: 4.2, n: 26 }, detractores: { media: 3.1, n: 14 } }]} />
+          <Seccion
+            id="reportes"
+            titulo="Reportes y tableros"
+            descripcion="Orden de lectura: filtros, cifras que importan, tendencia y composición, hallazgos con evidencia y, al final, las tablas."
+          >
+            <Pieza
+              nombre="BarraFiltros · FiltrosActivos"
+              archivo="shared/ui/reporte/FiltrosReporte.tsx"
+              cuando="Tres filtros a la vista, el resto en un panel y cada filtro activo como ficha que se quita."
+            >
+              <div className="grid gap-3">
+                <BarraFiltros activosAvanzados={1} avanzados={<p className="text-sm">Filtros secundarios.</p>}>
+                  <label className="grid gap-1 text-xs font-semibold text-rel-muted">
+                    Período
+                    <Desplegable>
+                      <option>Todo el período</option>
+                    </Desplegable>
+                  </label>
+                </BarraFiltros>
+                <FiltrosActivos fichas={[{ clave: "sede", etiqueta: "Sede: Norte", alQuitar: () => {} }]} alLimpiar={() => {}} />
               </div>
+            </Pieza>
+            <Pieza
+              nombre="IndicadorKpi con variación"
+              archivo="shared/ui/IndicadorKpi.tsx"
+              cuando="La cifra, su muestra y cuánto cambió frente a una referencia nombrada. Cuatro tarjetas como mucho."
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <IndicadorKpi
+                  etiqueta="NPS relacional"
+                  valor="+22,86"
+                  contexto="n=70 respuestas"
+                  variacion={{ texto: "+8,00 puntos frente al periodo anterior", sentido: "sube", favorable: true }}
+                  accion={{ etiqueta: "Cómo se calcula", alActivar: () => {} }}
+                />
+                <IndicadorKpi etiqueta="CSAT" valor="Sin datos" contexto="Muestra insuficiente: n=3, mínimo 5" />
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="LineaTemporal"
+              archivo="shared/ui/reporte/LineaTemporal.tsx"
+              cuando="Evolución sobre escala fija. El periodo sin muestra corta la línea."
+            >
+              <LineaTemporal
+                etiqueta="Evolución de ejemplo"
+                dominio={[-100, 100]}
+                formatear={(v) => formatearCifra(v, { signo: true, decimales: 0 })}
+                puntos={[
+                  { clave: "1", etiqueta: "ago", valor: -20, n: 18 },
+                  { clave: "2", etiqueta: "sep", valor: 18, n: 31 },
+                  { clave: "3", etiqueta: "oct", valor: null, n: 2 },
+                  { clave: "4", etiqueta: "nov", valor: 43, n: 30 },
+                ]}
+              />
+            </Pieza>
+            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+              <Pieza
+                nombre="ComposicionBarra"
+                archivo="shared/ui/reporte/ComposicionBarra.tsx"
+                cuando="Partes de un total, con cantidad y porcentaje. En vez de dona."
+              >
+                <ComposicionBarra
+                  etiqueta="Composición de ejemplo"
+                  segmentos={[
+                    { clave: "p", etiqueta: "Promotores", valor: 36, tono: "exito" },
+                    { clave: "s", etiqueta: "Pasivos", valor: 14, tono: "neutro" },
+                    { clave: "d", etiqueta: "Detractores", valor: 20, tono: "peligro" },
+                  ]}
+                />
+              </Pieza>
+              <Pieza
+                nombre="Histograma"
+                archivo="shared/ui/reporte/Histograma.tsx"
+                cuando="Cuántas respuestas cayeron en cada punto de una escala."
+              >
+                <Histograma
+                  etiqueta="Distribución de ejemplo"
+                  barras={[3, 6, 11, 17, 22].map((valor, i) => ({ clave: String(i + 1), etiqueta: String(i + 1), valor }))}
+                />
+              </Pieza>
+            </div>
+            <Pieza
+              nombre="BarrasClasificadas"
+              archivo="shared/ui/reporte/BarrasClasificadas.tsx"
+              cuando="Comparar segmentos de una dimensión sobre la misma escala; la fila puede filtrar."
+            >
+              <BarrasClasificadas
+                etiqueta="Sedes de ejemplo"
+                dominio={[-100, 100]}
+                formatear={(v) => formatearCifra(v, { signo: true })}
+                alElegir={() => {}}
+                filas={[
+                  { clave: "a", nombre: "Terminal de carga", valor: -15, detalle: "n=20 respuestas", tono: "peligro" },
+                  { clave: "b", nombre: "Terminal de pasajeros", valor: 26, detalle: "n=50 respuestas" },
+                  { clave: "c", nombre: "Sede nueva", valor: null, detalle: "Muestra insuficiente: n=2" },
+                ]}
+              />
+            </Pieza>
+            <Pieza
+              nombre="Mancuerna"
+              archivo="shared/ui/reporte/Mancuerna.tsx"
+              cuando="Dos o tres grupos por concepto; la distancia entre marcas es la brecha."
+            >
+              <Mancuerna
+                etiqueta="Factores de ejemplo"
+                dominio={[1, 5]}
+                formatear={(v) => formatearCifra(v)}
+                series={[
+                  { clave: "p", nombre: "Promotores", tono: "exito" },
+                  { clave: "d", nombre: "Detractores", tono: "peligro" },
+                ]}
+                filas={[{ clave: "1", nombre: "Limpieza", resumen: "Brecha 2,82", puntos: { p: { valor: 4.42, n: 18 }, d: { valor: 1.6, n: 10 } } }]}
+              />
+            </Pieza>
+            <Pieza
+              nombre="HallazgoClave · DatosDeGrafica"
+              archivo="shared/ui/reporte/HallazgoClave.tsx"
+              cuando="Una frase con su evidencia (shared/ui/reporte/DatosDeGrafica.tsx guarda la tabla que la respalda)."
+            >
+              <HallazgoClave icono={ShieldCheck} titulo="Limpieza es donde más se separan los grupos" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
+                Promotores 4,42 frente a detractores 1,60. Es una asociación, no prueba de causa.
+              </HallazgoClave>
+              <DatosDeGrafica>
+                <p className="text-sm text-rel-muted">Aquí va un `TablaDatos` con `pieSoloSiExcede`.</p>
+              </DatosDeGrafica>
             </Pieza>
           </Seccion>
 
