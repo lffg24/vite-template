@@ -273,6 +273,9 @@ export default function ResultadosCxPage() {
           >
             <Pestanas
               etiqueta="Vistas del reporte"
+              /* En fila también en móvil: apiladas, cuatro vistas empujan las
+                 cifras fuera de la primera pantalla. */
+              claseLista="flex-row flex-wrap"
               pestanas={VISTAS}
               valor={vista}
               alCambiar={(id) => cambiar({ vista: id === "resumen" ? undefined : id })}

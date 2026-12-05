@@ -36,7 +36,7 @@ export function BarraFiltros({
       <div
         role="search"
         aria-label="Filtros del reporte"
-        className="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
+        className="grid min-w-0 grid-cols-2 items-end gap-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
       >
         {children}
         {avanzados ? (
