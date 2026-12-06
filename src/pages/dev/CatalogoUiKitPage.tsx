@@ -89,6 +89,8 @@ import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
+import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
 import {
   BarraFiltros,
   BarrasClasificadas,
@@ -757,6 +759,20 @@ export default function CatalogoUiKitPage() {
           </Seccion>
 
           <Seccion id="datos" titulo="Datos" descripcion="Tablas: la única forma aprobada de listar registros.">
+            <Pieza
+              nombre="CronogramaAnual"
+              archivo="shared/ui/CronogramaAnual.tsx"
+              cuando="Un año por meses: plan de trabajo, programa de capacitación, mantenimiento. En pantalla estrecha pasa a tarjetas."
+            >
+              <CronogramaAnual etiqueta="Ejemplo de cronograma" mesActual={5} alAbrir={() => {}} filas={[{ id: "s", titulo: "Simulacro", detalle: "Brigada", meses: { 2: "hecha", 5: "atrasada", 10: "programada" } }]} />
+            </Pieza>
+            <Pieza
+              nombre="ListaEvidencias"
+              archivo="shared/ui/ListaEvidencias.tsx"
+              cuando="Lo que un requisito espera como soporte frente a lo cargado, con su vigencia."
+            >
+              <ListaEvidencias alAdjuntar={() => {}} alVer={() => {}} evidencias={[{ id: "1", nombre: "Política firmada", estado: "vigente" }, { id: "2", nombre: "Acta de divulgación", estado: "por_vencer", detalle: "Vence en 20 días" }, { id: "3", nombre: "Informe de mediciones", estado: "falta" }]} />
+            </Pieza>
             <Pieza
               nombre="TablaDatos"
               archivo="shared/ui/TablaDatos.tsx"

@@ -88,6 +88,11 @@ const SeleccionDeAsignacion = lazy(
 const SuperAdminLayout = lazy(() => import("@/layout/SuperAdminLayout"));
 // Catálogo del UI kit: herramienta interna. Solo en desarrollo o con VITE_UI_KIT=1.
 const CatalogoUiKitPage = lazy(() => import("@/pages/dev/CatalogoUiKitPage"));
+// Maquetas de SG-SST para aprobar antes de conectar. Solo en desarrollo.
+const MaquetaSgsstLayout = lazy(() => import("@/pages/maquetas/sgsst/MaquetaSgsstLayout"));
+const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
+const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
+const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
 const SuperAdminDashboardPage = lazy(() => import("@/pages/superadmin/SuperAdminDashboardPage"));
 const SuperAdminEmpresasPage = lazy(() => import("@/pages/superadmin/SuperAdminEmpresasPage"));
 const SuperAdminPsicologosPage = lazy(() => import("@/pages/superadmin/SuperAdminPsicologosPage"));
@@ -137,6 +142,14 @@ const enrutador = createBrowserRouter(
           {/* Públicas */}
           {import.meta.env.DEV || import.meta.env.VITE_UI_KIT === "1" ? (
             <Route path="/ui-kit" element={<CatalogoUiKitPage />} />
+          ) : null}
+          {import.meta.env.DEV ? (
+            <Route path="/maquetas/sgsst" element={<MaquetaSgsstLayout />}>
+              <Route index element={<Navigate to="inicio" replace />} />
+              <Route path="inicio" element={<InicioSgsstPage />} />
+              <Route path="estandares" element={<EstandaresSgsstPage />} />
+              <Route path="plan" element={<PlanTrabajoSgsstPage />} />
+            </Route>
           ) : null}
           <Route path="/login" element={<Login />} />
           <Route path="/activar-cuenta" element={<ActivarCuenta />} />

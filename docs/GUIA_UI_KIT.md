@@ -50,6 +50,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una lista sin nada | `EstadoVacio` | `shared/ui/EstadoVacio.tsx` |
 | Carga de una forma conocida | `Esqueleto` | `shared/ui/Esqueleto.tsx` |
 | Listar registros | `TablaDatos` | `shared/ui/TablaDatos.tsx` |
+| Qué toca cada mes del año | `CronogramaAnual` | `shared/ui/CronogramaAnual.tsx` |
+| Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Cuánto (porcentaje) | `BarraProgreso` / `AnilloProgreso` | `shared/ui/Progreso.tsx` |
