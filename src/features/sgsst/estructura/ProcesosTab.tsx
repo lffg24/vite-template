@@ -7,13 +7,16 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
 import { cambiarEstado, guardarProceso, listarProcesos, type DatosProceso, type Proceso } from "@/services/estructuraService";
+import { BuscadorListado } from "@/shared/ui/BuscadorListado";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
-import { BuscadorYEstado, ErrorDeCarga, OpcionesDeValor, PanelDeEdicion, useValoresCatalogo } from "./comunes";
+import { OpcionesDeValor, useValoresCatalogo } from "./comunes";
 
 export function ProcesosTab() {
   const [buscar, setBuscar] = useState("");
@@ -111,11 +114,11 @@ export function ProcesosTab() {
         cargando={lista.cargando}
         vacio={padre ? "Este proceso no tiene subprocesos." : "No hay procesos para este filtro."}
         control={lista.control}
-        cabecera={<BuscadorYEstado etiqueta="Buscar proceso" alBuscar={setBuscar} soloActivos={soloActivos} alCambiarEstado={setSoloActivos} />}
+        cabecera={<BuscadorListado etiqueta="Buscar proceso" alBuscar={setBuscar} estado={{ soloActivos, alCambiar: setSoloActivos }} />}
       />
 
       {edicion && datos ? (
-        <PanelDeEdicion
+        <PanelEdicion
           abierto
           titulo={edicion.id ? "Editar proceso" : "Nuevo proceso"}
           descripcion={!edicion.id && padre ? `Dependerá de ${padre.nombre}.` : undefined}
@@ -139,7 +142,7 @@ export function ProcesosTab() {
               <OpcionesDeValor valores={tipos.valores} actual={datos.tipo_valor_id} />
             </Desplegable>
           </Campo>
-        </PanelDeEdicion>
+        </PanelEdicion>
       ) : null}
 
       <DialogoConfirmacion

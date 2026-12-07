@@ -7,13 +7,16 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
 import { cambiarEstado, guardarCentro, listarCentros, type Centro, type DatosCentro } from "@/services/estructuraService";
+import { BuscadorListado } from "@/shared/ui/BuscadorListado";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
-import { BuscadorYEstado, ErrorDeCarga, OpcionesDeValor, PanelDeEdicion, useValoresCatalogo } from "./comunes";
+import { OpcionesDeValor, useValoresCatalogo } from "./comunes";
 
 const VACIO: DatosCentro = { codigo: "", nombre: "", tipo_valor_id: "", clase_riesgo_valor_id: "", municipio_id: null, direccion: null };
 
@@ -99,11 +102,11 @@ export function CentrosTab() {
         cargando={lista.cargando}
         vacio="No hay centros de trabajo para este filtro."
         control={lista.control}
-        cabecera={<BuscadorYEstado etiqueta="Buscar centro" alBuscar={setBuscar} soloActivos={soloActivos} alCambiarEstado={setSoloActivos} />}
+        cabecera={<BuscadorListado etiqueta="Buscar centro" alBuscar={setBuscar} estado={{ soloActivos, alCambiar: setSoloActivos }} />}
       />
 
       {edicion ? (
-        <PanelDeEdicion
+        <PanelEdicion
           abierto
           titulo={edicion.id ? "Editar centro de trabajo" : "Nuevo centro de trabajo"}
           alCerrar={() => setEdicion(null)}
@@ -134,7 +137,7 @@ export function CentrosTab() {
           <Campo id="centro-direccion" etiqueta="Dirección">
             <Input id="centro-direccion" value={datos.direccion ?? ""} maxLength={200} onChange={(e) => poner({ direccion: e.target.value })} />
           </Campo>
-        </PanelDeEdicion>
+        </PanelEdicion>
       ) : null}
 
       <DialogoConfirmacion

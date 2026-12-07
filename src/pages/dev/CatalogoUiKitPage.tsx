@@ -95,6 +95,9 @@ import { EditorDocumento } from "@/shared/ui/EditorDocumento";
 import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
 import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
 import { PanelFirma } from "@/shared/ui/PanelFirma";
+import { BuscadorListado } from "@/shared/ui/BuscadorListado";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import {
   BarraFiltros,
   BarrasClasificadas,
@@ -278,6 +281,26 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+/** Alta de ejemplo: guarda en falso para ver el estado y el cierre. */
+function EjemploPanelEdicion() {
+  const [abierto, setAbierto] = useState(false);
+  const [nombre, setNombre] = useState("");
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>
+        Abrir panel de edición
+      </Button>
+      {abierto ? (
+        <PanelEdicion abierto titulo="Nuevo registro" completo={Boolean(nombre.trim())} alCerrar={() => setAbierto(false)} alGuardar={async () => {}} alGuardado={() => setAbierto(false)}>
+          <Campo id="ejemplo-edicion-nombre" etiqueta="Nombre" obligatorio>
+            <Input id="ejemplo-edicion-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          </Campo>
+        </PanelEdicion>
+      ) : null}
+    </>
+  );
+}
 
 /** El panel es modal: en el catálogo se abre con un botón. */
 function EjemploPanelFirma() {
@@ -821,6 +844,20 @@ export default function CatalogoUiKitPage() {
               <EjemploPanelFirma />
             </Pieza>
             <Pieza
+              nombre="BuscadorListado"
+              archivo="shared/ui/BuscadorListado.tsx"
+              cuando="Buscar en un listado paginado por el servidor. Va en la cabecera de TablaDatos."
+            >
+              <BuscadorListado etiqueta="Buscar curso" alBuscar={() => {}} estado={{ soloActivos: true, alCambiar: () => {} }} />
+            </Pieza>
+            <Pieza
+              nombre="ErrorDeCarga"
+              archivo="shared/ui/ErrorDeCarga.tsx"
+              cuando="Un listado o una lista de opciones no cargó: motivo y reintento."
+            >
+              <ErrorDeCarga mensaje="El servidor no respondió." reintentar={() => {}} />
+            </Pieza>
+            <Pieza
               nombre="TablaDatos"
               archivo="shared/ui/TablaDatos.tsx"
               cuando="Ordenar, paginar y pasar a tarjetas en móvil. Sin ilustraciones dentro; el vacío sí puede llevarla."
@@ -1021,6 +1058,13 @@ export default function CatalogoUiKitPage() {
             titulo="Superposiciones"
             descripcion="Diálogo para decidir; panel lateral para llenar un formulario sin perder el contexto."
           >
+            <Pieza
+              nombre="PanelEdicion"
+              archivo="shared/ui/PanelEdicion.tsx"
+              cuando="Crear o editar un registro: guardar una vez, no cerrar a medias y mostrar el motivo del servidor."
+            >
+              <EjemploPanelEdicion />
+            </Pieza>
             <Pieza
               nombre="DialogoCasa · PanelLateral"
               archivo="shared/ui/DialogoCasa.tsx · PanelLateral.tsx"

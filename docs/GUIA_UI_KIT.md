@@ -50,6 +50,9 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una lista sin nada | `EstadoVacio` | `shared/ui/EstadoVacio.tsx` |
 | Carga de una forma conocida | `Esqueleto` | `shared/ui/Esqueleto.tsx` |
 | Listar registros | `TablaDatos` | `shared/ui/TablaDatos.tsx` |
+| Paginar por cursor un listado del servidor | `useListadoCursor` + `TablaDatos` | `hooks/useListadoCursor.ts` |
+| Buscar en un listado del servidor | `BuscadorListado` (en la `cabecera` de la tabla) | `shared/ui/BuscadorListado.tsx` |
+| Un listado que no cargó | `ErrorDeCarga` | `shared/ui/ErrorDeCarga.tsx` |
 | Qué toca cada mes del año | `CronogramaAnual` | `shared/ui/CronogramaAnual.tsx` |
 | Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
 | Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
@@ -63,7 +66,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una cifra que acaba de resultar | `NumeroQueCuenta` | `shared/ui/NumeroQueCuenta.tsx` |
 | Una cifra que es el punto | `IndicadorKpi` | `shared/ui/IndicadorKpi.tsx` |
 | Una decisión corta | `DialogoCasa` | `shared/ui/DialogoCasa.tsx` |
-| Crear/editar con varios campos | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
+| Crear/editar un registro y guardarlo | `PanelEdicion` | `shared/ui/PanelEdicion.tsx` |
+| Otro formulario lateral (filtros, método, firma) | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
 | Filtros de un reporte y sus fichas | `BarraFiltros` + `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
 | Evolución de un indicador | `LineaTemporal` | `shared/ui/reporte/LineaTemporal.tsx` |
 | Partes de un total | `ComposicionBarra` | `shared/ui/reporte/ComposicionBarra.tsx` |

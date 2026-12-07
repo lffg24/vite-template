@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
 import { listarAreas, listarCentros, listarProcesos, ubicarArea, type AreaUbicada } from "@/services/estructuraService";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { Pill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
-
-import { ErrorDeCarga, PanelDeEdicion } from "./comunes";
 
 type Opcion = { id: string; texto: string };
 
@@ -81,7 +81,7 @@ export function AreasTab() {
       />
 
       {edicion ? (
-        <PanelDeEdicion
+        <PanelEdicion
           abierto
           titulo={`Ubicar ${edicion.area.nombre}`}
           alCerrar={() => setEdicion(null)}
@@ -116,7 +116,7 @@ export function AreasTab() {
             </Desplegable>
           </Campo>
           {destinos.hayMas ? <p className="text-xs text-rel-muted">Se muestran los primeros 25 de cada lista.</p> : null}
-        </PanelDeEdicion>
+        </PanelEdicion>
       ) : null}
     </div>
   );

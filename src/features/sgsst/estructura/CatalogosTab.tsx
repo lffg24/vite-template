@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { crearValor, editarValor, type ValorCatalogo } from "@/services/estructuraService";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { Pill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
-import { ErrorDeCarga, PanelDeEdicion, useValoresCatalogo } from "./comunes";
+import { useValoresCatalogo } from "./comunes";
 
 const CATALOGOS = [
   { codigo: "tipo_centro_trabajo", nombre: "Tipos de centro de trabajo", admitePropios: true },
@@ -96,7 +98,7 @@ export function CatalogosTab() {
       <TablaDatos filas={valores} columnas={columnas} claveFila={(v) => v.id} etiquetaTabla={catalogo.nombre} etiquetaElemento="valores" vacio="Sin valores." pieSoloSiExcede />
 
       {edicion ? (
-        <PanelDeEdicion
+        <PanelEdicion
           abierto
           titulo={edicion.id ? "Editar valor" : "Agregar valor"}
           descripcion={catalogo.nombre}
@@ -121,7 +123,7 @@ export function CatalogosTab() {
               <Input id="valor-codigo" value={edicion.codigo} maxLength={58} onChange={(e) => setEdicion({ ...edicion, codigo: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_") })} />
             </Campo>
           )}
-        </PanelDeEdicion>
+        </PanelEdicion>
       ) : null}
     </div>
   );
