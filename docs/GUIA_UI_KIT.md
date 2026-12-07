@@ -57,6 +57,10 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
 | Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
 | Escribir un documento controlado | `EditorDocumento` | `shared/ui/EditorDocumento.tsx` |
+| El cuerpo de un documento, por secciones | `SeccionesDocumento` | `shared/ui/SeccionesDocumento.tsx` |
+| Guardar solo mientras se escribe | `useAutoguardado` | `hooks/useAutoguardado.ts` |
+| Pedir al API conservando el motivo del servidor | `pedir` | `lib/pedir.ts` |
+| Cargar al abrir una pantalla, con error y reintento | `useConsulta` | `hooks/useConsulta.ts` |
 | Quién elaboró, revisó y aprobó | `FlujoFirmas` | `shared/ui/FlujoFirmas.tsx` |
 | Firmar con acuerdo y código de un solo uso | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |

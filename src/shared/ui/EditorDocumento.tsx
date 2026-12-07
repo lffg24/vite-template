@@ -87,7 +87,8 @@ export function EditorDocumento({
   });
 
   useEffect(() => {
-    editor?.setEditable(!soloLectura);
+    // Sin el `false`, cambiar de modo avisaría un cambio que nadie hizo.
+    editor?.setEditable(!soloLectura, false);
   }, [editor, soloLectura]);
 
   const activo = useEditorState({
@@ -114,6 +115,9 @@ export function EditorDocumento({
       title={nombre}
       aria-pressed={pulsado}
       className="min-h-11 min-w-11 px-2"
+      // El clic no debe quitarle el foco al texto: lo que se teclee enseguida
+      // (un Enter) activaría el botón en vez de escribirse.
+      onMouseDown={(e) => e.preventDefault()}
       onClick={ejecutar}
     >
       <Icono aria-hidden="true" />

@@ -1,6 +1,7 @@
 // Parametría y estructura organizacional de la empresa de la sesión.
 // La empresa nunca viaja en la petición: la toma el servidor.
 import { api } from "@/lib/apiClient";
+import { pedir } from "@/lib/pedir";
 
 export type ValorCatalogo = {
   id: string;
@@ -61,18 +62,6 @@ export type DatosCentro = {
 export type DatosProceso = { codigo: string; nombre: string; tipo_valor_id: string; padre_id: string | null };
 
 const BASE = "/estructura";
-
-async function pedir<T>(peticion: Promise<{ data: T }>, defecto: string): Promise<T> {
-  try {
-    return (await peticion).data;
-  } catch (e) {
-    const respuesta = e as { response?: { data?: { detail?: unknown }; status?: number } };
-    const detalle = respuesta?.response?.data?.detail;
-    throw Object.assign(new Error(typeof detalle === "string" ? detalle : defecto), {
-      status: respuesta?.response?.status,
-    });
-  }
-}
 
 export const listarValores = (catalogo: string, incluirDeprecados = false) =>
   pedir(

@@ -22,6 +22,7 @@ export function PanelEdicion({
   alGuardar,
   alGuardado,
   completo,
+  textoGuardar = "Guardar",
   children,
 }: {
   abierto: boolean;
@@ -32,6 +33,8 @@ export function PanelEdicion({
   alGuardado: () => void;
   /** Falso mientras falte un dato obligatorio. */
   completo: boolean;
+  /** Qué hace el botón, si «Guardar» no lo dice: «Crear borrador». */
+  textoGuardar?: string;
   children: ReactNode;
 }) {
   const [guardando, setGuardando] = useState(false);
@@ -65,7 +68,7 @@ export function PanelEdicion({
             Cancelar
           </Button>
           <Button type="submit" variant="rel" disabled={!completo || guardando}>
-            {guardando ? "Guardando…" : "Guardar"}
+            {guardando ? "Guardando…" : textoGuardar}
           </Button>
         </>
       }

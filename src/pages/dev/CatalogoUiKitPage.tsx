@@ -95,6 +95,7 @@ import { EditorDocumento } from "@/shared/ui/EditorDocumento";
 import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
 import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
 import { PanelFirma } from "@/shared/ui/PanelFirma";
+import { SeccionesDocumento, type SeccionDocumento } from "@/shared/ui/SeccionesDocumento";
 import { BuscadorListado } from "@/shared/ui/BuscadorListado";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
@@ -281,6 +282,14 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploSecciones() {
+  const [secciones, setSecciones] = useState<SeccionDocumento[]>([
+    { id: "s1", titulo: "Objetivo", obligatoria: true, contenido: { type: "doc", content: [{ type: "paragraph" }] } },
+    { id: "s2", titulo: "Alcance", obligatoria: false, contenido: { type: "doc", content: [{ type: "paragraph" }] } },
+  ]);
+  return <SeccionesDocumento secciones={secciones} alCambiar={setSecciones} />;
+}
 
 /** Alta de ejemplo: guarda en falso para ver el estado y el cierre. */
 function EjemploPanelEdicion() {
@@ -842,6 +851,13 @@ export default function CatalogoUiKitPage() {
               cuando="Firmar una versión exacta: acuerdo de firma y código de un solo uso. Se monta solo mientras se firma."
             >
               <EjemploPanelFirma />
+            </Pieza>
+            <Pieza
+              nombre="SeccionesDocumento"
+              archivo="shared/ui/SeccionesDocumento.tsx"
+              cuando="El cuerpo de un documento controlado: índice que se reordena y una sección abierta a la vez."
+            >
+              <EjemploSecciones />
             </Pieza>
             <Pieza
               nombre="BuscadorListado"

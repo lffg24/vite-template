@@ -58,6 +58,7 @@ const groups: NavigationGroup[] = [
     { label: "Áreas", to: "/cx/configuracion/areas", icon: UsersRound },
   ] },
   { label: "Seguridad y salud", icon: ShieldCheck, landing: "/sgsst/configuracion/estructura", children: [
+    { label: "Documentos", to: "/sgsst/documentos", icon: FileText },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },
   { label: "Licitaciones", icon: BriefcaseBusiness, landing: "/licitaciones", children: [
