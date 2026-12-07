@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
-import { editarEncuestaCx, obtenerEncuestaCx, publicarEncuestaCx } from "@/services/cxEncuestasService";
+import { clonarVersionCx, editarEncuestaCx, obtenerEncuestaCx, publicarEncuestaCx } from "@/services/cxEncuestasService";
 import ConstructorEncuestaCxPage from "./ConstructorEncuestaCxPage";
 
 vi.mock("@/services/cxEncuestasService", () => ({
@@ -20,6 +20,29 @@ it("muestra la vista móvil y publica tras confirmación", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
   await waitFor(() => expect(publicarEncuestaCx).toHaveBeenCalledWith("123"));
   expect(await screen.findByText(/Nueva versión publicada/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Volver a encuestas" })).toHaveAttribute("href", "/cx/encuestas");
+});
+
+it("explica que la versión publicada no se edita y ofrece clonarla en primer plano", async () => {
+  const versionPublicada = {
+    id: "v1",
+    numero: 1,
+    publicado_en: "2026-11-12T10:00:00Z",
+    items: encuesta.borrador,
+    contacto: null,
+  };
+  vi.mocked(obtenerEncuestaCx).mockResolvedValue({ ...encuesta, borrador: [], versiones: [versionPublicada] });
+  vi.mocked(clonarVersionCx).mockResolvedValue({ ...encuesta, versiones: [versionPublicada] });
+
+  render(<MemoryRouter initialEntries={["/cx/encuestas/123/editar"]}><Routes><Route path="/cx/encuestas/:id/editar" element={<ConstructorEncuestaCxPage />} /></Routes></MemoryRouter>);
+
+  expect(await screen.findByText("La versión 1 está publicada")).toBeInTheDocument();
+  expect(screen.getByText(/sus 1 preguntas quedan intactas/)).toBeInTheDocument();
+  expect(screen.queryByText("El borrador está vacío")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Crear versión 2 desde la última" }));
+  await waitFor(() => expect(clonarVersionCx).toHaveBeenCalledWith("123"));
+  expect(await screen.findByText(/Borrador creado desde la última versión/)).toBeInTheDocument();
+  expect(screen.getByText("Versión 1")).toBeInTheDocument();
 });
 
 it("impide publicar cambios sin guardar y muestra error al guardar", async () => {
