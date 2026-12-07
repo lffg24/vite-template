@@ -29,6 +29,8 @@ const ContextosCxPage = lazy(() => import("@/pages/cx/ContextosCxPage"));
 const PuntosCxPage = lazy(() => import("@/pages/cx/PuntosCxPage"));
 const FactoresCxPage = lazy(() => import("@/pages/cx/FactoresCxPage"));
 const AreasCxPage = lazy(() => import("@/pages/cx/AreasCxPage"));
+const SgsstLayout = lazy(() => import("@/layout/SgsstLayout"));
+const EstructuraPage = lazy(() => import("@/pages/sgsst/EstructuraPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
 const CampanasCxPage = lazy(() => import("@/pages/cx/CampanasCxPage"));
@@ -254,6 +256,9 @@ const enrutador = createBrowserRouter(
             </Route>
             <Route path="/cx/resultados" element={<CxLayout />}>
               <Route index element={<ResultadosCxPage />} />
+            </Route>
+            <Route path="/sgsst/configuracion" element={<SgsstLayout />}>
+              <Route path="estructura" element={<EstructuraPage />} />
             </Route>
             <Route path="/cx/configuracion" element={<CxLayout />}>
               <Route path="contextos" element={<ContextosCxPage />} />

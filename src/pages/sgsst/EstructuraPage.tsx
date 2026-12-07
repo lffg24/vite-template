@@ -1,0 +1,45 @@
+// Configuración de la empresa que usan los módulos: centros, procesos, áreas y listas.
+import { useSearchParams } from "react-router-dom";
+import { Network } from "lucide-react";
+
+import { AreasTab } from "@/features/sgsst/estructura/AreasTab";
+import { CatalogosTab } from "@/features/sgsst/estructura/CatalogosTab";
+import { CentrosTab } from "@/features/sgsst/estructura/CentrosTab";
+import { ProcesosTab } from "@/features/sgsst/estructura/ProcesosTab";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pestanas } from "@/shared/ui/Pestanas";
+
+const PESTANAS = [
+  { id: "centros", nombre: "Centros de trabajo", Contenido: CentrosTab },
+  { id: "procesos", nombre: "Procesos", Contenido: ProcesosTab },
+  { id: "areas", nombre: "Áreas", Contenido: AreasTab },
+  { id: "listas", nombre: "Listas", Contenido: CatalogosTab },
+] as const;
+
+type Id = (typeof PESTANAS)[number]["id"];
+
+export default function EstructuraPage() {
+  const [params, setParams] = useSearchParams();
+  const activa = PESTANAS.find((p) => p.id === params.get("vista")) ?? PESTANAS[0];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        antetitulo="Configuración"
+        titulo="Estructura de la empresa"
+        descripcion="La base que usan los estándares, los documentos y el plan de trabajo."
+        icono={Network}
+      />
+      <Pestanas<Id>
+        etiqueta="Qué configurar"
+        valor={activa.id}
+        alCambiar={(id) => setParams({ vista: id }, { replace: true })}
+        pestanas={PESTANAS.map(({ id, nombre }) => ({ id, nombre }))}
+      >
+        <div className="pt-4">
+          <activa.Contenido />
+        </div>
+      </Pestanas>
+    </div>
+  );
+}

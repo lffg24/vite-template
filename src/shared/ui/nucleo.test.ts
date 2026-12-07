@@ -133,6 +133,14 @@ describe("el núcleo es uno solo", () => {
     expect(gemelos, `Hay componentes duplicados: ${JSON.stringify(gemelos)}`).toEqual([]);
   });
 
+  it("la animación de entrada no deja un transform puesto al terminar", () => {
+    // Con `forwards`/`both` el contenedor sigue transformado y los paneles y
+    // diálogos `fixed` que lleva dentro dejan de cubrir la ventana.
+    const css = readFileSync(join(RAIZ, "index.css"), "utf-8");
+    const regla = /--animate-entrada:([^;]+);/.exec(css)?.[1] ?? "";
+    expect(regla).toContain("backwards");
+  });
+
   it("hay UNA paginación en el proyecto", () => {
     // Llegó a haber tres: `StandardPagination`, `SuperAdminPagination` y las
     // listas que no paginaban. Dos de ellas se veían distintas en pantallas
