@@ -131,6 +131,7 @@ for (const width of [390, 1440]) {
     await page.goto(`/c/${TOKEN}`);
     await expect(page.getByRole("heading", { name: "Inducción SST de prueba" })).toBeVisible();
     await page.getByRole("button", { name: "Comenzar" }).click();
+    await expect(page.getByRole("progressbar", { name: "Paso de identificación" })).toBeVisible();
     await page.getByRole("button", { name: "Ingresar" }).click();
     await expect(page.getByText("Escribe tu número de documento.")).toBeVisible();
     await page.getByLabel(/Número/).fill("12345678");
@@ -144,11 +145,14 @@ for (const width of [390, 1440]) {
 
     await page.getByRole("button", { name: /Continuar/ }).first().click();
     await expect(page.getByRole("heading", { name: "Riesgos del puesto" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Parte actual de la lección" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Avance del curso" })).toHaveCount(0);
     await page.getByRole("button", { name: "Terminar la lección" }).click();
     await expect(page).toHaveURL(/\/c\/sesion$/);
 
     await page.getByRole("button", { name: /Continuar/ }).first().click();
     await expect(page.getByText("¿Qué haces ante un riesgo?")).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Posición de la evaluación" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Falta 1 por responder/ })).toBeDisabled();
     await page.getByRole("radio", { name: "Reportarlo" }).check();
     await page.getByRole("button", { name: "Enviar respuestas" }).click();
@@ -159,6 +163,7 @@ for (const width of [390, 1440]) {
     await page.getByRole("button", { name: "Registrar mi asistencia" }).first().click();
     await page.getByRole("button", { name: "Registrar asistencia" }).click();
     await expect(page.getByRole("heading", { name: "Tu asistencia quedó registrada" })).toBeVisible();
+    await expect(page.getByText("ABRIL-360", { exact: true })).toHaveCount(0);
     await expect(page.getByText("QA-CAP-001")).toBeVisible();
     await expect(page.getByRole("button", { name: "Descargar PDF" })).toBeVisible();
     expect(peticiones.cierres).toBe(1);

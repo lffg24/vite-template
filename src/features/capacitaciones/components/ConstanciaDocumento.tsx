@@ -143,7 +143,7 @@ export function ConstanciaDocumento({
 
           {/* --- quién emite --- */}
           <footer className="mt-8">
-            <p className="font-rel-heading text-sm font-bold">ABRIL-360</p>
+            <p className="font-rel-heading text-sm font-bold">ABRIL360</p>
             <p className="text-xs text-rel-muted">
               Emitida el {formatearFecha(constancia.emitida_en)}
               {curso.responsable_contenido

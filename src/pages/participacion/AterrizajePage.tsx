@@ -120,7 +120,7 @@ export default function AterrizajePage() {
 
   if (paso === "datos") {
     return (
-      <ParticipanteLayout progreso={0.15} ancho="amplio">
+      <ParticipanteLayout progreso={0.15} progresoEtiqueta="Paso de identificación" ancho="amplio">
         <Caja papel="panel" aire="ninguno" className="grid flex-1 overflow-hidden lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
           <aside className="hidden bg-rel-accent-subtle p-8 lg:flex lg:flex-col lg:justify-between">
             <div>

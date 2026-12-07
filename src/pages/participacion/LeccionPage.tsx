@@ -180,7 +180,10 @@ export default function LeccionPage() {
   }
 
   return (
-    <ParticipanteLayout progreso={(bloque + 1) / total}>
+    <ParticipanteLayout
+      progreso={(bloque + 1) / total}
+      progresoEtiqueta={evaluacion ? "Posición de la evaluación" : recurso ? "Posición del material" : "Parte actual de la lección"}
+    >
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
       <Button
         type="button"
