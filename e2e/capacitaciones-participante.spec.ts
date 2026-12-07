@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const API = "http://127.0.0.1:8000";
+const ORIGEN_FRONTEND = `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT ?? "4173"}`;
 const TOKEN = "qa-enlace-participante";
 const NATIVA = "11111111-1111-4111-8111-111111111111";
 const EVALUACION = "22222222-2222-4222-8222-222222222222";
@@ -59,7 +60,7 @@ async function simularRecorrido(page: Page) {
     const method = route.request().method();
     if (method === "OPTIONS") {
       await route.fulfill({ status: 204, headers: {
-        "access-control-allow-origin": "http://127.0.0.1:4173",
+        "access-control-allow-origin": ORIGEN_FRONTEND,
         "access-control-allow-credentials": "true",
         "access-control-allow-methods": "GET,POST,OPTIONS",
         "access-control-allow-headers": "content-type",
@@ -116,7 +117,7 @@ async function simularRecorrido(page: Page) {
       return;
     }
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body),
-      headers: { "access-control-allow-origin": "http://127.0.0.1:4173",
+      headers: { "access-control-allow-origin": ORIGEN_FRONTEND,
         "access-control-allow-credentials": "true" } });
   });
   return peticiones;
