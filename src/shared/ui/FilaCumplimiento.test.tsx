@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { FilaCumplimiento } from "./FilaCumplimiento";
+import { FilaCumplimiento, FilaRequisitoGestionado } from "./FilaCumplimiento";
 
 describe("FilaCumplimiento", () => {
   const base = { codigo: "2.1.1", titulo: "Política de SST", seDemuestraCon: "Política firmada" };
@@ -17,6 +17,13 @@ describe("FilaCumplimiento", () => {
     expect(marcar).toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByRole("button", { name: "Agregar soporte: 2.1.1 Política de SST" }));
     expect(soporte).toHaveBeenCalledOnce();
+  });
+
+  it("lo que se gestiona en pantalla no ofrece check", () => {
+    render(<FilaRequisitoGestionado codigo="4.2.4" titulo="Inspecciones" seDemuestraCon="Inspección firmada" comoSeGestiona="Inspección o verificación" />);
+    expect(screen.getByText("Inspección o verificación")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("lo que no aplica no se puede marcar como listo", () => {

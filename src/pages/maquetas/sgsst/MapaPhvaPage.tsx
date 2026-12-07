@@ -1,5 +1,6 @@
-// Mapa del sistema: las cuatro fases, sus componentes y cada estándar con su
-// check y su soporte. Maqueta: nada se guarda ni se sube.
+// Mapa del sistema: las cuatro fases, sus componentes y cada estándar. Unos se
+// marcan con check y soporte; los demás se gestionan en su pantalla.
+// Maqueta: nada se guarda ni se sube.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Map as IconoMapa } from "lucide-react";
@@ -10,7 +11,7 @@ import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
-import { FilaCumplimiento, type EstadoCumplimiento } from "@/shared/ui/FilaCumplimiento";
+import { FilaCumplimiento, FilaRequisitoGestionado, type EstadoCumplimiento } from "@/shared/ui/FilaCumplimiento";
 import { FiltroChips } from "@/shared/ui/FiltroChips";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
@@ -20,7 +21,7 @@ import { BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 
 import { ESTANDARES, type Ciclo, type Estandar } from "./estandares";
-import { APLICAN, COMPONENTES } from "./mapa";
+import { APLICAN, COMPONENTES, CON_CHECK, GESTION, POR_CONFIRMAR } from "./mapa";
 import { CICLOS, EMPRESA } from "./modelo";
 
 type Tamano = "7" | "21" | "60";
@@ -35,17 +36,22 @@ const INICIALES: Record<string, Marca> = {
   "1.1.1": { listo: true, tipo: "enlace", detalle: "https://example.com/designacion-responsable" },
   "1.1.4": { listo: true },
   "2.1.1": { listo: true, tipo: "documento", detalle: DOCUMENTOS[0] },
-  "4.1.3": { listo: false, tipo: "no_aplica", detalle: "La empresa no usa esas sustancias." },
+  "1.1.5": { listo: false, tipo: "no_aplica", detalle: "La empresa no tiene actividades de alto riesgo." },
 };
+
+const incluye = (lista: string, numeral: string) => lista.split(" ").includes(numeral);
+const seMarca = (e: Estandar) => incluye(CON_CHECK, e.numeral);
+const gestionDe = (e: Estandar) => Object.keys(GESTION).find((nombre) => incluye(GESTION[nombre], e.numeral)) ?? "";
 
 const estadoDe = (m?: Marca): EstadoCumplimiento =>
   m?.tipo === "no_aplica" ? "no_aplica" : !m?.listo ? "pendiente" : m.tipo ? "listo_con_soporte" : "listo_sin_soporte";
 
+// Solo cuenta lo que se marca; lo gestionado tendrá su estado en su pantalla.
 const resumen = (lista: Estandar[], marcas: Record<string, Marca>) => {
-  const estados = lista.map((e) => estadoDe(marcas[e.numeral]));
+  const estados = lista.filter(seMarca).map((e) => estadoDe(marcas[e.numeral]));
   const resueltos = estados.filter((e) => e !== "pendiente").length;
   const sinSoporte = estados.filter((e) => e === "listo_sin_soporte").length;
-  return { total: lista.length, resueltos, sinSoporte };
+  return { total: estados.length, resueltos, sinSoporte, gestionados: lista.length - estados.length };
 };
 
 export default function MapaPhvaPage() {
@@ -63,7 +69,7 @@ export default function MapaPhvaPage() {
       <PageHeader
         antetitulo={EMPRESA}
         titulo="Mapa del sistema"
-        descripcion="Qué pide cada fase, dónde se trabaja y qué ya está listo."
+        descripcion="Definiciones, políticas y designaciones las marca solo el responsable del SG-SST. Lo demás se gestiona en su pantalla."
         icono={IconoMapa}
       />
 
@@ -84,12 +90,19 @@ export default function MapaPhvaPage() {
           return (
             <Caja key={c} papel="panel" className="space-y-2">
               <p className="text-sm font-bold text-rel-dark">{CICLOS[c]}</p>
-              <p className="text-2xl font-black tabular-nums text-rel-dark">
-                {r.resueltos}
-                <span className="text-sm font-semibold text-rel-muted"> de {r.total}</span>
-              </p>
-              <BarraProgreso valor={r.total ? r.resueltos / r.total : 0} etiqueta={`Listos en ${CICLOS[c]}`} />
-              <p className="text-xs text-rel-muted">{r.sinSoporte ? `${r.sinSoporte} sin soporte` : "Sin soportes pendientes"}</p>
+              {r.total ? (
+                <>
+                  <p className="text-2xl font-black tabular-nums text-rel-dark">
+                    {r.resueltos}
+                    <span className="text-sm font-semibold text-rel-muted"> de {r.total} resueltos</span>
+                  </p>
+                  <BarraProgreso valor={r.resueltos / r.total} etiqueta={`Resueltos en ${CICLOS[c]}`} />
+                  {r.sinSoporte ? <p className="text-xs text-rel-muted">{r.sinSoporte} sin soporte</p> : null}
+                </>
+              ) : (
+                <p className="text-sm font-semibold text-rel-muted">Nada que marcar a mano</p>
+              )}
+              <p className="text-xs text-rel-muted">{r.gestionados} con pantalla propia</p>
             </Caja>
           );
         })}
@@ -110,24 +123,45 @@ export default function MapaPhvaPage() {
               <SeccionPlegable
                 key={`${ciclo}-${componente.nombre}`}
                 titulo={componente.nombre}
-                estado={<Pill tono={r.resueltos === r.total ? "exito" : "neutro"}>{r.resueltos} de {r.total}</Pill>}
+                estado={
+                  r.total ? (
+                    <Pill tono={r.resueltos === r.total ? "exito" : "neutro"}>{r.resueltos} de {r.total} resueltos</Pill>
+                  ) : (
+                    <Pill tono="info">Se gestiona</Pill>
+                  )
+                }
                 accion={
                   componente.ruta ? (
                     <Button type="button" variant="relOutline" onClick={() => navegar(componente.ruta!)}>
                       Abrir
                       <ArrowRight aria-hidden="true" />
                     </Button>
-                  ) : (
+                  ) : r.gestionados ? (
                     <span className="text-xs text-rel-muted">Pantalla por construir</span>
-                  )
+                  ) : null
                 }
               >
                 <ul className="space-y-2">
                   {lista.map((e) => {
                     const marca = marcas[e.numeral];
+                    const porConfirmar = incluye(POR_CONFIRMAR, e.numeral);
+                    if (!seMarca(e)) {
+                      return (
+                        <li key={e.numeral}>
+                          <FilaRequisitoGestionado
+                            codigo={e.numeral}
+                            titulo={e.nombre}
+                            seDemuestraCon={e.soporte}
+                            comoSeGestiona={gestionDe(e)}
+                            porConfirmar={porConfirmar}
+                          />
+                        </li>
+                      );
+                    }
                     return (
                       <li key={e.numeral}>
                         <FilaCumplimiento
+                          porConfirmar={porConfirmar}
                           codigo={e.numeral}
                           titulo={e.nombre}
                           seDemuestraCon={e.soporte}

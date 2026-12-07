@@ -1,12 +1,17 @@
 // src/shared/ui/FilaCumplimiento.tsx
 //
-// Un requisito que se marca como listo y se respalda con un soporte.
+// Un requisito del mapa: el que se marca como listo y el que se gestiona en su
+// propia pantalla.
 //
 // ## Por qué existe
 //
 // Marcar y demostrar son dos cosas distintas. Un «listo» sin soporte es una
 // declaración; con soporte, algo que se puede enseñar en una auditoría. Esta
 // pieza muestra las dos por separado para que no se confundan.
+//
+// No todo es un check: una definición, una política o una designación se
+// marcan; una matriz o una inspección se gestionan (`FilaRequisitoGestionado`),
+// sin casilla, porque su estado sale de lo que se hace en la pantalla.
 //
 // ## Qué no hace
 //
@@ -17,7 +22,7 @@
 //
 // El estado va en texto (píldora) y el botón nombra el requisito sobre el que
 // actúa.
-import { Link2, Paperclip } from "lucide-react";
+import { LayoutList, Link2, Paperclip } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Caja } from "@/shared/ui/Caja";
@@ -39,6 +44,7 @@ export function FilaCumplimiento({
   seDemuestraCon,
   estado,
   soporte,
+  porConfirmar,
   alMarcar,
   alGestionarSoporte,
 }: {
@@ -49,6 +55,8 @@ export function FilaCumplimiento({
   estado: EstadoCumplimiento;
   /** Qué soporte tiene o por qué no aplica: «Enlace · Carpeta de actas». */
   soporte?: string;
+  /** La forma de resolverlo todavía no está decidida. */
+  porConfirmar?: boolean;
   alMarcar: (listo: boolean) => void;
   alGestionarSoporte: () => void;
 }) {
@@ -73,6 +81,7 @@ export function FilaCumplimiento({
         deshabilitada={estado === "no_aplica"}
         alCambiar={alMarcar}
       />
+      {porConfirmar ? <Pill tono="atencion">Por confirmar</Pill> : null}
       <Pill tono={tono}>{texto}</Pill>
       <Button
         type="button"
@@ -83,6 +92,37 @@ export function FilaCumplimiento({
         {soporte ? <Link2 aria-hidden="true" /> : <Paperclip aria-hidden="true" />}
         {soporte ? "Cambiar" : "Soporte"}
       </Button>
+    </Caja>
+  );
+}
+
+export function FilaRequisitoGestionado({
+  codigo,
+  titulo,
+  seDemuestraCon,
+  comoSeGestiona,
+  porConfirmar,
+}: {
+  codigo: string;
+  titulo: string;
+  seDemuestraCon: string;
+  /** Tipo de pantalla que lo resuelve: «Inspección o verificación». */
+  comoSeGestiona: string;
+  porConfirmar?: boolean;
+}) {
+  return (
+    <Caja papel="fila" aire="ajustado" className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-56 flex-1 gap-3">
+        <LayoutList aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-rel-muted" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-rel-dark">
+            <span className="tabular-nums">{codigo}</span> · {titulo}
+          </p>
+          <p className="text-xs text-rel-muted">Se demuestra con: {seDemuestraCon}</p>
+        </div>
+      </div>
+      {porConfirmar ? <Pill tono="atencion">Por confirmar</Pill> : null}
+      <Pill tono="info">{comoSeGestiona}</Pill>
     </Caja>
   );
 }
