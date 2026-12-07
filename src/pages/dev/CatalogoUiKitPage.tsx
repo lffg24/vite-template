@@ -91,6 +91,10 @@ import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
 import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
+import { EditorDocumento } from "@/shared/ui/EditorDocumento";
+import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
+import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
+import { PanelFirma } from "@/shared/ui/PanelFirma";
 import {
   BarraFiltros,
   BarrasClasificadas,
@@ -274,6 +278,21 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+/** El panel es modal: en el catálogo se abre con un botón. */
+function EjemploPanelFirma() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>
+        Abrir panel de firma
+      </Button>
+      {abierto ? (
+        <PanelFirma abierto alCerrar={() => setAbierto(false)} documento={{ codigo: "SST-PR-001", titulo: "Documento de ejemplo", version: "1" }} rol="Aprobó" acuerdo="Texto del acuerdo de firma." alPedirCodigo={() => {}} alFirmar={() => setAbierto(false)} />
+      ) : null}
+    </>
+  );
+}
 
 export default function CatalogoUiKitPage() {
   const [confirmacion, setConfirmacion] = useState<TonoConfirmacion | null>(null);
@@ -772,6 +791,34 @@ export default function CatalogoUiKitPage() {
               cuando="Lo que un requisito espera como soporte frente a lo cargado, con su vigencia."
             >
               <ListaEvidencias alAdjuntar={() => {}} alVer={() => {}} evidencias={[{ id: "1", nombre: "Política firmada", estado: "vigente" }, { id: "2", nombre: "Acta de divulgación", estado: "por_vencer", detalle: "Vence en 20 días" }, { id: "3", nombre: "Informe de mediciones", estado: "falta" }]} />
+            </Pieza>
+            <Pieza
+              nombre="EncabezadoDocumento"
+              archivo="shared/ui/EncabezadoDocumento.tsx"
+              cuando="La cabecera calculada de todo documento controlado: código, versión, vigencia y estado."
+            >
+              <EncabezadoDocumento empresa="Empresa de ejemplo" tipo="Procedimiento" titulo="Inspecciones de seguridad" codigo="SST-PR-001" version="2" estado="vigente" vigencia="15 ene 2026" />
+            </Pieza>
+            <Pieza
+              nombre="EditorDocumento"
+              archivo="shared/ui/EditorDocumento.tsx"
+              cuando="Redactar una sección de un documento controlado, con tablas y datos automáticos. Guarda JSON, no HTML."
+            >
+              <EditorDocumento etiqueta="Ejemplo de editor" valor={{ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Escribe aquí." }] }] }} datos={[{ clave: "razon_social", etiqueta: "Razón social", valor: "Empresa de ejemplo" }]} />
+            </Pieza>
+            <Pieza
+              nombre="FlujoFirmas"
+              archivo="shared/ui/FlujoFirmas.tsx"
+              cuando="Quién elaboró, revisó y aprobó, y a quién le toca."
+            >
+              <FlujoFirmas alFirmar={() => {}} pasos={[{ id: "1", rol: "Elaboró", persona: "Persona de ejemplo", cargo: "Profesional SG-SST", estado: "firmado", fecha: "28 nov 2026" }, { id: "2", rol: "Aprobó", persona: "Otra persona", cargo: "Representante legal", estado: "turno" }]} />
+            </Pieza>
+            <Pieza
+              nombre="PanelFirma"
+              archivo="shared/ui/PanelFirma.tsx"
+              cuando="Firmar una versión exacta: acuerdo de firma y código de un solo uso. Se monta solo mientras se firma."
+            >
+              <EjemploPanelFirma />
             </Pieza>
             <Pieza
               nombre="TablaDatos"

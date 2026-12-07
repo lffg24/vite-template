@@ -2,7 +2,7 @@
 // búsqueda rápida (Ctrl/⌘ + K). Solo existe en desarrollo.
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { CalendarRange, ClipboardCheck, Gauge, Search } from "lucide-react";
+import { CalendarRange, ClipboardCheck, FileText, Gauge, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -22,6 +22,7 @@ const MENU: NavigationEntry[] = [
   { label: "Inicio", to: "/maquetas/sgsst/inicio", icon: Gauge },
   { label: "Estándares", to: "/maquetas/sgsst/estandares", icon: ClipboardCheck },
   { label: "Plan de trabajo", to: "/maquetas/sgsst/plan", icon: CalendarRange },
+  { label: "Documentos", to: "/maquetas/sgsst/documentos", icon: FileText },
 ];
 
 export default function MaquetaSgsstLayout() {

@@ -52,6 +52,10 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Listar registros | `TablaDatos` | `shared/ui/TablaDatos.tsx` |
 | Qué toca cada mes del año | `CronogramaAnual` | `shared/ui/CronogramaAnual.tsx` |
 | Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
+| Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
+| Escribir un documento controlado | `EditorDocumento` | `shared/ui/EditorDocumento.tsx` |
+| Quién elaboró, revisó y aprobó | `FlujoFirmas` | `shared/ui/FlujoFirmas.tsx` |
+| Firmar con acuerdo y código de un solo uso | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Cuánto (porcentaje) | `BarraProgreso` / `AnilloProgreso` | `shared/ui/Progreso.tsx` |
