@@ -90,6 +90,7 @@ import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
+import { FilaCumplimiento } from "@/shared/ui/FilaCumplimiento";
 import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
 import { EditorDocumento } from "@/shared/ui/EditorDocumento";
 import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
@@ -823,6 +824,13 @@ export default function CatalogoUiKitPage() {
               cuando="Lo que un requisito espera como soporte frente a lo cargado, con su vigencia."
             >
               <ListaEvidencias alAdjuntar={() => {}} alVer={() => {}} evidencias={[{ id: "1", nombre: "Política firmada", estado: "vigente" }, { id: "2", nombre: "Acta de divulgación", estado: "por_vencer", detalle: "Vence en 20 días" }, { id: "3", nombre: "Informe de mediciones", estado: "falta" }]} />
+            </Pieza>
+            <Pieza
+              nombre="FilaCumplimiento"
+              archivo="shared/ui/FilaCumplimiento.tsx"
+              cuando="Un requisito que se marca como listo y se respalda con un soporte; distingue lo declarado de lo demostrado."
+            >
+              <FilaCumplimiento codigo="2.1.1" titulo="Política de SST" seDemuestraCon="Política firmada y divulgada" estado="listo_sin_soporte" alMarcar={() => {}} alGestionarSoporte={() => {}} />
             </Pieza>
             <Pieza
               nombre="EncabezadoDocumento"

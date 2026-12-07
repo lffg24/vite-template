@@ -1,5 +1,5 @@
 // DATOS DE EJEMPLO para las maquetas de SG-SST. No son de ningún cliente.
-// Numerales y pesos SIN VERIFICAR contra el texto oficial de la Res. 0312.
+// Numerales y pesos cotejados el 2026-12-06 con el normograma del MinTIC (Res. 0312).
 
 export type Ciclo = "planear" | "hacer" | "verificar" | "actuar";
 export type EstadoEstandar = "cumple" | "no_cumple" | "no_aplica" | "en_curso" | "sin_iniciar" | "vencido";

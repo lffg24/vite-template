@@ -55,6 +55,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Un listado que no cargó | `ErrorDeCarga` | `shared/ui/ErrorDeCarga.tsx` |
 | Qué toca cada mes del año | `CronogramaAnual` | `shared/ui/CronogramaAnual.tsx` |
 | Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
+| Marcar un requisito como listo y respaldarlo | `FilaCumplimiento` | `shared/ui/FilaCumplimiento.tsx` |
 | Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
 | Escribir un documento controlado | `EditorDocumento` | `shared/ui/EditorDocumento.tsx` |
 | El cuerpo de un documento, por secciones | `SeccionesDocumento` | `shared/ui/SeccionesDocumento.tsx` |
