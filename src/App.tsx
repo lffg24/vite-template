@@ -31,6 +31,7 @@ const FactoresCxPage = lazy(() => import("@/pages/cx/FactoresCxPage"));
 const AreasCxPage = lazy(() => import("@/pages/cx/AreasCxPage"));
 const SgsstLayout = lazy(() => import("@/layout/SgsstLayout"));
 const EstructuraPage = lazy(() => import("@/pages/sgsst/EstructuraPage"));
+const MapaCumplimientoPage = lazy(() => import("@/features/cumplimiento/MapaCumplimientoPage"));
 const ListadoDocumentosPage = lazy(() => import("@/features/documentos/DocumentosPage"));
 const DocumentoPage = lazy(() => import("@/features/documentos/DocumentoPage"));
 const CodificacionPage = lazy(() => import("@/features/documentos/CodificacionPage"));
@@ -263,6 +264,7 @@ const enrutador = createBrowserRouter(
               <Route index element={<ResultadosCxPage />} />
             </Route>
             <Route path="/sgsst" element={<SgsstLayout />}>
+              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />

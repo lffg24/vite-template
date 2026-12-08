@@ -1,7 +1,7 @@
 import {
   BarChart3, BookOpen, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, ClipboardList,
   CreditCard, FileBadge, FileText, Gauge, Grid3x3, KeyRound, Layers3, Link2,
-  Send, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon,
+  Map, Send, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 
 export type NavigationItem = { label: string; icon: LucideIcon; to: string };
@@ -57,7 +57,8 @@ const groups: NavigationGroup[] = [
     { label: "Factores", to: "/cx/configuracion/factores", icon: BarChart3 },
     { label: "Áreas", to: "/cx/configuracion/areas", icon: UsersRound },
   ] },
-  { label: "Seguridad y salud", icon: ShieldCheck, landing: "/sgsst/configuracion/estructura", children: [
+  { label: "Seguridad y salud", icon: ShieldCheck, landing: "/sgsst/mapa", children: [
+    { label: "Mapa del sistema", to: "/sgsst/mapa", icon: Map },
     { label: "Documentos", to: "/sgsst/documentos", icon: FileText },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },

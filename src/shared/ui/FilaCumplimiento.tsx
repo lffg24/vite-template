@@ -45,6 +45,9 @@ export function FilaCumplimiento({
   estado,
   soporte,
   porConfirmar,
+  tieneSoporte = Boolean(soporte),
+  soloLectura,
+  ocupado,
   alMarcar,
   alGestionarSoporte,
 }: {
@@ -57,6 +60,12 @@ export function FilaCumplimiento({
   soporte?: string;
   /** La forma de resolverlo todavía no está decidida. */
   porConfirmar?: boolean;
+  /** Cuando `soporte` describe algo que no es un soporte (quién marcó, por qué). */
+  tieneSoporte?: boolean;
+  /** Quien no responde por el requisito consulta, pero no marca. */
+  soloLectura?: boolean;
+  /** La marca se está guardando. */
+  ocupado?: boolean;
   alMarcar: (listo: boolean) => void;
   alGestionarSoporte: () => void;
 }) {
@@ -78,7 +87,7 @@ export function FilaCumplimiento({
           </>
         }
         marcada={listo}
-        deshabilitada={estado === "no_aplica"}
+        deshabilitada={soloLectura || ocupado || estado === "no_aplica"}
         alCambiar={alMarcar}
       />
       {porConfirmar ? <Pill tono="atencion">Por confirmar</Pill> : null}
@@ -87,10 +96,10 @@ export function FilaCumplimiento({
         type="button"
         variant="relOutline"
         onClick={alGestionarSoporte}
-        aria-label={`${soporte ? "Cambiar soporte" : "Agregar soporte"}: ${codigo} ${titulo}`}
+        aria-label={`${soloLectura ? "Ver soporte" : tieneSoporte ? "Cambiar soporte" : "Agregar soporte"}: ${codigo} ${titulo}`}
       >
-        {soporte ? <Link2 aria-hidden="true" /> : <Paperclip aria-hidden="true" />}
-        {soporte ? "Cambiar" : "Soporte"}
+        {tieneSoporte || soloLectura ? <Link2 aria-hidden="true" /> : <Paperclip aria-hidden="true" />}
+        {soloLectura ? "Ver" : tieneSoporte ? "Cambiar" : "Soporte"}
       </Button>
     </Caja>
   );

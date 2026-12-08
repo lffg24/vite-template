@@ -92,6 +92,7 @@ import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
 import { FilaCumplimiento, FilaRequisitoGestionado } from "@/shared/ui/FilaCumplimiento";
 import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
+import { ListaEnlaces } from "@/shared/ui/ListaEnlaces";
 import { EditorDocumento } from "@/shared/ui/EditorDocumento";
 import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
 import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
@@ -832,6 +833,13 @@ export default function CatalogoUiKitPage() {
             >
               <FilaCumplimiento codigo="2.1.1" titulo="Política de SST" seDemuestraCon="Política firmada y divulgada" estado="listo_sin_soporte" alMarcar={() => {}} alGestionarSoporte={() => {}} />
               <FilaRequisitoGestionado codigo="4.2.4" titulo="Inspecciones con el COPASST" seDemuestraCon="Inspección firmada y hallazgos" comoSeGestiona="Inspección o verificación" />
+            </Pieza>
+            <Pieza
+              nombre="ListaEnlaces"
+              archivo="shared/ui/ListaEnlaces.tsx"
+              cuando="Direcciones registradas como respaldo: muestra a dónde llevan, abre en otra pestaña y permite retirar. Para archivos con vencimiento, ListaEvidencias."
+            >
+              <ListaEnlaces enlaces={[{ id: "1", titulo: "Carpeta de actas", url: "https://example.com/actas", detalle: "Agregado el 3 mar 2026" }]} alRetirar={() => {}} />
             </Pieza>
             <Pieza
               nombre="EncabezadoDocumento"
