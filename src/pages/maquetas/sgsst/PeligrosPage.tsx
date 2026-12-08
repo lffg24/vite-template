@@ -1,6 +1,5 @@
 // Matriz de peligros y controles. Maqueta: datos de ejemplo, nada se guarda.
-// Las escalas son un ejemplo de 5×5; la metodología real la elige y la valida el
-// profesional, y debe quedar parametrizada.
+// El método de valoración y su cálculo viven en `valoracion.ts`.
 import { useState } from "react";
 import { Download, FileSpreadsheet, Plus, ShieldAlert, Trash2 } from "lucide-react";
 
@@ -18,27 +17,23 @@ import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
 import { EMPRESA } from "./modelo";
+import { GTC45, nivelesDelCruce, valorar, type NivelRiesgo } from "./valoracion";
 
-const PROBABILIDAD = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
-const CONSECUENCIA = ["Leve", "Menor", "Moderada", "Grave", "Mortal"];
+const METODO = GTC45;
+const BANDAS = METODO.probabilidad.map((b) => b.nombre);
+const CONSECUENCIAS = METODO.consecuencia;
 const CENTROS = ["Planta principal", "Bodega norte"];
 const PROCESOS = ["Producción", "Mantenimiento", "Logística", "Administración"];
-const CLASES = ["Biomecánico", "Físico", "Químico", "Mecánico", "Eléctrico", "Psicosocial", "Locativo", "Trabajo en alturas"];
+const CLASES = ["Biológico", "Físico", "Químico", "Psicosocial", "Biomecánico", "Condiciones de seguridad", "Fenómenos naturales"];
 const JERARQUIA = ["Eliminación", "Sustitución", "Control de ingeniería", "Control administrativo", "Elemento de protección"];
 
-type Nivel = "Bajo" | "Medio" | "Alto" | "Crítico";
-const NIVELES: Record<Nivel, { tono: TonoNivel; pill: TonoPill; exige: string }> = {
-  Bajo: { tono: "bajo", pill: "exito", exige: "Mantener los controles." },
-  Medio: { tono: "medio", pill: "atencion", exige: "Mejorar si es viable y justificar." },
-  Alto: { tono: "alto", pill: "peligro", exige: "Controlar con plazo definido." },
-  Crítico: { tono: "critico", pill: "peligro", exige: "Suspender o intervenir de inmediato." },
+const ASPECTO: Record<NivelRiesgo, { tono: TonoNivel; pill: TonoPill }> = {
+  I: { tono: "critico", pill: "peligro" },
+  II: { tono: "alto", pill: "peligro" },
+  III: { tono: "medio", pill: "atencion" },
+  IV: { tono: "bajo", pill: "exito" },
 };
-
-// Índices de 0 a 4 en ambas escalas.
-const nivelDe = (probabilidad: number, consecuencia: number): Nivel => {
-  const valor = (probabilidad + 1) * (consecuencia + 1);
-  return valor >= 15 ? "Crítico" : valor >= 10 ? "Alto" : valor >= 5 ? "Medio" : "Bajo";
-};
+const NIVELES = METODO.niveles.map((n) => n.nivel);
 
 type Control = { tipo: string; descripcion: string; responsable: string; fecha: string; hecho: boolean };
 type Peligro = {
@@ -46,30 +41,48 @@ type Peligro = {
   centro: string;
   proceso: string;
   actividad: string;
+  rutinaria: boolean;
   clase: string;
   descripcion: string;
   efectos: string;
-  expuestos: string;
-  probabilidad: number;
+  cargos: string;
+  expuestos: number;
+  enFuente: string;
+  enMedio: string;
+  enPersona: string;
+  requisitoLegal: string;
+  cancerigeno: boolean;
+  altoRiesgo: boolean;
+  deficiencia: number;
+  exposicion: number;
   consecuencia: number;
   controles: Control[];
 };
 
+const valoracionDe = (p: Peligro) => valorar(METODO, p.deficiencia, p.exposicion, p.consecuencia);
+
 const c = (tipo: string, descripcion: string, hecho = false, responsable = "Jefe de planta", fecha = "2027-03-31"): Control => ({ tipo, descripcion, responsable, fecha, hecho });
 
+const VACIO: Peligro = {
+  id: "", centro: CENTROS[0], proceso: PROCESOS[0], actividad: "", rutinaria: true, clase: CLASES[0], descripcion: "", efectos: "",
+  cargos: "", expuestos: 1, enFuente: "", enMedio: "", enPersona: "", requisitoLegal: "", cancerigeno: false, altoRiesgo: false,
+  deficiencia: 2, exposicion: 2, consecuencia: 25, controles: [],
+};
+
+const ejemplo = (datos: Partial<Peligro>): Peligro => ({ ...VACIO, ...datos });
+
 const INICIALES: Peligro[] = [
-  { id: "1", centro: CENTROS[0], proceso: "Producción", actividad: "Alimentar la prensa", clase: "Mecánico", descripcion: "Atrapamiento de manos en el punto de operación", efectos: "Amputación", expuestos: "Operario de prensa (6)", probabilidad: 2, consecuencia: 4, controles: [c("Control de ingeniería", "Doble mando y cortina de luz"), c("Control administrativo", "Bloqueo y etiquetado", true)] },
-  { id: "2", centro: CENTROS[0], proceso: "Producción", actividad: "Empaque manual", clase: "Biomecánico", descripcion: "Movimientos repetitivos de miembro superior", efectos: "Síndrome del túnel carpiano", expuestos: "Empacador (14)", probabilidad: 3, consecuencia: 2, controles: [c("Control administrativo", "Pausas y rotación", true)] },
-  { id: "3", centro: CENTROS[0], proceso: "Mantenimiento", actividad: "Cambio de luminarias", clase: "Trabajo en alturas", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", expuestos: "Técnico (3)", probabilidad: 1, consecuencia: 4, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] },
-  { id: "4", centro: CENTROS[0], proceso: "Mantenimiento", actividad: "Intervenir tableros", clase: "Eléctrico", descripcion: "Contacto con partes energizadas", efectos: "Electrocución", expuestos: "Electricista (2)", probabilidad: 2, consecuencia: 4, controles: [] },
-  { id: "5", centro: CENTROS[1], proceso: "Logística", actividad: "Cargue de camiones", clase: "Biomecánico", descripcion: "Levantamiento de cargas pesadas", efectos: "Lesión lumbar", expuestos: "Auxiliar de bodega (9)", probabilidad: 3, consecuencia: 2, controles: [c("Control de ingeniería", "Transpaleta eléctrica")] },
-  { id: "6", centro: CENTROS[1], proceso: "Logística", actividad: "Tránsito en bodega", clase: "Locativo", descripcion: "Choque entre montacargas y peatones", efectos: "Golpes y fracturas", expuestos: "Toda la bodega (18)", probabilidad: 2, consecuencia: 3, controles: [c("Control administrativo", "Senderos demarcados", true)] },
-  { id: "7", centro: CENTROS[0], proceso: "Administración", actividad: "Trabajo en computador", clase: "Biomecánico", descripcion: "Postura sedente prolongada", efectos: "Molestias musculares", expuestos: "Administrativos (11)", probabilidad: 2, consecuencia: 1, controles: [c("Control administrativo", "Pausas activas", true)] },
+  ejemplo({ id: "1", proceso: "Producción", actividad: "Alimentar la prensa", clase: "Condiciones de seguridad", descripcion: "Atrapamiento de manos en el punto de operación", efectos: "Amputación", cargos: "Operario de prensa", expuestos: 6, enFuente: "Guarda fija parcial", enPersona: "Capacitación en el puesto", deficiencia: 6, exposicion: 4, consecuencia: 60, controles: [c("Control de ingeniería", "Doble mando y cortina de luz"), c("Control administrativo", "Bloqueo y etiquetado", true)] }),
+  ejemplo({ id: "2", proceso: "Producción", actividad: "Empaque manual", clase: "Biomecánico", descripcion: "Movimientos repetitivos de miembro superior", efectos: "Síndrome del túnel carpiano", cargos: "Empacador", expuestos: 14, deficiencia: 2, exposicion: 4, consecuencia: 25, controles: [c("Control administrativo", "Pausas y rotación", true)] }),
+  ejemplo({ id: "3", proceso: "Mantenimiento", actividad: "Cambio de luminarias", rutinaria: false, clase: "Condiciones de seguridad", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", cargos: "Técnico", expuestos: 3, requisitoLegal: "Reglamento de trabajo en alturas", deficiencia: 6, exposicion: 2, consecuencia: 100, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] }),
+  ejemplo({ id: "4", proceso: "Mantenimiento", actividad: "Intervenir tableros", rutinaria: false, clase: "Condiciones de seguridad", descripcion: "Contacto con partes energizadas", efectos: "Electrocución", cargos: "Electricista", expuestos: 2, requisitoLegal: "RETIE", deficiencia: 2, exposicion: 2, consecuencia: 100 }),
+  ejemplo({ id: "5", centro: CENTROS[1], proceso: "Logística", actividad: "Cargue de camiones", clase: "Biomecánico", descripcion: "Levantamiento de cargas pesadas", efectos: "Lesión lumbar", cargos: "Auxiliar de bodega", expuestos: 9, deficiencia: 6, exposicion: 3, consecuencia: 25, controles: [c("Control de ingeniería", "Transpaleta eléctrica")] }),
+  ejemplo({ id: "6", centro: CENTROS[1], proceso: "Logística", actividad: "Tránsito en bodega", clase: "Condiciones de seguridad", descripcion: "Choque entre montacargas y peatones", efectos: "Golpes y fracturas", cargos: "Toda la bodega", expuestos: 18, enMedio: "Espejos en los cruces", deficiencia: 2, exposicion: 3, consecuencia: 60, controles: [c("Control administrativo", "Senderos demarcados", true)] }),
+  ejemplo({ id: "7", proceso: "Administración", actividad: "Trabajo en computador", clase: "Biomecánico", descripcion: "Postura sedente prolongada", efectos: "Molestias musculares", cargos: "Administrativos", expuestos: 11, enPersona: "Pausas activas", deficiencia: 2, exposicion: 3, consecuencia: 10, controles: [c("Control administrativo", "Revisión de puestos", true)] }),
+  ejemplo({ id: "8", proceso: "Administración", actividad: "Circulación en oficinas", clase: "Condiciones de seguridad", descripcion: "Tropiezo con cables", efectos: "Golpes leves", cargos: "Administrativos", expuestos: 11, enMedio: "Cables canalizados", deficiencia: 0, exposicion: 2, consecuencia: 10 }),
 ];
 
-const VACIO: Peligro = { id: "", centro: CENTROS[0], proceso: PROCESOS[0], actividad: "", clase: CLASES[0], descripcion: "", efectos: "", expuestos: "", probabilidad: 2, consecuencia: 2, controles: [] };
-
-type Filtro = "todos" | Nivel;
+type Filtro = "todos" | NivelRiesgo;
 
 export default function PeligrosPage() {
   const [peligros, setPeligros] = useState(INICIALES);
@@ -80,14 +93,16 @@ export default function PeligrosPage() {
   const [editando, setEditando] = useState<Peligro | null>(null);
 
   const delAlcance = peligros.filter((p) => (!centro || p.centro === centro) && (!proceso || p.proceso === proceso));
-  // La fila 0 del mapa es la probabilidad más alta.
-  const enCelda = (p: Peligro, f: number, col: number) => p.probabilidad === 4 - f && p.consecuencia === col;
+  // Con deficiencia baja no hay probabilidad: esos no entran al mapa.
+  const enCelda = (p: Peligro, f: number, col: number) => valoracionDe(p).nombreProbabilidad === BANDAS[f] && p.consecuencia === CONSECUENCIAS[col].valor;
   const visibles = delAlcance.filter((p) => {
-    if (nivel !== "todos" && nivelDe(p.probabilidad, p.consecuencia) !== nivel) return false;
+    if (nivel !== "todos" && valoracionDe(p).nivel !== nivel) return false;
     if (!celda) return true;
     const [f, col] = celda.split("-").map(Number);
     return enCelda(p, f, col);
   });
+  const fueraDelMapa = delAlcance.filter((p) => !p.deficiencia).length;
+  const porSuspender = delAlcance.filter((p) => valoracionDe(p).suspender).length;
   const sinControl = delAlcance.filter((p) => !p.controles.length).length;
   const pendientes = delAlcance.flatMap((p) => p.controles).filter((x) => !x.hecho).length;
 
@@ -100,17 +115,25 @@ export default function PeligrosPage() {
       celda: (p) => (
         <Button type="button" variant="relGhost" onClick={() => setEditando(p)} className="h-auto min-h-11 flex-col items-start justify-center gap-0 whitespace-normal px-0 py-1 text-left">
           <span className="text-sm font-semibold text-rel-dark">{p.descripcion}</span>
-          <span className="text-xs font-normal text-rel-muted">{p.clase} · {p.efectos}</span>
+          <span className="text-xs font-normal text-rel-muted">{p.clase} · {p.efectos}{p.cancerigeno ? " · Prioritario: cancerígeno" : ""}</span>
         </Button>
       ),
     },
-    { clave: "proceso", titulo: "Proceso y actividad", valor: (p) => p.proceso, celda: (p) => <span className="text-sm">{p.proceso}<span className="block text-xs text-rel-muted">{p.actividad}</span></span> },
-    { clave: "expuestos", titulo: "Expuestos", celda: (p) => <span className="text-sm">{p.expuestos}</span> },
+    { clave: "proceso", titulo: "Proceso y actividad", valor: (p) => p.proceso, celda: (p) => <span className="text-sm">{p.proceso}<span className="block text-xs text-rel-muted">{p.actividad}{p.rutinaria ? "" : " (no rutinaria)"}</span></span> },
+    { clave: "expuestos", titulo: "Expuestos", celda: (p) => <span className="text-sm">{p.cargos} ({p.expuestos})</span> },
     {
       clave: "nivel",
-      titulo: "Riesgo",
-      valor: (p) => (p.probabilidad + 1) * (p.consecuencia + 1),
-      celda: (p) => <Pill tono={NIVELES[nivelDe(p.probabilidad, p.consecuencia)].pill}>{nivelDe(p.probabilidad, p.consecuencia)}</Pill>,
+      titulo: "Nivel de riesgo",
+      valor: (p) => valoracionDe(p).riesgo ?? 0,
+      celda: (p) => {
+        const v = valoracionDe(p);
+        return (
+          <div className="flex flex-col items-start gap-0.5">
+            <Pill tono={ASPECTO[v.nivel].pill}>{`Nivel ${v.nivel}`}</Pill>
+            <span className="text-xs tabular-nums text-rel-muted">{v.riesgo === null ? "No puntúa" : `Valor ${v.riesgo}`}</span>
+          </div>
+        );
+      },
     },
     {
       clave: "controles",
@@ -142,7 +165,7 @@ export default function PeligrosPage() {
       <Caja papel="panel" className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-rel-dark">
           <Pill tono="atencion">Borrador de la versión 3</Pill>
-          La versión 2 sigue vigente desde el 14 de marzo de 2026. Revisión anual pendiente.
+          La versión 2 sigue vigente desde el 14 de marzo de 2026. Método: {METODO.nombre}. Revisión anual pendiente.
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="relGhost" disabled title="No disponible en la maqueta">
@@ -173,19 +196,31 @@ export default function PeligrosPage() {
           <MapaCalor
             ejeFilas="Probabilidad"
             ejeColumnas="Consecuencia"
-            filas={[...PROBABILIDAD].reverse()}
-            columnas={CONSECUENCIA}
+            filas={BANDAS}
+            columnas={CONSECUENCIAS.map((x) => x.nombre)}
             elegida={celda}
             alElegir={setCelda}
             celda={(f, col) => {
-              const n = nivelDe(4 - f, col);
-              return { cuenta: delAlcance.filter((p) => enCelda(p, f, col)).length, tono: NIVELES[n].tono, nivel: n };
+              const aqui = delAlcance.filter((p) => enCelda(p, f, col));
+              const posibles = nivelesDelCruce(METODO, BANDAS[f], CONSECUENCIAS[col].valor);
+              // El color es el peor nivel presente; si no hay nada, el peor posible.
+              const peor = NIVELES.find((n) => aqui.some((p) => valoracionDe(p).nivel === n)) ?? posibles[0];
+              return { cuenta: aqui.length, tono: ASPECTO[peor].tono, nivel: aqui.length ? peor : posibles.join(" o ") };
             }}
-            leyenda={(Object.keys(NIVELES) as Nivel[]).map((n) => ({ nivel: n, tono: NIVELES[n].tono }))}
+            leyenda={NIVELES.map((n) => ({ nivel: `Nivel ${n}`, tono: ASPECTO[n].tono }))}
           />
+          {fueraDelMapa ? (
+            <p className="mt-2 text-xs text-rel-muted">
+              Fuera del mapa: {fueraDelMapa} con deficiencia baja, que van directo al nivel IV.
+            </p>
+          ) : null}
         </Caja>
         <Caja papel="panel" className="space-y-3 xl:col-span-5">
           <h2 className="text-sm font-bold text-rel-dark">Qué atender primero</h2>
+          <p className="text-2xl font-black tabular-nums text-rel-dark">
+            {porSuspender}
+            <span className="text-sm font-semibold text-rel-muted"> con actividades por suspender (valor de {METODO.suspenderDesde} o más)</span>
+          </p>
           <p className="text-2xl font-black tabular-nums text-rel-dark">
             {sinControl}
             <span className="text-sm font-semibold text-rel-muted"> de {delAlcance.length} peligros sin ningún control</span>
@@ -195,8 +230,10 @@ export default function PeligrosPage() {
             <span className="text-sm font-semibold text-rel-muted"> controles por ejecutar</span>
           </p>
           <ul className="space-y-1 text-sm text-rel-dark">
-            {(Object.keys(NIVELES) as Nivel[]).reverse().map((n) => (
-              <li key={n}><span className="font-semibold">{n}:</span> {NIVELES[n].exige}</li>
+            {METODO.niveles.map((n) => (
+              <li key={n.nivel}>
+                <span className="font-semibold">Nivel {n.nivel}, {n.aceptabilidad.toLowerCase()}:</span> {n.exige}
+              </li>
             ))}
           </ul>
         </Caja>
@@ -206,7 +243,7 @@ export default function PeligrosPage() {
         etiqueta="Nivel de riesgo"
         valor={nivel}
         alCambiar={setNivel}
-        opciones={[{ valor: "todos", etiqueta: "Todos" }, ...(Object.keys(NIVELES) as Nivel[]).reverse().map((n) => ({ valor: n, etiqueta: n }))]}
+        opciones={[{ valor: "todos", etiqueta: "Todos" }, ...NIVELES.map((n) => ({ valor: n, etiqueta: `Nivel ${n}` }))]}
       />
       {celda ? (
         <Aviso tono="info" titulo="Viendo solo el cruce elegido en el mapa" acciones={<Button type="button" variant="relOutline" size="sm" onClick={() => setCelda("")}>Quitar el filtro</Button>}>
@@ -238,7 +275,7 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
   const [p, setP] = useState(peligro);
   const poner = <K extends keyof Peligro>(clave: K, valor: Peligro[K]) => setP((x) => ({ ...x, [clave]: valor }));
   const ponerControl = (i: number, cambios: Partial<Control>) => poner("controles", p.controles.map((x, n) => (n === i ? { ...x, ...cambios } : x)));
-  const nivel = nivelDe(p.probabilidad, p.consecuencia);
+  const v = valoracionDe(p);
 
   const lista = (id: "centro" | "proceso" | "clase", etiqueta: string, opciones: string[]) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio>
@@ -247,15 +284,24 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
       </Desplegable>
     </Campo>
   );
-  const texto = (id: "actividad" | "descripcion" | "efectos" | "expuestos", etiqueta: string, ayuda?: string) => (
-    <Campo id={id} etiqueta={etiqueta} obligatorio ayuda={ayuda}>
+  type DeTexto = "actividad" | "descripcion" | "efectos" | "cargos" | "enFuente" | "enMedio" | "enPersona" | "requisitoLegal";
+  const texto = (id: DeTexto, etiqueta: string, obligatorio = true, ayuda?: string) => (
+    <Campo id={id} etiqueta={etiqueta} obligatorio={obligatorio} ayuda={ayuda}>
       <Input id={id} maxLength={300} value={p[id]} onChange={(e) => poner(id, e.target.value)} />
     </Campo>
   );
-  const escala = (id: "probabilidad" | "consecuencia", etiqueta: string, nombres: string[]) => (
-    <Campo id={id} etiqueta={etiqueta} obligatorio>
+  const siNo = (id: "rutinaria" | "cancerigeno" | "altoRiesgo", etiqueta: string, ayuda?: string) => (
+    <Campo id={id} etiqueta={etiqueta} obligatorio ayuda={ayuda}>
+      <Desplegable id={id} value={p[id] ? "si" : "no"} onChange={(e) => poner(id, e.target.value === "si")}>
+        <option value="si">Sí</option>
+        <option value="no">No</option>
+      </Desplegable>
+    </Campo>
+  );
+  const escala = (id: "deficiencia" | "exposicion" | "consecuencia", etiqueta: string) => (
+    <Campo id={id} etiqueta={etiqueta} obligatorio ayuda={METODO[id].find((o) => o.valor === p[id])?.ayuda}>
       <Desplegable id={id} value={String(p[id])} onChange={(e) => poner(id, Number(e.target.value))}>
-        {nombres.map((n, i) => <option key={n} value={i}>{n}</option>)}
+        {METODO[id].map((o) => <option key={o.valor} value={o.valor}>{o.valor ? `${o.nombre} (${o.valor})` : o.nombre}</option>)}
       </Desplegable>
     </Campo>
   );
@@ -265,7 +311,7 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
       abierto
       titulo={p.id ? "Editar peligro" : "Nuevo peligro"}
       descripcion="Se guarda en el borrador; la versión vigente no cambia hasta aprobarlo."
-      completo={Boolean(p.actividad.trim() && p.descripcion.trim() && p.efectos.trim() && p.expuestos.trim())}
+      completo={Boolean(p.actividad.trim() && p.descripcion.trim() && p.efectos.trim() && p.cargos.trim() && p.expuestos > 0)}
       alCerrar={alCerrar}
       alGuardar={async () => alGuardar(p)}
       alGuardado={alCerrar}
@@ -275,18 +321,49 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
         {lista("proceso", "Proceso", PROCESOS)}
       </div>
       {texto("actividad", "Actividad")}
-      {lista("clase", "Clase de peligro", CLASES)}
+      {siNo("rutinaria", "¿Es una actividad rutinaria?", "Planificada y repetible dentro del proceso.")}
+      {lista("clase", "Clasificación del peligro", CLASES)}
+      {p.clase === "Psicosocial" ? (
+        <Aviso tono="info" titulo="El riesgo psicosocial se evalúa en su propio módulo">Aquí solo queda registrado en la matriz.</Aviso>
+      ) : null}
       {texto("descripcion", "Qué puede pasar")}
-      {texto("efectos", "Efectos posibles")}
-      {texto("expuestos", "Quiénes están expuestos", "Cargos y número de personas.")}
+      {texto("efectos", "Peor efecto posible")}
       <div className="grid gap-4 sm:grid-cols-2">
-        {escala("probabilidad", "Probabilidad", PROBABILIDAD)}
-        {escala("consecuencia", "Consecuencia", CONSECUENCIA)}
+        {texto("cargos", "Cargos expuestos")}
+        <Campo id="expuestos" etiqueta="Número de expuestos" obligatorio>
+          <Input id="expuestos" type="number" min={1} value={p.expuestos} onChange={(e) => poner("expuestos", Number(e.target.value))} />
+        </Campo>
       </div>
-      <Aviso tono="info" titulo={`Riesgo ${nivel.toLowerCase()}`}>{NIVELES[nivel].exige}</Aviso>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-bold text-rel-dark">Controles, del más al menos eficaz</h3>
+        <h3 className="text-sm font-bold text-rel-dark">Controles que ya existen</h3>
+        {texto("enFuente", "En la fuente", false)}
+        {texto("enMedio", "En el medio", false)}
+        {texto("enPersona", "En la persona", false)}
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-sm font-bold text-rel-dark">Valoración ({METODO.nombre})</h3>
+        {escala("deficiencia", "Nivel de deficiencia")}
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          {escala("exposicion", "Nivel de exposición")}
+          {escala("consecuencia", "Nivel de consecuencia")}
+        </div>
+        <Aviso tono={v.nivel === "I" || v.nivel === "II" ? "peligro" : v.nivel === "III" ? "atencion" : "info"} titulo={`Nivel ${v.nivel}: ${v.aceptabilidad.toLowerCase()}`}>
+          {v.riesgo === null ? "La deficiencia baja no puntúa. " : `Probabilidad ${v.probabilidad} (${v.nombreProbabilidad?.toLowerCase()}) × consecuencia ${p.consecuencia} = ${v.riesgo}. `}
+          {v.exige}
+          {v.suspender && v.nivel !== "I" ? " Con este valor se suspenden las actividades." : ""}
+        </Aviso>
+      </section>
+
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        {siNo("cancerigeno", "¿Hay un agente que pueda causar cáncer?", "Se prioriza sin importar la dosis.")}
+        {siNo("altoRiesgo", "¿Es actividad de alto riesgo?", "Las del Decreto 2090 de 2003.")}
+      </div>
+      {texto("requisitoLegal", "Requisito legal que aplica", false)}
+
+      <section className="space-y-3">
+        <h3 className="text-sm font-bold text-rel-dark">Controles por implementar, del más al menos eficaz</h3>
         {p.controles.map((control, i) => (
           <Caja key={i} papel="fila" aire="ajustado" className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
