@@ -33,7 +33,7 @@ import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/Tabla
 
 import { tonoDelNivel } from "./niveles";
 import { PanelFilaConsulta, PanelFilaEditable } from "./PanelFila";
-import { DialogoPublicar, MOTIVOS, PanelComunicacion, PanelConfiguracion, PanelNuevaVersion, PanelParticipantes } from "./PanelesVersion";
+import { DialogoPublicar, nombreDelMotivo, PanelComunicacion, PanelConfiguracion, PanelNuevaVersion, PanelParticipantes } from "./PanelesVersion";
 import { ejesDelMapa, nivelesDelCruce } from "./valoracion";
 
 const ESTADOS: Record<EstadoVersion, { nombre: string; tono: TonoPill }> = {
@@ -257,6 +257,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
           <div className="flex flex-col items-start gap-0.5">
             <Pill tono={tonoDelNivel(metodo, f.resultado.nivel).pill}>{`Nivel ${f.resultado.nivel}`}</Pill>
             <span className="text-xs tabular-nums text-rel-muted">{f.resultado.valor === null ? "No puntúa" : `Valor ${f.resultado.valor}`}</span>
+            {f.resultado_residual ? <span className="text-xs text-rel-muted">{`Residual: nivel ${f.resultado_residual.nivel}`}</span> : null}
           </div>
         ) : (
           <Pill tono="atencion">Sin valorar</Pill>
@@ -301,7 +302,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
       <Caja papel="panel" className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-rel-dark">
           <Pill tono={ESTADOS[version.estado].tono}>{`${ESTADOS[version.estado].nombre}, versión ${version.numero}`}</Pill>
-          <span>{MOTIVOS[version.motivo]}. Método: {metodo.nombre}.</span>
+          <span>{nombreDelMotivo(definicion.motivos_revision, version.motivo)}. Método: {metodo.nombre}.</span>
           {detalle.versiones.length > 1 ? (
             <Desplegable aria-label="Versión" className="sm:w-56" value={String(version.numero)} onChange={(e) => poner({ version: e.target.value })}>
               {detalle.versiones.map((v) => <option key={v.numero} value={v.numero}>{`Versión ${v.numero}: ${ESTADOS[v.estado].nombre.toLowerCase()}`}</option>)}
@@ -476,7 +477,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
 
       {panelDeConfiguracion}
       {panel === "version" ? (
-        <PanelNuevaVersion base={base} matrizId={detalle.id} alCerrar={() => setPanel("")} alCambiar={async () => { poner({ version: "" }); await recargar(); }} />
+        <PanelNuevaVersion base={base} matrizId={detalle.id} motivos={definicion.motivos_revision} alCerrar={() => setPanel("")} alCambiar={async () => { poner({ version: "" }); await recargar(); }} />
       ) : null}
       {panel === "participantes" ? (
         <PanelParticipantes base={base} matrizId={detalle.id} actual={version.participantes ?? ""} alCerrar={() => setPanel("")} alCambiar={cargarDetalle} />

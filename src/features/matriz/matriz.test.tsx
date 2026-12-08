@@ -27,7 +27,7 @@ const mock = vi.mocked(servicio);
 
 const portada = (extra: Partial<servicio.PortadaMatriz> = {}): servicio.PortadaMatriz => ({
   definicion: DEFINICION,
-  configuracion: { alcance: "empresa", agrupacion: "proceso", requiere_aprobacion: false, sin_responsable: "advierte" },
+  configuracion: { alcance: "empresa", agrupacion: "proceso", requiere_aprobacion: false, sin_responsable: "advierte", riesgo_residual: false },
   referencias: { centros: [{ id: "c1", nombre: "Planta" }], procesos: [{ id: "p1", nombre: "Producción" }], areas: [], cargos: [] },
   matrices: [{ id: "m1", centro_trabajo_id: null, centro: null }],
   permisos: { elaborar: true, aprobar: false, configurar: true },
@@ -43,6 +43,7 @@ const fila: servicio.FilaMatriz = {
   id: "f1", linaje_id: "l1", centro_trabajo_id: "c1", proceso_id: "p1", area_id: null, cargos: [],
   datos: { actividad: "Prensar", clase: "Físico", tipo_peligro: "Ruido", descripcion: "Ruido de la prensa" },
   valoracion: { deficiencia: 6, exposicion: 4, consecuencia: 60 },
+  valoracion_residual: {}, resultado_residual: null,
   resultado: { nivel: "I", aceptabilidad: "No aceptable", exige: "Actuar.", prioritario: true, valor: 1440, suspender: true, pasos: { probabilidad: { valor: 24, banda: "Muy alta" } } },
   controles: [{ id: "x1", jerarquia: "Eliminación", descripcion: "Cambiar la prensa", responsable: "", fecha: null, ejecucion: null }],
 };
@@ -121,7 +122,30 @@ describe("matriz valorada", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Guardar" }));
     await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
     const cuerpo = mock.guardarFila.mock.calls[0][3];
-    expect(Object.keys(cuerpo).sort()).toEqual(["area_id", "cargos", "centro_trabajo_id", "controles", "datos", "proceso_id", "valoracion"]);
+    expect(Object.keys(cuerpo).sort()).toEqual(["area_id", "cargos", "centro_trabajo_id", "controles", "datos", "proceso_id", "valoracion", "valoracion_residual"]);
     expect(cuerpo.controles[0]).not.toHaveProperty("ejecucion");
+  });
+
+  it("el riesgo residual solo se pide si la empresa lo valora", async () => {
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    await screen.findByRole("button", { name: "Guardar" });
+    expect(screen.queryByRole("region", { name: "Riesgo residual" })).toBeNull();
+  });
+
+  it("con residual activo lo envía aparte del riesgo inicial", async () => {
+    const base = portada();
+    mock.obtenerPortada.mockResolvedValue({ ...base, configuracion: { ...base.configuracion, riesgo_residual: true } });
+    mock.obtenerMatriz.mockResolvedValue({ ...detalle(), filas: [{ ...fila, valoracion_residual: { deficiencia: 2, exposicion: 1, consecuencia: 10 } }] });
+    mock.guardarFila.mockResolvedValue(undefined);
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    expect(await screen.findByRole("region", { name: "Riesgo residual" })).toBeTruthy();
+    expect(screen.getByText(/Residual, nivel IV/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
+    const cuerpo = mock.guardarFila.mock.calls[0][3];
+    expect(cuerpo.valoracion).toEqual(fila.valoracion);
+    expect(cuerpo.valoracion_residual).toEqual({ deficiencia: 2, exposicion: 1, consecuencia: 10 });
   });
 });

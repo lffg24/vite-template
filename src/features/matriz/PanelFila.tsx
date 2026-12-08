@@ -34,9 +34,22 @@ import { valorar, type Entradas, type Metodo, type Resultado } from "./valoracio
 
 const AVISO: Record<string, TonoAviso> = { peligro: "peligro", atencion: "atencion" };
 
-export function ResumenValoracion({ metodo, resultado }: { metodo: Metodo; resultado: Resultado | null }) {
+export function ResumenValoracion({
+  metodo,
+  resultado,
+  residual = false,
+}: {
+  metodo: Metodo;
+  resultado: Resultado | null;
+  /** Cómo quedaría después de los controles: es opcional y no frena la publicación. */
+  residual?: boolean;
+}) {
   if (!resultado) {
-    return <Aviso tono="atencion" titulo="Sin valorar">Se puede guardar así en el borrador, pero no publicar.</Aviso>;
+    return residual ? (
+      <Aviso tono="info" titulo="Residual sin valorar">No impide guardar ni publicar.</Aviso>
+    ) : (
+      <Aviso tono="atencion" titulo="Sin valorar">Se puede guardar así en el borrador, pero no publicar.</Aviso>
+    );
   }
   const pasos = metodo.pasos
     .map((p) => {
@@ -46,12 +59,34 @@ export function ResumenValoracion({ metodo, resultado }: { metodo: Metodo; resul
     .filter(Boolean)
     .join(" · ");
   return (
-    <Aviso tono={AVISO[tonoDelNivel(metodo, resultado.nivel).pill] ?? "info"} titulo={`Nivel ${resultado.nivel}: ${resultado.aceptabilidad.toLowerCase()}`}>
+    <Aviso tono={AVISO[tonoDelNivel(metodo, resultado.nivel).pill] ?? "info"} titulo={`${residual ? "Residual, nivel" : "Nivel"} ${resultado.nivel}: ${resultado.aceptabilidad.toLowerCase()}`}>
       {pasos ? `${pasos}. ` : "No puntúa. "}
       {resultado.exige}
-      {resultado.suspender ? " Con este valor se suspenden las actividades." : ""}
+      {resultado.suspender && !residual ? " Con este valor se suspenden las actividades." : ""}
     </Aviso>
   );
+}
+
+/** Una lista por escala del método. */
+function Escalas({
+  prefijo,
+  metodo,
+  valores,
+  alElegir,
+}: {
+  prefijo: string;
+  metodo: Metodo;
+  valores: Record<string, number | null>;
+  alElegir: (codigo: string, valor: number | null) => void;
+}) {
+  return metodo.escalas.map((escala) => (
+    <Campo key={escala.codigo} id={`${prefijo}-${escala.codigo}`} etiqueta={escala.nombre} ayuda={escala.opciones.find((o) => o.valor === valores[escala.codigo])?.ayuda}>
+      <Desplegable id={`${prefijo}-${escala.codigo}`} value={String(valores[escala.codigo] ?? "")} onChange={(e) => alElegir(escala.codigo, e.target.value === "" ? null : Number(e.target.value))}>
+        <option value="">Sin valorar</option>
+        {escala.opciones.map((o) => <option key={o.valor} value={o.valor}>{o.valor ? `${o.nombre} (${o.valor})` : o.nombre}</option>)}
+      </Desplegable>
+    </Campo>
+  ));
 }
 
 const vacia = (portada: PortadaMatriz, centro: string | null): CuerpoFila => ({
@@ -61,6 +96,7 @@ const vacia = (portada: PortadaMatriz, centro: string | null): CuerpoFila => ({
   cargos: [],
   datos: {},
   valoracion: {},
+  valoracion_residual: {},
   controles: [],
 });
 
@@ -104,6 +140,8 @@ export function PanelFilaEditable({
           cargos: fila.cargos,
           datos: fila.datos,
           valoracion: fila.valoracion,
+          // Si la empresa dejó de valorarlo, no se vuelve a enviar.
+          valoracion_residual: configuracion.riesgo_residual ? fila.valoracion_residual : {},
           controles: fila.controles.map(({ id, jerarquia, descripcion, responsable, fecha }) => ({ id, jerarquia, descripcion, responsable, fecha })),
         }
       : vacia(portada, centroDeLaMatriz),
@@ -114,8 +152,8 @@ export function PanelFilaEditable({
   const poner = (datos: DatosFila) => setF((x) => ({ ...x, datos: { ...x.datos, ...datos } }));
   const ponerControl = (i: number, cambios: Partial<ControlFila>) =>
     setF((x) => ({ ...x, controles: x.controles.map((c, n) => (n === i ? { ...c, ...cambios } : c)) }));
-  const ponerEntrada = (codigo: string, valor: string) =>
-    setF((x) => ({ ...x, valoracion: { ...x.valoracion, [codigo]: valor === "" ? null : Number(valor) } }));
+  const ponerEntrada = (de: "valoracion" | "valoracion_residual") => (codigo: string, valor: number | null) =>
+    setF((x) => ({ ...x, [de]: { ...x[de], [codigo]: valor } }));
 
   const campo = (c: CampoMatriz) => {
     const valor = f.datos[c.codigo];
@@ -200,14 +238,7 @@ export function PanelFilaEditable({
 
       <section className="space-y-3">
         <h3 className="text-sm font-bold text-rel-dark">Valoración ({metodo.nombre})</h3>
-        {metodo.escalas.map((escala) => (
-          <Campo key={escala.codigo} id={`escala-${escala.codigo}`} etiqueta={escala.nombre} ayuda={escala.opciones.find((o) => o.valor === f.valoracion[escala.codigo])?.ayuda}>
-            <Desplegable id={`escala-${escala.codigo}`} value={String(f.valoracion[escala.codigo] ?? "")} onChange={(e) => ponerEntrada(escala.codigo, e.target.value)}>
-              <option value="">Sin valorar</option>
-              {escala.opciones.map((o) => <option key={o.valor} value={o.valor}>{o.valor ? `${o.nombre} (${o.valor})` : o.nombre}</option>)}
-            </Desplegable>
-          </Campo>
-        ))}
+        <Escalas prefijo="escala" metodo={metodo} valores={f.valoracion} alElegir={ponerEntrada("valoracion")} />
         <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion as Entradas)} />
       </section>
 
@@ -236,6 +267,14 @@ export function PanelFilaEditable({
           Agregar control
         </Button>
       </section>
+
+      {configuracion.riesgo_residual ? (
+        <section className="space-y-3" aria-label="Riesgo residual">
+          <h3 className="text-sm font-bold text-rel-dark">Riesgo residual: cómo quedaría con los controles</h3>
+          <Escalas prefijo="residual" metodo={metodo} valores={f.valoracion_residual} alElegir={ponerEntrada("valoracion_residual")} />
+          <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion_residual as Entradas)} residual />
+        </section>
+      ) : null}
 
       {fila ? (
         <section className="space-y-2">
@@ -307,6 +346,7 @@ export function PanelFilaConsulta({
       <div className="space-y-5">
         {error ? <Aviso titulo="No se pudo">{error}</Aviso> : null}
         <ResumenValoracion metodo={metodo} resultado={fila.resultado} />
+        {fila.resultado_residual ? <ResumenValoracion metodo={metodo} resultado={fila.resultado_residual} residual /> : null}
 
         <dl className="space-y-2">
           {definicion.campos
@@ -348,6 +388,7 @@ export function PanelFilaConsulta({
             {historia.map((h) => (
               <li key={h.numero} className="text-sm text-rel-dark">
                 Versión {h.numero}: {h.resultado ? `nivel ${h.resultado.nivel}${h.resultado.valor === null ? "" : ` (${h.resultado.valor})`}` : "sin valorar"}
+                {h.resultado_residual ? `, residual ${h.resultado_residual.nivel}` : ""}
               </li>
             ))}
           </ul>

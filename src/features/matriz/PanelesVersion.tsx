@@ -9,6 +9,7 @@ import {
   guardarParticipantes,
   registrarComunicacion,
   type ConfiguracionMatriz,
+  type DefinicionMatriz,
   type Motivo,
   type Revision,
 } from "@/services/matrizService";
@@ -19,13 +20,8 @@ import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 
-export const MOTIVOS: Record<Motivo, string> = {
-  inicial: "Primera versión",
-  anual: "Revisión anual",
-  accidente: "Accidente mortal o grave",
-  evento: "Evento catastrófico",
-  cambio: "Cambio en procesos o instalaciones",
-};
+export const nombreDelMotivo = (motivos: DefinicionMatriz["motivos_revision"], codigo: Motivo) =>
+  codigo === "inicial" ? "Primera versión" : motivos.find((m) => m.codigo === codigo)?.nombre ?? codigo;
 
 type Cierre = { alCerrar: () => void; alCambiar: () => Promise<unknown> };
 
@@ -60,12 +56,24 @@ export function PanelConfiguracion({ base, actual, alCerrar, alCambiar }: Cierre
         </Desplegable>
       </Campo>
       {lista("sin_responsable", "Riesgo prioritario sin responsable y fecha", "Un control sin responsable ni fecha no tiene quién lo haga.", [["advierte", "Advertir y dejar publicar"], ["bloquea", "No dejar publicar"]])}
+      <Campo id="residual" etiqueta="Riesgo residual" ayuda="El que queda después de los controles. No reemplaza al riesgo inicial." obligatorio>
+        <Desplegable id="residual" value={c.riesgo_residual ? "si" : "no"} onChange={(e) => setC((x) => ({ ...x, riesgo_residual: e.target.value === "si" }))}>
+          <option value="no">No se valora</option>
+          <option value="si">Se valora en cada fila</option>
+        </Desplegable>
+      </Campo>
     </PanelEdicion>
   );
 }
 
-export function PanelNuevaVersion({ base, matrizId, alCerrar, alCambiar }: Cierre & { base: string; matrizId: string }) {
-  const [motivo, setMotivo] = useState<Motivo>("anual");
+export function PanelNuevaVersion({
+  base,
+  matrizId,
+  motivos,
+  alCerrar,
+  alCambiar,
+}: Cierre & { base: string; matrizId: string; motivos: DefinicionMatriz["motivos_revision"] }) {
+  const [motivo, setMotivo] = useState<Motivo>(motivos[0].codigo);
   const [participantes, setParticipantes] = useState("");
   return (
     <PanelEdicion
@@ -82,8 +90,8 @@ export function PanelNuevaVersion({ base, matrizId, alCerrar, alCambiar }: Cierr
       alGuardado={alCerrar}
     >
       <Campo id="motivo" etiqueta="Por qué se actualiza" obligatorio>
-        <Desplegable id="motivo" value={motivo} onChange={(e) => setMotivo(e.target.value as Motivo)}>
-          {(Object.keys(MOTIVOS) as Motivo[]).filter((m) => m !== "inicial").map((m) => <option key={m} value={m}>{MOTIVOS[m]}</option>)}
+        <Desplegable id="motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)}>
+          {motivos.map((m) => <option key={m.codigo} value={m.codigo}>{m.nombre}</option>)}
         </Desplegable>
       </Campo>
       <Campo id="participantes" etiqueta="Quiénes participan" ayuda="Por ejemplo: vigía o COPASST y personal del área.">

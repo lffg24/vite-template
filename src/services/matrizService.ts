@@ -21,7 +21,8 @@ export type DefinicionMatriz = {
   metodo: Metodo;
   campos: CampoMatriz[];
   jerarquia: string[];
-  jerarquia_complementaria: string;
+  jerarquia_complementaria: string | null;
+  motivos_revision: { codigo: string; nombre: string }[];
 };
 
 export type ConfiguracionMatriz = {
@@ -29,10 +30,12 @@ export type ConfiguracionMatriz = {
   agrupacion: "proceso" | "area" | "ambos";
   requiere_aprobacion: boolean;
   sin_responsable: "advierte" | "bloquea";
+  riesgo_residual: boolean;
 };
 
 export type EstadoVersion = "borrador" | "en_aprobacion" | "vigente" | "reemplazada";
-export type Motivo = "inicial" | "anual" | "accidente" | "evento" | "cambio";
+/** «inicial» o uno de los que declara el tipo de matriz. */
+export type Motivo = string;
 
 export type Advertencia = { codigo: string; mensaje: string; filas: string[] };
 
@@ -80,6 +83,8 @@ export type CuerpoFila = {
   cargos: number[];
   datos: DatosFila;
   valoracion: Record<string, number | null>;
+  /** Cómo quedaría después de los controles; vacío si la empresa no lo valora. */
+  valoracion_residual: Record<string, number | null>;
   controles: Omit<ControlFila, "ejecucion">[];
 };
 
@@ -87,6 +92,7 @@ export type FilaMatriz = Omit<CuerpoFila, "controles"> & {
   id: string;
   linaje_id: string;
   resultado: Resultado | null;
+  resultado_residual: Resultado | null;
   controles: ControlFila[];
 };
 
@@ -105,6 +111,7 @@ export type PasoHistoria = {
   estado: EstadoVersion;
   publicado_en: string | null;
   resultado: Resultado | null;
+  resultado_residual: Resultado | null;
 };
 
 export type Revision = { bloqueos: Advertencia[]; advertencias: Advertencia[] };

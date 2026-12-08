@@ -43,4 +43,5 @@ export const DEFINICION: DefinicionMatriz = {
   ],
   jerarquia: ["Eliminación", "Control administrativo", "Elemento de protección"],
   jerarquia_complementaria: "Elemento de protección",
+  motivos_revision: [{ codigo: "anual", nombre: "Revisión anual" }, { codigo: "legal", nombre: "Cambio en la normativa" }],
 };
