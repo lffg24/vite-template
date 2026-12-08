@@ -16,6 +16,7 @@ import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
+import { CLASIFICACION } from "./clasificacion";
 import { EMPRESA } from "./modelo";
 import { GTC45, nivelesDelCruce, valorar, type NivelRiesgo } from "./valoracion";
 
@@ -24,7 +25,7 @@ const BANDAS = METODO.probabilidad.map((b) => b.nombre);
 const CONSECUENCIAS = METODO.consecuencia;
 const CENTROS = ["Planta principal", "Bodega norte"];
 const PROCESOS = ["Producción", "Mantenimiento", "Logística", "Administración"];
-const CLASES = ["Biológico", "Físico", "Químico", "Psicosocial", "Biomecánico", "Condiciones de seguridad", "Fenómenos naturales"];
+const CLASES = Object.keys(CLASIFICACION);
 const VINCULACIONES = ["Propios", "Contratistas", "Propios y contratistas", "Visitantes o residentes"];
 const JERARQUIA = ["Eliminación", "Sustitución", "Control de ingeniería", "Control administrativo", "Elemento de protección"];
 
@@ -41,6 +42,7 @@ type Peligro = {
   id: string;
   centro: string;
   proceso: string;
+  zona: string;
   actividad: string;
   tarea: string;
   rutinaria: boolean;
@@ -70,7 +72,7 @@ const valoracionDe = (p: Peligro) => valorar(METODO, p.deficiencia, p.exposicion
 const c = (tipo: string, descripcion: string, hecho = false, responsable = "Jefe de planta", fecha = "2027-03-31"): Control => ({ tipo, descripcion, responsable, fecha, hecho });
 
 const VACIO: Peligro = {
-  id: "", centro: CENTROS[0], proceso: PROCESOS[0], actividad: "", tarea: "", rutinaria: true, clase: CLASES[0], detalleClase: "", descripcion: "", efectos: "", peorConsecuencia: "", vinculacion: VINCULACIONES[0],
+  id: "", centro: CENTROS[0], proceso: PROCESOS[0], zona: "", actividad: "", tarea: "", rutinaria: true, clase: CLASES[0], detalleClase: CLASIFICACION[CLASES[0]][0], descripcion: "", efectos: "", peorConsecuencia: "", vinculacion: VINCULACIONES[0],
   cargos: "", expuestos: 1, enFuente: "", enMedio: "", enPersona: "", hayRequisito: false, requisitoLegal: "", cancerigeno: false, altoRiesgo: false,
   deficiencia: 2, exposicion: 2, consecuencia: 25, controles: [],
 };
@@ -83,14 +85,14 @@ const ejemplo = (datos: Partial<Peligro>): Peligro => ({
 });
 
 const INICIALES: Peligro[] = [
-  ejemplo({ id: "1", proceso: "Producción", actividad: "Alimentar la prensa", clase: "Condiciones de seguridad", descripcion: "Atrapamiento de manos en el punto de operación", efectos: "Amputación", cargos: "Operario de prensa", expuestos: 6, enFuente: "Guarda fija parcial", enPersona: "Capacitación en el puesto", deficiencia: 6, exposicion: 4, consecuencia: 60, controles: [c("Control de ingeniería", "Doble mando y cortina de luz"), c("Control administrativo", "Bloqueo y etiquetado", true)] }),
-  ejemplo({ id: "2", proceso: "Producción", actividad: "Empaque manual", clase: "Biomecánico", descripcion: "Movimientos repetitivos de miembro superior", efectos: "Síndrome del túnel carpiano", cargos: "Empacador", expuestos: 14, deficiencia: 2, exposicion: 4, consecuencia: 25, controles: [c("Control administrativo", "Pausas y rotación", true)] }),
-  ejemplo({ id: "3", proceso: "Mantenimiento", actividad: "Cambio de luminarias", tarea: "Subir a la escalera", rutinaria: false, vinculacion: "Contratistas", clase: "Condiciones de seguridad", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", cargos: "Técnico", expuestos: 3, requisitoLegal: "Reglamento de trabajo en alturas", deficiencia: 6, exposicion: 2, consecuencia: 100, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] }),
+  ejemplo({ id: "1", proceso: "Producción", actividad: "Alimentar la prensa", clase: "Condiciones de seguridad", detalleClase: "Mecánico", descripcion: "Atrapamiento de manos en el punto de operación", efectos: "Amputación", cargos: "Operario de prensa", expuestos: 6, enFuente: "Guarda fija parcial", enPersona: "Capacitación en el puesto", deficiencia: 6, exposicion: 4, consecuencia: 60, controles: [c("Control de ingeniería", "Doble mando y cortina de luz"), c("Control administrativo", "Bloqueo y etiquetado", true)] }),
+  ejemplo({ id: "2", proceso: "Producción", actividad: "Empaque manual", clase: "Biomecánico", detalleClase: "Movimiento repetitivo", descripcion: "Movimientos repetitivos de miembro superior", efectos: "Síndrome del túnel carpiano", cargos: "Empacador", expuestos: 14, deficiencia: 2, exposicion: 4, consecuencia: 25, controles: [c("Control administrativo", "Pausas y rotación", true)] }),
+  ejemplo({ id: "3", proceso: "Mantenimiento", actividad: "Cambio de luminarias", tarea: "Subir a la escalera", rutinaria: false, vinculacion: "Contratistas", clase: "Condiciones de seguridad", detalleClase: "Trabajo en alturas", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", cargos: "Técnico", expuestos: 3, requisitoLegal: "Reglamento de trabajo en alturas", deficiencia: 6, exposicion: 2, consecuencia: 100, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] }),
   ejemplo({ id: "4", proceso: "Mantenimiento", actividad: "Intervenir tableros", rutinaria: false, clase: "Condiciones de seguridad", detalleClase: "Eléctrico", descripcion: "Contacto con partes energizadas", efectos: "Electrocución", cargos: "Electricista", expuestos: 2, requisitoLegal: "RETIE", deficiencia: 2, exposicion: 2, consecuencia: 100 }),
-  ejemplo({ id: "5", centro: CENTROS[1], proceso: "Logística", actividad: "Cargue de camiones", clase: "Biomecánico", descripcion: "Levantamiento de cargas pesadas", efectos: "Lesión lumbar", cargos: "Auxiliar de bodega", expuestos: 9, deficiencia: 6, exposicion: 3, consecuencia: 25, controles: [c("Control de ingeniería", "Transpaleta eléctrica")] }),
-  ejemplo({ id: "6", centro: CENTROS[1], proceso: "Logística", actividad: "Tránsito en bodega", clase: "Condiciones de seguridad", descripcion: "Choque entre montacargas y peatones", efectos: "Golpes y fracturas", cargos: "Toda la bodega", expuestos: 18, enMedio: "Espejos en los cruces", deficiencia: 2, exposicion: 3, consecuencia: 60, controles: [c("Control administrativo", "Senderos demarcados", true)] }),
-  ejemplo({ id: "7", proceso: "Administración", actividad: "Trabajo en computador", clase: "Biomecánico", descripcion: "Postura sedente prolongada", efectos: "Molestias musculares", cargos: "Administrativos", expuestos: 11, enPersona: "Pausas activas", deficiencia: 2, exposicion: 3, consecuencia: 10, controles: [c("Control administrativo", "Revisión de puestos", true)] }),
-  ejemplo({ id: "8", proceso: "Administración", actividad: "Circulación en oficinas", clase: "Condiciones de seguridad", descripcion: "Tropiezo con cables", efectos: "Golpes leves", cargos: "Administrativos", expuestos: 11, enMedio: "Cables canalizados", deficiencia: 0, exposicion: 2, consecuencia: 10 }),
+  ejemplo({ id: "5", centro: CENTROS[1], proceso: "Logística", actividad: "Cargue de camiones", clase: "Biomecánico", detalleClase: "Manipulación manual de cargas", descripcion: "Levantamiento de cargas pesadas", efectos: "Lesión lumbar", cargos: "Auxiliar de bodega", expuestos: 9, deficiencia: 6, exposicion: 3, consecuencia: 25, controles: [c("Control de ingeniería", "Transpaleta eléctrica")] }),
+  ejemplo({ id: "6", centro: CENTROS[1], proceso: "Logística", actividad: "Tránsito en bodega", clase: "Condiciones de seguridad", detalleClase: "Accidentes de tránsito", descripcion: "Choque entre montacargas y peatones", efectos: "Golpes y fracturas", cargos: "Toda la bodega", expuestos: 18, enMedio: "Espejos en los cruces", deficiencia: 2, exposicion: 3, consecuencia: 60, controles: [c("Control administrativo", "Senderos demarcados", true)] }),
+  ejemplo({ id: "7", proceso: "Administración", actividad: "Trabajo en computador", clase: "Biomecánico", detalleClase: "Postura", descripcion: "Postura sedente prolongada", efectos: "Molestias musculares", cargos: "Administrativos", expuestos: 11, enPersona: "Pausas activas", deficiencia: 2, exposicion: 3, consecuencia: 10, controles: [c("Control administrativo", "Revisión de puestos", true)] }),
+  ejemplo({ id: "8", proceso: "Administración", actividad: "Circulación en oficinas", clase: "Condiciones de seguridad", detalleClase: "Locativo", descripcion: "Tropiezo con cables", efectos: "Golpes leves", cargos: "Administrativos", expuestos: 11, enMedio: "Cables canalizados", deficiencia: 0, exposicion: 2, consecuencia: 10 }),
 ];
 
 type Filtro = "todos" | NivelRiesgo;
@@ -182,6 +184,9 @@ export default function PeligrosPage() {
         <div className="flex flex-wrap items-center gap-2 text-sm text-rel-dark">
           <Pill tono="atencion">Borrador de la versión 3</Pill>
           La versión 2 sigue vigente desde el 14 de marzo de 2026. Método: {METODO.nombre}. Revisión anual pendiente.
+          <span className="basis-full text-xs text-rel-muted">
+            Elabora: responsable del SG-SST. Participan: vigía o COPASST y personal del área. Informada al COPASST: pendiente.
+          </span>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="relGhost" disabled title="No disponible en la maqueta">
@@ -293,14 +298,14 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
   const ponerControl = (i: number, cambios: Partial<Control>) => poner("controles", p.controles.map((x, n) => (n === i ? { ...x, ...cambios } : x)));
   const v = valoracionDe(p);
 
-  const lista = (id: "centro" | "proceso" | "clase" | "vinculacion", etiqueta: string, opciones: string[]) => (
+  const lista = (id: "centro" | "proceso" | "detalleClase" | "vinculacion", etiqueta: string, opciones: string[]) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio>
       <Desplegable id={id} value={p[id]} onChange={(e) => poner(id, e.target.value)}>
         {opciones.map((o) => <option key={o}>{o}</option>)}
       </Desplegable>
     </Campo>
   );
-  type DeTexto = "actividad" | "tarea" | "detalleClase" | "peorConsecuencia" | "descripcion" | "efectos" | "cargos" | "enFuente" | "enMedio" | "enPersona" | "requisitoLegal";
+  type DeTexto = "zona" | "actividad" | "tarea" | "peorConsecuencia" | "descripcion" | "efectos" | "cargos" | "enFuente" | "enMedio" | "enPersona" | "requisitoLegal";
   const texto = (id: DeTexto, etiqueta: string, obligatorio = true, ayuda?: string) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio={obligatorio} ayuda={ayuda}>
       <Input id={id} maxLength={300} value={p[id]} onChange={(e) => poner(id, e.target.value)} />
@@ -336,12 +341,17 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
         {lista("centro", "Centro de trabajo", CENTROS)}
         {lista("proceso", "Proceso", PROCESOS)}
       </div>
+      {texto("zona", "Zona o lugar", false)}
       {texto("actividad", "Actividad")}
       {texto("tarea", "Tarea", false)}
       {siNo("rutinaria", "¿Es una actividad rutinaria?", "Planificada y repetible dentro del proceso.")}
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        {lista("clase", "Clasificación del peligro", CLASES)}
-        {texto("detalleClase", "Detalle", false, "Por ejemplo: locativo, eléctrico o público.")}
+        <Campo id="clase" etiqueta="Clasificación del peligro" obligatorio>
+          <Desplegable id="clase" value={p.clase} onChange={(e) => setP((x) => ({ ...x, clase: e.target.value, detalleClase: CLASIFICACION[e.target.value][0] }))}>
+            {CLASES.map((o) => <option key={o}>{o}</option>)}
+          </Desplegable>
+        </Campo>
+        {lista("detalleClase", "Tipo", CLASIFICACION[p.clase])}
       </div>
       {p.clase === "Psicosocial" ? (
         <Aviso tono="info" titulo="El riesgo psicosocial se evalúa en su propio módulo">Aquí solo queda registrado en la matriz.</Aviso>
