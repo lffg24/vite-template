@@ -11,7 +11,7 @@ export const COMPONENTES: { nombre: string; numerales: string; ruta?: string }[]
   { nombre: "Comunicación", numerales: "2.8.1" },
   { nombre: "Compras y contratistas", numerales: "2.9.1 2.10.1" },
   { nombre: "Gestión del cambio", numerales: "2.11.1" },
-  { nombre: "Peligros y controles", numerales: "4.1.1 4.1.2 4.1.3 4.1.4 4.2.1" },
+  { nombre: "Peligros y controles", numerales: "4.1.1 4.1.2 4.1.3 4.1.4 4.2.1", ruta: "/maquetas/sgsst/peligros" },
   { nombre: "Salud en el trabajo", numerales: "3.1.1 3.1.2 3.1.3 3.1.4 3.1.5 3.1.6 3.1.7" },
   { nombre: "Inspecciones, EPP y equipos", numerales: "3.1.8 3.1.9 4.2.2 4.2.4 4.2.5 4.2.6" },
   { nombre: "Accidentes e incidentes", numerales: "3.2.1 3.2.2 3.2.3" },

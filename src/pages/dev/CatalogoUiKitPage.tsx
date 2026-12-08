@@ -93,6 +93,7 @@ import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
 import { FilaCumplimiento, FilaRequisitoGestionado } from "@/shared/ui/FilaCumplimiento";
 import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
 import { ListaEnlaces } from "@/shared/ui/ListaEnlaces";
+import { MapaCalor } from "@/shared/ui/MapaCalor";
 import { EditorDocumento } from "@/shared/ui/EditorDocumento";
 import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
 import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
@@ -840,6 +841,21 @@ export default function CatalogoUiKitPage() {
               cuando="Direcciones registradas como respaldo: muestra a dónde llevan, abre en otra pestaña y permite retirar. Para archivos con vencimiento, ListaEvidencias."
             >
               <ListaEnlaces enlaces={[{ id: "1", titulo: "Carpeta de actas", url: "https://example.com/actas", detalle: "Agregado el 3 mar 2026" }]} alRetirar={() => {}} />
+            </Pieza>
+            <Pieza
+              nombre="MapaCalor"
+              archivo="shared/ui/MapaCalor.tsx"
+              cuando="Dos escalas cruzadas (probabilidad y consecuencia) con cuántos registros caen en cada cruce. El nivel de cada celda lo decide quien la usa."
+            >
+              <MapaCalor
+                ejeFilas="Probabilidad"
+                ejeColumnas="Consecuencia"
+                filas={["Alta", "Baja"]}
+                columnas={["Leve", "Grave"]}
+                celda={(f, c) => (f === 0 && c === 1 ? { cuenta: 3, tono: "critico", nivel: "Crítico" } : { cuenta: f + c, tono: "medio", nivel: "Medio" })}
+                alElegir={() => {}}
+                leyenda={[{ tono: "medio", nivel: "Medio" }, { tono: "critico", nivel: "Crítico" }]}
+              />
             </Pieza>
             <Pieza
               nombre="EncabezadoDocumento"

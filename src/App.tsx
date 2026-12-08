@@ -97,6 +97,7 @@ const CatalogoUiKitPage = lazy(() => import("@/pages/dev/CatalogoUiKitPage"));
 // Maquetas de SG-SST para aprobar antes de conectar. Solo en desarrollo.
 const MaquetaSgsstLayout = lazy(() => import("@/pages/maquetas/sgsst/MaquetaSgsstLayout"));
 const MapaPhvaPage = lazy(() => import("@/pages/maquetas/sgsst/MapaPhvaPage"));
+const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
 const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
 const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
@@ -157,6 +158,7 @@ const enrutador = createBrowserRouter(
             <Route path="/maquetas/sgsst" element={<MaquetaSgsstLayout />}>
               <Route index element={<Navigate to="mapa" replace />} />
               <Route path="mapa" element={<MapaPhvaPage />} />
+              <Route path="peligros" element={<PeligrosPage />} />
               <Route path="inicio" element={<InicioSgsstPage />} />
               <Route path="estandares" element={<EstandaresSgsstPage />} />
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
