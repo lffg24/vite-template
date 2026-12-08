@@ -25,6 +25,7 @@ const CONSECUENCIAS = METODO.consecuencia;
 const CENTROS = ["Planta principal", "Bodega norte"];
 const PROCESOS = ["Producción", "Mantenimiento", "Logística", "Administración"];
 const CLASES = ["Biológico", "Físico", "Químico", "Psicosocial", "Biomecánico", "Condiciones de seguridad", "Fenómenos naturales"];
+const VINCULACIONES = ["Propios", "Contratistas", "Propios y contratistas", "Visitantes o residentes"];
 const JERARQUIA = ["Eliminación", "Sustitución", "Control de ingeniería", "Control administrativo", "Elemento de protección"];
 
 const ASPECTO: Record<NivelRiesgo, { tono: TonoNivel; pill: TonoPill }> = {
@@ -41,15 +42,20 @@ type Peligro = {
   centro: string;
   proceso: string;
   actividad: string;
+  tarea: string;
   rutinaria: boolean;
   clase: string;
+  detalleClase: string;
   descripcion: string;
   efectos: string;
+  peorConsecuencia: string;
+  vinculacion: string;
   cargos: string;
   expuestos: number;
   enFuente: string;
   enMedio: string;
   enPersona: string;
+  hayRequisito: boolean;
   requisitoLegal: string;
   cancerigeno: boolean;
   altoRiesgo: boolean;
@@ -64,18 +70,23 @@ const valoracionDe = (p: Peligro) => valorar(METODO, p.deficiencia, p.exposicion
 const c = (tipo: string, descripcion: string, hecho = false, responsable = "Jefe de planta", fecha = "2027-03-31"): Control => ({ tipo, descripcion, responsable, fecha, hecho });
 
 const VACIO: Peligro = {
-  id: "", centro: CENTROS[0], proceso: PROCESOS[0], actividad: "", rutinaria: true, clase: CLASES[0], descripcion: "", efectos: "",
-  cargos: "", expuestos: 1, enFuente: "", enMedio: "", enPersona: "", requisitoLegal: "", cancerigeno: false, altoRiesgo: false,
+  id: "", centro: CENTROS[0], proceso: PROCESOS[0], actividad: "", tarea: "", rutinaria: true, clase: CLASES[0], detalleClase: "", descripcion: "", efectos: "", peorConsecuencia: "", vinculacion: VINCULACIONES[0],
+  cargos: "", expuestos: 1, enFuente: "", enMedio: "", enPersona: "", hayRequisito: false, requisitoLegal: "", cancerigeno: false, altoRiesgo: false,
   deficiencia: 2, exposicion: 2, consecuencia: 25, controles: [],
 };
 
-const ejemplo = (datos: Partial<Peligro>): Peligro => ({ ...VACIO, ...datos });
+const ejemplo = (datos: Partial<Peligro>): Peligro => ({
+  ...VACIO,
+  peorConsecuencia: datos.efectos ?? "",
+  hayRequisito: Boolean(datos.requisitoLegal),
+  ...datos,
+});
 
 const INICIALES: Peligro[] = [
   ejemplo({ id: "1", proceso: "Producción", actividad: "Alimentar la prensa", clase: "Condiciones de seguridad", descripcion: "Atrapamiento de manos en el punto de operación", efectos: "Amputación", cargos: "Operario de prensa", expuestos: 6, enFuente: "Guarda fija parcial", enPersona: "Capacitación en el puesto", deficiencia: 6, exposicion: 4, consecuencia: 60, controles: [c("Control de ingeniería", "Doble mando y cortina de luz"), c("Control administrativo", "Bloqueo y etiquetado", true)] }),
   ejemplo({ id: "2", proceso: "Producción", actividad: "Empaque manual", clase: "Biomecánico", descripcion: "Movimientos repetitivos de miembro superior", efectos: "Síndrome del túnel carpiano", cargos: "Empacador", expuestos: 14, deficiencia: 2, exposicion: 4, consecuencia: 25, controles: [c("Control administrativo", "Pausas y rotación", true)] }),
-  ejemplo({ id: "3", proceso: "Mantenimiento", actividad: "Cambio de luminarias", rutinaria: false, clase: "Condiciones de seguridad", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", cargos: "Técnico", expuestos: 3, requisitoLegal: "Reglamento de trabajo en alturas", deficiencia: 6, exposicion: 2, consecuencia: 100, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] }),
-  ejemplo({ id: "4", proceso: "Mantenimiento", actividad: "Intervenir tableros", rutinaria: false, clase: "Condiciones de seguridad", descripcion: "Contacto con partes energizadas", efectos: "Electrocución", cargos: "Electricista", expuestos: 2, requisitoLegal: "RETIE", deficiencia: 2, exposicion: 2, consecuencia: 100 }),
+  ejemplo({ id: "3", proceso: "Mantenimiento", actividad: "Cambio de luminarias", tarea: "Subir a la escalera", rutinaria: false, vinculacion: "Contratistas", clase: "Condiciones de seguridad", descripcion: "Caída a más de 1,5 m", efectos: "Fracturas o muerte", cargos: "Técnico", expuestos: 3, requisitoLegal: "Reglamento de trabajo en alturas", deficiencia: 6, exposicion: 2, consecuencia: 100, controles: [c("Elemento de protección", "Arnés y línea de vida", true), c("Control administrativo", "Permiso de trabajo")] }),
+  ejemplo({ id: "4", proceso: "Mantenimiento", actividad: "Intervenir tableros", rutinaria: false, clase: "Condiciones de seguridad", detalleClase: "Eléctrico", descripcion: "Contacto con partes energizadas", efectos: "Electrocución", cargos: "Electricista", expuestos: 2, requisitoLegal: "RETIE", deficiencia: 2, exposicion: 2, consecuencia: 100 }),
   ejemplo({ id: "5", centro: CENTROS[1], proceso: "Logística", actividad: "Cargue de camiones", clase: "Biomecánico", descripcion: "Levantamiento de cargas pesadas", efectos: "Lesión lumbar", cargos: "Auxiliar de bodega", expuestos: 9, deficiencia: 6, exposicion: 3, consecuencia: 25, controles: [c("Control de ingeniería", "Transpaleta eléctrica")] }),
   ejemplo({ id: "6", centro: CENTROS[1], proceso: "Logística", actividad: "Tránsito en bodega", clase: "Condiciones de seguridad", descripcion: "Choque entre montacargas y peatones", efectos: "Golpes y fracturas", cargos: "Toda la bodega", expuestos: 18, enMedio: "Espejos en los cruces", deficiencia: 2, exposicion: 3, consecuencia: 60, controles: [c("Control administrativo", "Senderos demarcados", true)] }),
   ejemplo({ id: "7", proceso: "Administración", actividad: "Trabajo en computador", clase: "Biomecánico", descripcion: "Postura sedente prolongada", efectos: "Molestias musculares", cargos: "Administrativos", expuestos: 11, enPersona: "Pausas activas", deficiencia: 2, exposicion: 3, consecuencia: 10, controles: [c("Control administrativo", "Revisión de puestos", true)] }),
@@ -115,12 +126,17 @@ export default function PeligrosPage() {
       celda: (p) => (
         <Button type="button" variant="relGhost" onClick={() => setEditando(p)} className="h-auto min-h-11 flex-col items-start justify-center gap-0 whitespace-normal px-0 py-1 text-left">
           <span className="text-sm font-semibold text-rel-dark">{p.descripcion}</span>
-          <span className="text-xs font-normal text-rel-muted">{p.clase} · {p.efectos}{p.cancerigeno ? " · Prioritario: cancerígeno" : ""}</span>
+          <span className="text-xs font-normal text-rel-muted">{p.clase}{p.detalleClase ? ` (${p.detalleClase.toLowerCase()})` : ""} · {p.efectos}{p.cancerigeno ? " · Prioritario: cancerígeno" : ""}</span>
         </Button>
       ),
     },
-    { clave: "proceso", titulo: "Proceso y actividad", valor: (p) => p.proceso, celda: (p) => <span className="text-sm">{p.proceso}<span className="block text-xs text-rel-muted">{p.actividad}{p.rutinaria ? "" : " (no rutinaria)"}</span></span> },
-    { clave: "expuestos", titulo: "Expuestos", celda: (p) => <span className="text-sm">{p.cargos} ({p.expuestos})</span> },
+    { clave: "proceso", titulo: "Proceso y actividad", valor: (p) => p.proceso, celda: (p) => <span className="text-sm">{p.proceso}<span className="block text-xs text-rel-muted">{p.actividad}{p.tarea ? `: ${p.tarea.toLowerCase()}` : ""}{p.rutinaria ? "" : " (no rutinaria)"}</span></span> },
+    { clave: "expuestos", titulo: "Expuestos", celda: (p) => (
+        <span className="text-sm">
+          {p.cargos} ({p.expuestos})
+          {p.vinculacion === VINCULACIONES[0] ? null : <span className="block text-xs text-rel-muted">{p.vinculacion}</span>}
+        </span>
+      ) },
     {
       clave: "nivel",
       titulo: "Nivel de riesgo",
@@ -277,20 +293,20 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
   const ponerControl = (i: number, cambios: Partial<Control>) => poner("controles", p.controles.map((x, n) => (n === i ? { ...x, ...cambios } : x)));
   const v = valoracionDe(p);
 
-  const lista = (id: "centro" | "proceso" | "clase", etiqueta: string, opciones: string[]) => (
+  const lista = (id: "centro" | "proceso" | "clase" | "vinculacion", etiqueta: string, opciones: string[]) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio>
       <Desplegable id={id} value={p[id]} onChange={(e) => poner(id, e.target.value)}>
         {opciones.map((o) => <option key={o}>{o}</option>)}
       </Desplegable>
     </Campo>
   );
-  type DeTexto = "actividad" | "descripcion" | "efectos" | "cargos" | "enFuente" | "enMedio" | "enPersona" | "requisitoLegal";
+  type DeTexto = "actividad" | "tarea" | "detalleClase" | "peorConsecuencia" | "descripcion" | "efectos" | "cargos" | "enFuente" | "enMedio" | "enPersona" | "requisitoLegal";
   const texto = (id: DeTexto, etiqueta: string, obligatorio = true, ayuda?: string) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio={obligatorio} ayuda={ayuda}>
       <Input id={id} maxLength={300} value={p[id]} onChange={(e) => poner(id, e.target.value)} />
     </Campo>
   );
-  const siNo = (id: "rutinaria" | "cancerigeno" | "altoRiesgo", etiqueta: string, ayuda?: string) => (
+  const siNo = (id: "rutinaria" | "hayRequisito" | "cancerigeno" | "altoRiesgo", etiqueta: string, ayuda?: string) => (
     <Campo id={id} etiqueta={etiqueta} obligatorio ayuda={ayuda}>
       <Desplegable id={id} value={p[id] ? "si" : "no"} onChange={(e) => poner(id, e.target.value === "si")}>
         <option value="si">Sí</option>
@@ -311,7 +327,7 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
       abierto
       titulo={p.id ? "Editar peligro" : "Nuevo peligro"}
       descripcion="Se guarda en el borrador; la versión vigente no cambia hasta aprobarlo."
-      completo={Boolean(p.actividad.trim() && p.descripcion.trim() && p.efectos.trim() && p.cargos.trim() && p.expuestos > 0)}
+      completo={Boolean(p.actividad.trim() && p.descripcion.trim() && p.efectos.trim() && p.peorConsecuencia.trim() && p.cargos.trim() && p.expuestos > 0)}
       alCerrar={alCerrar}
       alGuardar={async () => alGuardar(p)}
       alGuardado={alCerrar}
@@ -321,15 +337,21 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
         {lista("proceso", "Proceso", PROCESOS)}
       </div>
       {texto("actividad", "Actividad")}
+      {texto("tarea", "Tarea", false)}
       {siNo("rutinaria", "¿Es una actividad rutinaria?", "Planificada y repetible dentro del proceso.")}
-      {lista("clase", "Clasificación del peligro", CLASES)}
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        {lista("clase", "Clasificación del peligro", CLASES)}
+        {texto("detalleClase", "Detalle", false, "Por ejemplo: locativo, eléctrico o público.")}
+      </div>
       {p.clase === "Psicosocial" ? (
         <Aviso tono="info" titulo="El riesgo psicosocial se evalúa en su propio módulo">Aquí solo queda registrado en la matriz.</Aviso>
       ) : null}
       {texto("descripcion", "Qué puede pasar")}
-      {texto("efectos", "Peor efecto posible")}
+      {texto("efectos", "Efectos posibles")}
+      {texto("peorConsecuencia", "Peor consecuencia")}
       <div className="grid gap-4 sm:grid-cols-2">
-        {texto("cargos", "Cargos expuestos")}
+        {lista("vinculacion", "Tipo de expuestos", VINCULACIONES)}
+        {texto("cargos", "Cargos o grupo")}
         <Campo id="expuestos" etiqueta="Número de expuestos" obligatorio>
           <Input id="expuestos" type="number" min={1} value={p.expuestos} onChange={(e) => poner("expuestos", Number(e.target.value))} />
         </Campo>
@@ -360,7 +382,8 @@ function PanelPeligro({ peligro, alCerrar, alGuardar }: { peligro: Peligro; alCe
         {siNo("cancerigeno", "¿Hay un agente que pueda causar cáncer?", "Se prioriza sin importar la dosis.")}
         {siNo("altoRiesgo", "¿Es actividad de alto riesgo?", "Las del Decreto 2090 de 2003.")}
       </div>
-      {texto("requisitoLegal", "Requisito legal que aplica", false)}
+      {siNo("hayRequisito", "¿Hay un requisito legal específico?")}
+      {p.hayRequisito ? texto("requisitoLegal", "Cuál requisito", false) : null}
 
       <section className="space-y-3">
         <h3 className="text-sm font-bold text-rel-dark">Controles por implementar, del más al menos eficaz</h3>
