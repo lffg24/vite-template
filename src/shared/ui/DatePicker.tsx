@@ -120,7 +120,7 @@ export function DatePicker({
             <CalendarDays className="h-4 w-4 text-rel-primary" aria-hidden="true" />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="rel-scope w-[min(22rem,calc(100vw-2rem))] rounded-rel-panel border-rel-border bg-rel-surface p-4 font-rel-body shadow-floating">
+        <PopoverContent align="start" className="rel-scope z-rel-flotante w-[min(22rem,calc(100vw-2rem))] rounded-rel-panel border-rel-border bg-rel-surface p-4 font-rel-body shadow-floating">
           <div className="mb-4 grid grid-cols-[auto_1fr_auto] items-center gap-2">
             <Button type="button" variant="relGhost" size="icon" onClick={() => moveMonth(-1)} aria-label="Mes anterior">
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -128,13 +128,13 @@ export function DatePicker({
             <div className="grid grid-cols-[1fr_6rem] gap-2">
               <Select value={String(view.getMonth())} onValueChange={(month) => setView(new Date(view.getFullYear(), Number(month), 1))}>
                 <SelectTrigger aria-label="Mes" className="capitalize"><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-rel-flotante">
                   {MONTHS.map((month, index) => <SelectItem key={month} value={String(index)} className="capitalize">{month}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={String(view.getFullYear())} onValueChange={(year) => setView(new Date(Number(year), view.getMonth(), 1))}>
                 <SelectTrigger aria-label="Año"><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-rel-flotante">
                   {years.map((year) => <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}
                 </SelectContent>
               </Select>

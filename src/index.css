@@ -176,6 +176,8 @@
   --radius-2xl: var(--rel-radius-panel);
 
   --z-index-rel-modal: 100;
+  /* Lo que se despliega DESDE un panel o diálogo: calendario y sus listas. */
+  --z-index-rel-flotante: 110;
   --z-index-rel-aviso: 120;
 
   --shadow-soft: var(--rel-shadow-soft);
