@@ -1,0 +1,127 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import * as servicio from "@/services/matrizService";
+
+import { DEFINICION, METODO } from "./ejemplo";
+import MatrizPage from "./MatrizPage";
+
+vi.mock("@/services/matrizService", () => ({
+  obtenerPortada: vi.fn(),
+  obtenerMatriz: vi.fn(),
+  crearMatriz: vi.fn(),
+  guardarFila: vi.fn(),
+  retirarFila: vi.fn(),
+  obtenerRevision: vi.fn(),
+  cambiarEstado: vi.fn(),
+  abrirVersion: vi.fn(),
+  guardarParticipantes: vi.fn(),
+  guardarConfiguracion: vi.fn(),
+  registrarEjecucion: vi.fn(),
+  registrarComunicacion: vi.fn(),
+  obtenerHistoria: vi.fn(),
+}));
+
+const mock = vi.mocked(servicio);
+
+const portada = (extra: Partial<servicio.PortadaMatriz> = {}): servicio.PortadaMatriz => ({
+  definicion: DEFINICION,
+  configuracion: { alcance: "empresa", agrupacion: "proceso", requiere_aprobacion: false, sin_responsable: "advierte" },
+  referencias: { centros: [{ id: "c1", nombre: "Planta" }], procesos: [{ id: "p1", nombre: "Producción" }], areas: [], cargos: [] },
+  matrices: [{ id: "m1", centro_trabajo_id: null, centro: null }],
+  permisos: { elaborar: true, aprobar: false, configurar: true },
+  ...extra,
+});
+
+const version = (extra: Partial<servicio.VersionMatriz> = {}): servicio.VersionMatriz => ({
+  numero: 1, estado: "borrador", motivo: "inicial", participantes: null, publicado_en: null,
+  revisar_antes: null, advertencias: [], revision_vencida: false, ...extra,
+});
+
+const fila: servicio.FilaMatriz = {
+  id: "f1", linaje_id: "l1", centro_trabajo_id: "c1", proceso_id: "p1", area_id: null, cargos: [],
+  datos: { actividad: "Prensar", clase: "Físico", tipo_peligro: "Ruido", descripcion: "Ruido de la prensa" },
+  valoracion: { deficiencia: 6, exposicion: 4, consecuencia: 60 },
+  resultado: { nivel: "I", aceptabilidad: "No aceptable", exige: "Actuar.", prioritario: true, valor: 1440, suspender: true, pasos: { probabilidad: { valor: 24, banda: "Muy alta" } } },
+  controles: [{ id: "x1", jerarquia: "Eliminación", descripcion: "Cambiar la prensa", responsable: "", fecha: null, ejecucion: null }],
+};
+
+const detalle = (v: Partial<servicio.VersionMatriz> = {}): servicio.DetalleMatriz => ({
+  id: "m1", centro_trabajo_id: null, versiones: [version(v)], version: version(v), metodo: METODO, filas: [fila], comunicaciones: [],
+});
+
+const abrir = () =>
+  render(<RouterProvider router={createMemoryRouter([{ path: "/", element: <MatrizPage base="/api/m" antetitulo="Sistema" /> }])} />);
+
+describe("matriz valorada", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mock.obtenerPortada.mockResolvedValue(portada());
+    mock.obtenerMatriz.mockResolvedValue(detalle());
+    mock.obtenerHistoria.mockResolvedValue([]);
+    mock.obtenerRevision.mockResolvedValue({ bloqueos: [], advertencias: [] });
+    mock.cambiarEstado.mockResolvedValue(undefined);
+  });
+
+  it("sin matriz ofrece crearla de toda la empresa", async () => {
+    mock.obtenerPortada.mockResolvedValue(portada({ matrices: [] }));
+    mock.crearMatriz.mockResolvedValue({ id: "m1" });
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /Crear matriz/ }));
+    await waitFor(() => expect(mock.crearMatriz).toHaveBeenCalledWith("/api/m", null));
+  });
+
+  it("muestra nivel, mapa y borrador", async () => {
+    abrir();
+    expect(await screen.findByText("Borrador, versión 1")).toBeTruthy();
+    expect(screen.getByText("Valor 1440")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Probabilidad Muy alta, Nivel de consecuencia Opción 60: 1, nivel I/ })).toBeTruthy();
+  });
+
+  it("al publicar enseña lo que bloquea y no deja confirmar", async () => {
+    mock.obtenerRevision.mockResolvedValue({ bloqueos: [{ codigo: "sin_valorar", mensaje: "Hay filas sin valorar.", filas: ["l1"] }], advertencias: [] });
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Publicar" }));
+    expect(await screen.findByText(/Hay filas sin valorar/)).toBeTruthy();
+    const confirmar = screen.getByRole("alertdialog").querySelectorAll("button");
+    expect((confirmar[confirmar.length - 1] as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("con aprobación se envía en lugar de publicar", async () => {
+    const base = portada();
+    mock.obtenerPortada.mockResolvedValue({ ...base, configuracion: { ...base.configuracion, requiere_aprobacion: true } });
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar a aprobación" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar" }));
+    await waitFor(() => expect(mock.cambiarEstado).toHaveBeenCalledWith("/api/m", "m1", "enviar"));
+  });
+
+  it("quien solo consulta no ve acciones de escritura", async () => {
+    mock.obtenerPortada.mockResolvedValue(portada({ permisos: { elaborar: false, aprobar: false, configurar: false } }));
+    abrir();
+    await screen.findByText("Borrador, versión 1");
+    expect(screen.queryByRole("button", { name: /Nueva fila|Publicar|Organización/ })).toBeNull();
+  });
+
+  it("en la vigente se marca el control sin editar la fila", async () => {
+    mock.obtenerMatriz.mockResolvedValue(detalle({ estado: "vigente" }));
+    mock.registrarEjecucion.mockResolvedValue(undefined);
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar ejecutado" }));
+    await waitFor(() => expect(mock.registrarEjecucion).toHaveBeenCalledWith("/api/m", "m1", "x1", true));
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+  });
+
+  it("guarda la fila sin enviar ningún resultado", async () => {
+    mock.guardarFila.mockResolvedValue(undefined);
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
+    const cuerpo = mock.guardarFila.mock.calls[0][3];
+    expect(Object.keys(cuerpo).sort()).toEqual(["area_id", "cargos", "centro_trabajo_id", "controles", "datos", "proceso_id", "valoracion"]);
+    expect(cuerpo.controles[0]).not.toHaveProperty("ejecucion");
+  });
+});
