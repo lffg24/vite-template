@@ -144,7 +144,7 @@ export function Seleccion<T extends string>({
                 </span>
               </CommandItem>
             ) : null}
-            <CommandEmpty className="px-3 py-6 text-center text-sm text-rel-muted">{textoVacio}</CommandEmpty>
+            {registrarNuevo ? null : <CommandEmpty className="px-3 py-6 text-center text-sm text-rel-muted">{textoVacio}</CommandEmpty>}
             {opciones.map((o) => {
               const marcada = o.valor === valor;
               return (
