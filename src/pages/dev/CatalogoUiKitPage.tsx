@@ -92,6 +92,19 @@ import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+import { CronogramaAnual } from "@/shared/ui/CronogramaAnual";
+import { FilaCumplimiento, FilaRequisitoGestionado } from "@/shared/ui/FilaCumplimiento";
+import { ListaEvidencias } from "@/shared/ui/ListaEvidencias";
+import { ListaEnlaces } from "@/shared/ui/ListaEnlaces";
+import { MapaCalor } from "@/shared/ui/MapaCalor";
+import { EditorDocumento } from "@/shared/ui/EditorDocumento";
+import { EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
+import { FlujoFirmas } from "@/shared/ui/FlujoFirmas";
+import { PanelFirma } from "@/shared/ui/PanelFirma";
+import { SeccionesDocumento, type SeccionDocumento } from "@/shared/ui/SeccionesDocumento";
+import { BuscadorListado } from "@/shared/ui/BuscadorListado";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import {
   BarraFiltros,
   BarrasClasificadas,
@@ -276,6 +289,49 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploSecciones() {
+  const [secciones, setSecciones] = useState<SeccionDocumento[]>([
+    { id: "s1", titulo: "Objetivo", obligatoria: true, contenido: { type: "doc", content: [{ type: "paragraph" }] } },
+    { id: "s2", titulo: "Alcance", obligatoria: false, contenido: { type: "doc", content: [{ type: "paragraph" }] } },
+  ]);
+  return <SeccionesDocumento secciones={secciones} alCambiar={setSecciones} />;
+}
+
+/** Alta de ejemplo: guarda en falso para ver el estado y el cierre. */
+function EjemploPanelEdicion() {
+  const [abierto, setAbierto] = useState(false);
+  const [nombre, setNombre] = useState("");
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>
+        Abrir panel de edición
+      </Button>
+      {abierto ? (
+        <PanelEdicion abierto titulo="Nuevo registro" completo={Boolean(nombre.trim())} alCerrar={() => setAbierto(false)} alGuardar={async () => {}} alGuardado={() => setAbierto(false)}>
+          <Campo id="ejemplo-edicion-nombre" etiqueta="Nombre" obligatorio>
+            <Input id="ejemplo-edicion-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          </Campo>
+        </PanelEdicion>
+      ) : null}
+    </>
+  );
+}
+
+/** El panel es modal: en el catálogo se abre con un botón. */
+function EjemploPanelFirma() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>
+        Abrir panel de firma
+      </Button>
+      {abierto ? (
+        <PanelFirma abierto alCerrar={() => setAbierto(false)} documento={{ codigo: "SST-PR-001", titulo: "Documento de ejemplo", version: "1" }} rol="Aprobó" acuerdo="Texto del acuerdo de firma." alPedirCodigo={() => {}} alFirmar={() => setAbierto(false)} />
+      ) : null}
+    </>
+  );
+}
 
 export default function CatalogoUiKitPage() {
   const [scoreFocus, setScoreFocus] = useState<number | null>(null);
@@ -766,6 +822,99 @@ export default function CatalogoUiKitPage() {
 
           <Seccion id="datos" titulo="Datos" descripcion="Tablas: la única forma aprobada de listar registros.">
             <Pieza
+              nombre="CronogramaAnual"
+              archivo="shared/ui/CronogramaAnual.tsx"
+              cuando="Un año por meses: plan de trabajo, programa de capacitación, mantenimiento. En pantalla estrecha pasa a tarjetas."
+            >
+              <CronogramaAnual etiqueta="Ejemplo de cronograma" mesActual={5} alAbrir={() => {}} filas={[{ id: "s", titulo: "Simulacro", detalle: "Brigada", meses: { 2: "hecha", 5: "atrasada", 10: "programada" } }]} />
+            </Pieza>
+            <Pieza
+              nombre="ListaEvidencias"
+              archivo="shared/ui/ListaEvidencias.tsx"
+              cuando="Lo que un requisito espera como soporte frente a lo cargado, con su vigencia."
+            >
+              <ListaEvidencias alAdjuntar={() => {}} alVer={() => {}} evidencias={[{ id: "1", nombre: "Política firmada", estado: "vigente" }, { id: "2", nombre: "Acta de divulgación", estado: "por_vencer", detalle: "Vence en 20 días" }, { id: "3", nombre: "Informe de mediciones", estado: "falta" }]} />
+            </Pieza>
+            <Pieza
+              nombre="FilaCumplimiento"
+              archivo="shared/ui/FilaCumplimiento.tsx"
+              cuando="Un requisito del mapa. Definiciones, políticas y designaciones se marcan (distingue lo declarado de lo demostrado); matrices, inspecciones y demás se muestran sin check, con FilaRequisitoGestionado."
+            >
+              <FilaCumplimiento codigo="2.1.1" titulo="Política de SST" seDemuestraCon="Política firmada y divulgada" estado="listo_sin_soporte" alMarcar={() => {}} alGestionarSoporte={() => {}} />
+              <FilaRequisitoGestionado codigo="4.2.4" titulo="Inspecciones con el COPASST" seDemuestraCon="Inspección firmada y hallazgos" comoSeGestiona="Inspección o verificación" />
+            </Pieza>
+            <Pieza
+              nombre="ListaEnlaces"
+              archivo="shared/ui/ListaEnlaces.tsx"
+              cuando="Direcciones registradas como respaldo: muestra a dónde llevan, abre en otra pestaña y permite retirar. Para archivos con vencimiento, ListaEvidencias."
+            >
+              <ListaEnlaces enlaces={[{ id: "1", titulo: "Carpeta de actas", url: "https://example.com/actas", detalle: "Agregado el 3 mar 2026" }]} alRetirar={() => {}} />
+            </Pieza>
+            <Pieza
+              nombre="MapaCalor"
+              archivo="shared/ui/MapaCalor.tsx"
+              cuando="Dos escalas cruzadas (probabilidad y consecuencia) con cuántos registros caen en cada cruce. El nivel de cada celda lo decide quien la usa."
+            >
+              <MapaCalor
+                ejeFilas="Probabilidad"
+                ejeColumnas="Consecuencia"
+                filas={["Alta", "Baja"]}
+                columnas={["Leve", "Grave"]}
+                celda={(f, c) => (f === 0 && c === 1 ? { cuenta: 3, tono: "critico", nivel: "Crítico" } : { cuenta: f + c, tono: "medio", nivel: "Medio" })}
+                alElegir={() => {}}
+                leyenda={[{ tono: "medio", nivel: "Medio" }, { tono: "critico", nivel: "Crítico" }]}
+              />
+            </Pieza>
+            <Pieza
+              nombre="EncabezadoDocumento"
+              archivo="shared/ui/EncabezadoDocumento.tsx"
+              cuando="La cabecera calculada de todo documento controlado: código, versión, vigencia y estado."
+            >
+              <EncabezadoDocumento empresa="Empresa de ejemplo" tipo="Procedimiento" titulo="Inspecciones de seguridad" codigo="SST-PR-001" version="2" estado="vigente" vigencia="15 ene 2026" />
+            </Pieza>
+            <Pieza
+              nombre="EditorDocumento"
+              archivo="shared/ui/EditorDocumento.tsx"
+              cuando="Redactar una sección de un documento controlado, con tablas y datos automáticos. Guarda JSON, no HTML."
+            >
+              <EditorDocumento etiqueta="Ejemplo de editor" valor={{ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Escribe aquí." }] }] }} datos={[{ clave: "razon_social", etiqueta: "Razón social", valor: "Empresa de ejemplo" }]} />
+            </Pieza>
+            <Pieza
+              nombre="FlujoFirmas"
+              archivo="shared/ui/FlujoFirmas.tsx"
+              cuando="Quién elaboró, revisó y aprobó, y a quién le toca."
+            >
+              <FlujoFirmas alFirmar={() => {}} pasos={[{ id: "1", rol: "Elaboró", persona: "Persona de ejemplo", cargo: "Profesional SG-SST", estado: "firmado", fecha: "28 nov 2026" }, { id: "2", rol: "Aprobó", persona: "Otra persona", cargo: "Representante legal", estado: "turno" }]} />
+            </Pieza>
+            <Pieza
+              nombre="PanelFirma"
+              archivo="shared/ui/PanelFirma.tsx"
+              cuando="Firmar una versión exacta: acuerdo de firma y código de un solo uso. Se monta solo mientras se firma."
+            >
+              <EjemploPanelFirma />
+            </Pieza>
+            <Pieza
+              nombre="SeccionesDocumento"
+              archivo="shared/ui/SeccionesDocumento.tsx"
+              cuando="El cuerpo de un documento controlado: índice que se reordena y una sección abierta a la vez."
+            >
+              <EjemploSecciones />
+            </Pieza>
+            <Pieza
+              nombre="BuscadorListado"
+              archivo="shared/ui/BuscadorListado.tsx"
+              cuando="Buscar en un listado paginado por el servidor. Va en la cabecera de TablaDatos."
+            >
+              <BuscadorListado etiqueta="Buscar curso" alBuscar={() => {}} estado={{ soloActivos: true, alCambiar: () => {} }} />
+            </Pieza>
+            <Pieza
+              nombre="ErrorDeCarga"
+              archivo="shared/ui/ErrorDeCarga.tsx"
+              cuando="Un listado o una lista de opciones no cargó: motivo y reintento."
+            >
+              <ErrorDeCarga mensaje="El servidor no respondió." reintentar={() => {}} />
+            </Pieza>
+            <Pieza
               nombre="TablaDatos"
               archivo="shared/ui/TablaDatos.tsx"
               cuando="Ordenar, paginar y pasar a tarjetas en móvil. Sin ilustraciones dentro; el vacío sí puede llevarla."
@@ -976,6 +1125,13 @@ export default function CatalogoUiKitPage() {
             titulo="Superposiciones"
             descripcion="Diálogo para decidir; panel lateral para llenar un formulario sin perder el contexto."
           >
+            <Pieza
+              nombre="PanelEdicion"
+              archivo="shared/ui/PanelEdicion.tsx"
+              cuando="Crear o editar un registro: guardar una vez, no cerrar a medias y mostrar el motivo del servidor."
+            >
+              <EjemploPanelEdicion />
+            </Pieza>
             <Pieza
               nombre="DialogoCasa · PanelLateral"
               archivo="shared/ui/DialogoCasa.tsx · PanelLateral.tsx"

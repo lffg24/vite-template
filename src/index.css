@@ -176,6 +176,8 @@
   --radius-2xl: var(--rel-radius-panel);
 
   --z-index-rel-modal: 100;
+  /* Lo que se despliega DESDE un panel o diálogo: calendario y sus listas. */
+  --z-index-rel-flotante: 110;
   --z-index-rel-aviso: 120;
 
   --shadow-soft: var(--rel-shadow-soft);
@@ -210,7 +212,10 @@
   --ease-rel-inout: var(--rel-ease-inout);
   --ease-rel-spring: var(--rel-ease-spring);
 
-  --animate-entrada: entrada var(--motion-enter) var(--rel-ease-out) both;
+  /* `backwards` y no `both`: con `both` el `transform` del último fotograma queda
+     puesto, y un elemento con transform encierra a sus descendientes `fixed`. Un
+     panel abierto dentro de una pestaña quedaba recortado a la pestaña. */
+  --animate-entrada: entrada var(--motion-enter) var(--rel-ease-out) backwards;
   --animate-barrido: barrido 1.6s var(--rel-ease-inout) infinite;
   --animate-accordion-down: accordion-down var(--motion-enter)
     var(--rel-ease-out);

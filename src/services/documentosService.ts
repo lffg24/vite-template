@@ -1,0 +1,113 @@
+// Control documental de la empresa de la sesión (el CORE, para cualquier módulo).
+import { api } from "@/lib/apiClient";
+import { pedir } from "@/lib/pedir";
+import type { ContenidoDocumento, DatoAutomatico } from "@/shared/ui/EditorDocumento";
+import type { EstadoDocumento } from "@/shared/ui/EncabezadoDocumento";
+import type { SeccionDocumento } from "@/shared/ui/SeccionesDocumento";
+
+export type NombrePieza = "sistema" | "tipo" | "proceso" | "centro" | "texto";
+export type PiezaCodigo = { pieza: NombrePieza; valor?: string | null };
+export type EsquemaCodigo = { piezas: PiezaCodigo[]; separador: string; digitos: number };
+export type Sigla = { valor_id: string; clase: "sistema" | "tipo"; codigo: string; etiqueta: string; sigla: string; personalizada: boolean };
+export type SeccionPlantilla = { id: string; titulo: string; obligatoria: boolean };
+
+type Cabecera = {
+  id: string;
+  codigo: string;
+  codigo_propio: boolean;
+  sistema_etiqueta: string;
+  tipo_etiqueta: string;
+  clasificacion_etiqueta: string;
+  proceso_id: string | null;
+  centro_trabajo_id: string | null;
+};
+
+export type DocumentoFila = Cabecera & {
+  version: number;
+  estado: EstadoDocumento;
+  titulo: string;
+  actualizado_en: string;
+  version_vigente: number | null;
+};
+
+export type VersionDocumento = {
+  numero: number;
+  estado: EstadoDocumento;
+  titulo: string;
+  cambios: string | null;
+  revision: number;
+  actualizado_en: string;
+};
+
+export type DocumentoDetalle = Cabecera & {
+  empresa_nombre: string;
+  actual: VersionDocumento & { secciones: (SeccionDocumento & { contenido: ContenidoDocumento })[] };
+  versiones: VersionDocumento[];
+};
+
+export type NuevoDocumento = {
+  titulo: string;
+  sistema_valor_id: string;
+  tipo_valor_id: string;
+  proceso_id?: string | null;
+  centro_trabajo_id?: string | null;
+  codigo?: string | null;
+  version_inicial?: number | null;
+};
+
+const BASE = "/documentos";
+
+export const obtenerEsquema = () =>
+  pedir(api.get<EsquemaCodigo & { propio: boolean }>(`${BASE}/codificacion`), "No pudimos cargar la codificación.");
+
+export const guardarEsquema = (datos: EsquemaCodigo) =>
+  pedir(api.put<EsquemaCodigo & { propio: boolean }>(`${BASE}/codificacion`, datos), "No pudimos guardar la codificación.");
+
+export const listarSiglas = () => pedir(api.get<Sigla[]>(`${BASE}/siglas`), "No pudimos cargar los sistemas y tipos.");
+
+export const guardarSigla = (valorId: string, sigla: string | null) =>
+  pedir(api.put<Sigla[]>(`${BASE}/siglas/${valorId}`, { sigla }), "No pudimos guardar la sigla.");
+
+export const obtenerPlantilla = (tipoId: string) =>
+  pedir(api.get<{ secciones: SeccionPlantilla[]; propia: boolean }>(`${BASE}/plantillas/${tipoId}`), "No pudimos cargar la plantilla.");
+
+export const guardarPlantilla = (tipoId: string, secciones: SeccionPlantilla[]) =>
+  pedir(
+    api.put<{ secciones: SeccionPlantilla[]; propia: boolean }>(`${BASE}/plantillas/${tipoId}`, { secciones }),
+    "No pudimos guardar la plantilla.",
+  );
+
+export const siguienteCodigo = (params: {
+  sistema_valor_id: string;
+  tipo_valor_id: string;
+  proceso_id?: string;
+  centro_trabajo_id?: string;
+}) => pedir(api.get<{ codigo: string }>(`${BASE}/siguiente-codigo`, { params }), "No pudimos calcular el código.");
+
+export const datosAutomaticos = () =>
+  pedir(api.get<DatoAutomatico[]>(`${BASE}/datos-automaticos`), "No pudimos cargar los datos de la empresa.");
+
+export const listarDocumentos = (filtros: {
+  buscar?: string;
+  sistema_valor_id?: string;
+  tipo_valor_id?: string;
+  estado?: EstadoDocumento;
+  cursor?: string | null;
+}) =>
+  pedir(
+    api.get<{ items: DocumentoFila[]; siguiente_cursor: string | null }>(BASE, {
+      params: Object.fromEntries(Object.entries(filtros).filter(([, v]) => v)),
+    }),
+    "No pudimos cargar los documentos.",
+  );
+
+export const crearDocumento = (datos: NuevoDocumento) =>
+  pedir(api.post<DocumentoDetalle>(BASE, datos), "No pudimos crear el documento.");
+
+export const obtenerDocumento = (id: string) =>
+  pedir(api.get<DocumentoDetalle>(`${BASE}/${id}`), "No pudimos abrir el documento.");
+
+export const guardarBorrador = (
+  id: string,
+  datos: { revision: number; titulo: string; secciones: SeccionDocumento[]; cambios: string | null },
+) => pedir(api.put<{ revision: number; actualizado_en: string }>(`${BASE}/${id}/borrador`, datos), "No pudimos guardar.");

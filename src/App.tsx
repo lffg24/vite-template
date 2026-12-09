@@ -29,6 +29,13 @@ const ContextosCxPage = lazy(() => import("@/pages/cx/ContextosCxPage"));
 const PuntosCxPage = lazy(() => import("@/pages/cx/PuntosCxPage"));
 const FactoresCxPage = lazy(() => import("@/pages/cx/FactoresCxPage"));
 const AreasCxPage = lazy(() => import("@/pages/cx/AreasCxPage"));
+const SgsstLayout = lazy(() => import("@/layout/SgsstLayout"));
+const EstructuraPage = lazy(() => import("@/pages/sgsst/EstructuraPage"));
+const MapaCumplimientoPage = lazy(() => import("@/features/cumplimiento/MapaCumplimientoPage"));
+const MatrizPage = lazy(() => import("@/features/matriz/MatrizPage"));
+const ListadoDocumentosPage = lazy(() => import("@/features/documentos/DocumentosPage"));
+const DocumentoPage = lazy(() => import("@/features/documentos/DocumentoPage"));
+const CodificacionPage = lazy(() => import("@/features/documentos/CodificacionPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
 const CampanasCxPage = lazy(() => import("@/pages/cx/CampanasCxPage"));
@@ -88,6 +95,16 @@ const SeleccionDeAsignacion = lazy(
 const SuperAdminLayout = lazy(() => import("@/layout/SuperAdminLayout"));
 // Catálogo del UI kit: herramienta interna. Solo en desarrollo o con VITE_UI_KIT=1.
 const CatalogoUiKitPage = lazy(() => import("@/pages/dev/CatalogoUiKitPage"));
+// Maquetas de SG-SST para aprobar antes de conectar. Solo en desarrollo.
+const MaquetaSgsstLayout = lazy(() => import("@/pages/maquetas/sgsst/MaquetaSgsstLayout"));
+const MapaPhvaPage = lazy(() => import("@/pages/maquetas/sgsst/MapaPhvaPage"));
+const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
+const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
+const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
+const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
+const DocumentosPage = lazy(() => import("@/pages/maquetas/documentos/DocumentosPage"));
+const ConstructorPage = lazy(() => import("@/pages/maquetas/documentos/ConstructorPage"));
+const ConfiguracionDocumentalPage = lazy(() => import("@/pages/maquetas/documentos/ConfiguracionDocumentalPage"));
 const SuperAdminDashboardPage = lazy(() => import("@/pages/superadmin/SuperAdminDashboardPage"));
 const SuperAdminEmpresasPage = lazy(() => import("@/pages/superadmin/SuperAdminEmpresasPage"));
 const SuperAdminPsicologosPage = lazy(() => import("@/pages/superadmin/SuperAdminPsicologosPage"));
@@ -137,6 +154,19 @@ const enrutador = createBrowserRouter(
           {/* Públicas */}
           {import.meta.env.DEV || import.meta.env.VITE_UI_KIT === "1" ? (
             <Route path="/ui-kit" element={<CatalogoUiKitPage />} />
+          ) : null}
+          {import.meta.env.DEV ? (
+            <Route path="/maquetas/sgsst" element={<MaquetaSgsstLayout />}>
+              <Route index element={<Navigate to="mapa" replace />} />
+              <Route path="mapa" element={<MapaPhvaPage />} />
+              <Route path="peligros" element={<PeligrosPage />} />
+              <Route path="inicio" element={<InicioSgsstPage />} />
+              <Route path="estandares" element={<EstandaresSgsstPage />} />
+              <Route path="plan" element={<PlanTrabajoSgsstPage />} />
+              <Route path="documentos" element={<DocumentosPage />} />
+              <Route path="documentos/configuracion" element={<ConfiguracionDocumentalPage />} />
+              <Route path="documentos/:codigo" element={<ConstructorPage />} />
+            </Route>
           ) : null}
           <Route path="/login" element={<Login />} />
           <Route path="/activar-cuenta" element={<ActivarCuenta />} />
@@ -235,6 +265,14 @@ const enrutador = createBrowserRouter(
             </Route>
             <Route path="/cx/resultados" element={<CxLayout />}>
               <Route index element={<ResultadosCxPage />} />
+            </Route>
+            <Route path="/sgsst" element={<SgsstLayout />}>
+              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
+              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" />} />
+              <Route path="configuracion/estructura" element={<EstructuraPage />} />
+              <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
+              <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
+              <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
             </Route>
             <Route path="/cx/configuracion" element={<CxLayout />}>
               <Route path="contextos" element={<ContextosCxPage />} />
