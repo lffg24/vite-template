@@ -137,6 +137,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
       titulo={portada?.definicion.nombre ?? "Matriz"}
       descripcion="Qué puede hacer daño, qué tan grave es y qué se está haciendo."
       icono={ShieldAlert}
+      illustration="sgsstMatrizPeligros"
       accion={
         portada?.permisos.configurar ? (
           <Button type="button" variant="relOutline" onClick={() => setPanel("configuracion")}>
@@ -190,7 +191,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
         {cabecera}
         {errorAccion ? <Aviso titulo="No se pudo">{errorAccion}</Aviso> : null}
         <EstadoVacio
-          escena="ninguna"
+          escena="sgsstMatrizPeligros"
           titulo="Todavía no hay matriz"
           descripcion={
             referencias.centros.length
@@ -543,7 +544,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
           </Pestanas>
         </>
       ) : (
-        <EstadoVacio escena="ninguna" titulo="La matriz no tiene filas" descripcion={editable ? "Agrega el primer peligro con «Nueva fila»." : "No hay nada que consultar en esta versión."} />
+        <EstadoVacio escena="sgsstMatrizPeligros" titulo="La matriz no tiene filas" descripcion={editable ? "Agrega el primer peligro con «Nueva fila»." : "No hay nada que consultar en esta versión."} />
       )}
 
       {editable && (panel === "nueva" || enEdicion) ? (
