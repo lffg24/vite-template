@@ -132,7 +132,7 @@ export default function CampanasCxPage() {
     <Panel titulo="Campañas de tu empresa">
       {cargando ? <ZonaCargando cargando etiqueta="Cargando campañas" esqueleto={<EsqueletoLista fichas={3} />}><span /></ZonaCargando> : null}
       {error ? <p role="alert" className="py-6 text-rel-danger">{error} <Button variant="relOutline" onClick={() => setRevision((n) => n + 1)}>Reintentar</Button></p> : null}
-      {!cargando && !error && campanas.length === 0 ? <EstadoVacio escena="agenda" titulo="Aún no hay campañas" descripcion="Una campaña sale de una encuesta ya publicada: es lo que reparte el enlace y recoge las respuestas." /> : null}
+      {!cargando && !error && campanas.length === 0 ? <EstadoVacio escena="cxCampaignDistribution" titulo="Aún no hay campañas" descripcion="Una campaña sale de una encuesta ya publicada: es lo que reparte el enlace y recoge las respuestas." /> : null}
       {!cargando && !error ? <ul className="space-y-4">{campanas.map((campana) => {
         const url = new URL(`/cx/${campana.token}`, window.location.origin).toString();
         const inactiva = Boolean(campana.revocado_en || (campana.fin_en && new Date(campana.fin_en) <= new Date()));

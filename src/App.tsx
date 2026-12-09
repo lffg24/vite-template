@@ -1,3 +1,4 @@
+import { CargaModulo } from "@/shared/ui/CargaModulo";
 // src/App.tsx
 import { lazy, Suspense } from "react";
 import {
@@ -102,11 +103,7 @@ const LicitacionesLayout = lazy(() => import("@/layout/LicitacionesLayout"));
 const LicitacionesPage = lazy(() => import("@/pages/licitaciones/LicitacionesPage"));
 
 function RouteFallback() {
-  return (
-    <div className="grid min-h-screen place-items-center bg-surface-subtle px-4 text-sm font-semibold text-muted-foreground">
-      Cargando módulo...
-    </div>
-  );
+  return <CargaModulo />;
 }
 
 /**

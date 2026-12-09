@@ -264,7 +264,7 @@ export default function ResultadosCxPage() {
           hayFiltros ? (
             <SinResultados elemento="respuesta" escena="ninguna" limpiar={limpiar} />
           ) : (
-            <EstadoVacio escena="ninguna" titulo="Aún no hay respuestas" descripcion="Cuando una campaña reciba respuestas, sus resultados aparecerán aquí." />
+            <EstadoVacio escena="feedbackRating" titulo="Aún no hay respuestas" descripcion="Cuando una campaña reciba respuestas, sus resultados aparecerán aquí." />
           )
         ) : datos ? (
           <div

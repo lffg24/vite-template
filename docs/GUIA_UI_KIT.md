@@ -28,6 +28,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 
 | Necesito… | Pieza | Archivo |
 |---|---|---|
+| Carga global de rutas | `CargaModulo` | `shared/ui/CargaModulo.tsx` |
+| Preview con viewport real | `VistaPreviaDispositivo` | `shared/ui/VistaPreviaDispositivo.tsx` |
 | Escala numérica neutral | `ScoreRail` | `shared/ui/ScoreRail.tsx` |
 | Posición, respondidas y motion accesible | `FocusProgress` + `FocusQuestion` | `shared/ui/FocusExperience.tsx` |
 | Un contenedor | `Caja` (papel `panel` · `caja` · `fila`) | `shared/ui/Caja.tsx` |
@@ -171,3 +173,18 @@ En detalles y editores, usa `BotonVolver` antes de `PageHeader`, dentro del mism
 El regreso de página no sustituye `Anterior` dentro de una encuesta o evaluación: esos controles conservan sus reglas y ubicación en la barra de acciones del recorrido.
 
 Verificación de la adopción en el constructor CX (2026-12-09, base `cdbb58b`): 57 pruebas Vitest del constructor y guardas del kit; 4 pruebas de navegador Chromium en 390, 768, 1024 y 1440 px verificaron alineación, contorno, ausencia de desborde y navegación al listado. La prueba de componente también cubre carga, error y entrada por enlace directo. Las APIs del recorrido visual se simulan; no se modifica información real. Capturas locales en `outputs/playwright/cx-navigation/` del worktree raíz QA.
+
+## 11. Carga, edición compacta y simulación
+
+`CargaModulo` reemplaza el fallback global de Suspense para todas las rutas. Consume la ilustración aprobada `archivo-cargando`, tokens y movimiento reducido; no simula porcentajes ni retarda la carga del módulo.
+
+`GrupoSeccionesPlegables` compone `SeccionPlegable` con apertura exclusiva por `idGrupo`. Conserva montado el contenido, aplica `inert` al cerrado y mantiene la transición del kit. Se adopta en preguntas CX, privacidad del borrador y preguntas del constructor compartido del banco y las lecciones. Las claves editoriales viven en memoria y no se agregan al payload HTTP.
+
+`VistaPreviaDispositivo` renderiza mediante portal en un iframe con viewport propio. `allow-scripts` y `allow-same-origin` permiten los eventos React en WebKit; el marco aloja únicamente JSX propio y nunca HTML del usuario ni documentos remotos. No es una frontera de seguridad para contenido no confiable. Formularios, popups y navegación superior siguen sin habilitarse. Replica las hojas de estilo y da un viewport propio de 390 px; el marco se escala al ancho disponible. El adaptador CX usa `VistaPreguntasCalificacion`, el mismo renderer de la captura pública, con respuestas en memoria, navegación, reinicio y cierre de simulación. No llama servicios de escritura ni finge una respuesta registrada. La autorización de contacto requiere el texto vigente publicado y no se inventa en el preview del borrador.
+
+
+### Ilustración en CX
+
+Las escenas `cxSurveyDesign` y `cxCampaignDistribution` provienen de la carpeta aprobada `ILUSTRACIONES/CX`. Se distribuyen como WebP de hasta 640 px, sin recortar ni recolorear. El registro central es la única fuente de rutas. Encuestas usa la cabecera institucional compartida; el editor conserva la cabecera operativa y usa una escena solo cuando no hay borrador. Campañas y Resultados usan escenas en vacíos legítimos; los errores conservan sus acciones de recuperación.
+
+Las imágenes son decorativas, con `alt` vacío; ninguna cifra o instrucción depende de leer el dibujo. No se usan las escenas de dashboard con valores simulados junto a resultados reales. En móvil la cabecera ilustrada omite la escena para priorizar título y acción; los vacíos conservan su composición del kit.

@@ -74,6 +74,7 @@ it("nace anónima y solo pide contacto si se activa a propósito", async () => {
   vi.mocked(editarEncuestaCx).mockResolvedValue({ ...encuesta, contacto: { pide_telefono: true } });
   render(<MemoryRouter initialEntries={["/cx/encuestas/123/editar"]}><Routes><Route path="/cx/encuestas/:id/editar" element={<ConstructorEncuestaCxPage />} /></Routes></MemoryRouter>);
 
+  fireEvent.click(await screen.findByRole("button", { name: /Datos de contacto del encuestado/ }));
   const activar = await screen.findByRole("checkbox", { name: /pedir datos de contacto/i });
   expect(activar).not.toBeChecked();
   // Apagada, la opción del teléfono no existe: no hay configuración que tocar.
@@ -93,6 +94,7 @@ it("guarda null cuando la captura se apaga", async () => {
   vi.mocked(editarEncuestaCx).mockResolvedValue(encuesta);
   render(<MemoryRouter initialEntries={["/cx/encuestas/123/editar"]}><Routes><Route path="/cx/encuestas/:id/editar" element={<ConstructorEncuestaCxPage />} /></Routes></MemoryRouter>);
 
+  fireEvent.click(await screen.findByRole("button", { name: /Datos de contacto del encuestado/ }));
   const activar = await screen.findByRole("checkbox", { name: /pedir datos de contacto/i });
   expect(activar).toBeChecked();
   fireEvent.click(activar);

@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+
+test("carga global ilustrada, acordeón exclusivo y preview público aislado", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    window.addEventListener("error", evento => { if (evento.message.includes("ResizeObserver")) console.error(evento.message); });
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const escrituras: string[] = [];
+  const errores: string[] = [];
+  page.on("pageerror", error => errores.push(error.message));
+  page.on("console", msg => { if (msg.type() === "error" && msg.text().includes("ResizeObserver")) errores.push(msg.text()); });
+  await page.route("http://127.0.0.1:8000/**", ruta => {
+    if (ruta.request().method() !== "GET") escrituras.push(ruta.request().url());
+    const path = new URL(ruta.request().url()).pathname;
+    let json: unknown = { items: [], siguiente_cursor: null };
+    if (path === "/auth/me") json = { id: 1, nombre: "QA CX", roles: ["SUPER_ADMIN"], permissions: [] };
+    if (path === "/acceso/navegacion") json = { destinos: ["/cx/encuestas"] };
+    if (path === "/cx/encuestas/123") json = { id: "123", codigo: "CX-01", titulo: "Servicio QA", contacto: null, versiones: [], borrador: [
+      { tipo: "NPS_RELACIONAL", enunciado: "¿Recomendarías nuestro servicio?", obligatorio: true },
+      { tipo: "FACTOR", factor_id: "f1", enunciado: "¿Cómo fue la atención?", obligatorio: false },
+    ] };
+    return ruta.fulfill({ json });
+  });
+  let liberar!: () => void;
+  const espera = new Promise<void>(resolver => { liberar = resolver; });
+  await page.route("**/src/pages/cx/ConstructorEncuestaCxPage.tsx*", async ruta => { await espera; await ruta.continue(); });
+  await page.goto("/cx/encuestas/123/editar", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("status").filter({ hasText: "Preparando tu espacio" })).toBeVisible();
+  const giro = page.locator('[class*="animate-spin"]');
+  await expect.poll(() => giro.evaluate(nodo => nodo.getAnimations().length)).toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath("carga-modulo.png") });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => giro.evaluate(nodo => nodo.getAnimations().length)).toBe(0);
+  liberar();
+  await expect(page.getByRole("heading", { name: "Constructor de encuesta" })).toBeVisible();
+  await page.getByRole("button", { name: /^Factor 1/ }).focus();
+  await page.getByRole("button", { name: /^Factor 1/ }).press("Enter");
+  await expect(page.getByRole("button", { name: /^Indicador principal/ })).toHaveAttribute("aria-expanded", "false");
+  const texto = page.getByRole("textbox", { name: "Pregunta *" });
+  await texto.fill("¿Cómo fue la atención recibida?");
+  await page.getByRole("button", { name: /^Indicador principal/ }).click();
+  await page.getByRole("button", { name: /^Factor 1/ }).click();
+  await expect(texto).toHaveValue("¿Cómo fue la atención recibida?");
+  const preview = page.frameLocator('iframe[title="Vista previa móvil"]');
+  await expect(preview.getByRole("radio", { name: "0 de 10", exact: true })).toBeVisible();
+  await page.locator('iframe[title="Vista previa móvil"]').evaluate((nodo: HTMLIFrameElement) => {
+    nodo.contentWindow?.addEventListener("error", evento => { if (evento.message.includes("ResizeObserver")) console.error(evento.message); });
+  });
+  expect(await page.locator('iframe[title="Vista previa móvil"]').evaluate((nodo: HTMLIFrameElement) => nodo.contentWindow?.innerWidth)).toBe(390);
+  await preview.getByRole("radio", { name: "0 de 10", exact: true }).check();
+  await expect(preview.getByText("Pregunta 2 de 2")).toBeVisible();
+  await preview.getByRole("radio", { name: "5 de 5" }).check();
+  await preview.getByRole("button", { name: "Enviar calificación" }).click();
+  await expect(preview.getByRole("heading", { name: "Fin de la vista previa" })).toBeVisible();
+  expect(escrituras).toEqual([]);
+  await page.getByRole("button", { name: "Reiniciar vista previa" }).click();
+  await expect(preview.getByText("Pregunta 1 de 2")).toBeVisible();
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`editor-preview-${width}.png`), fullPage: true });
+  }
+  expect(errores).toEqual([]);
+});
+
+
+test("contacto habilitado exige identificación y autorización antes del envío", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const envios: Record<string, unknown>[] = [];
+  await page.route("**/auth/me", ruta => ruta.fulfill({ status: 401, body: "{}" }));
+  await page.route("**/cx/publico/contacto-qa", ruta => ruta.fulfill({ json: {
+    titulo: "Tu experiencia", version: 1, presentacion: "presentacion-qa",
+    preguntas: [{ id: "p1", orden: 1, tipo: "CSAT", enunciado: "¿Cómo fue la atención?", obligatorio: true }],
+    contacto: { pide_telefono: false, autorizacion: { clave: "autorizacion_datos_cx", texto_id: "texto-qa", version: 1, finalidad: "Contactarte sobre tu experiencia.", contenido: "Autorización de prueba para este recorrido." } },
+  } }));
+  await page.route("**/cx/publico/contacto-qa/respuestas", async ruta => {
+    envios.push(ruta.request().postDataJSON());
+    await ruta.fulfill({ json: { id: "envio-qa", version_id: "v1", repetido: false } });
+  });
+  await page.goto("/cx/contacto-qa");
+  await page.getByRole("radio", { name: "5 de 5" }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("heading", { name: "Completa tus datos de contacto" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /sin dejar mis datos/i })).toHaveCount(0);
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByLabel(/^Nombre/).fill("Persona de prueba");
+  await page.getByLabel(/^Correo electrónico/).fill("persona@example.test");
+  await page.getByRole("button", { name: "Enviar con mis datos" }).click();
+  await expect(page.getByRole("alert")).toContainText("autorización");
+  expect(envios).toHaveLength(0);
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`contacto-${width}.png`), fullPage: true });
+  }
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Enviar con mis datos" }).click();
+  await expect(page.getByRole("heading", { name: "Gracias por tu calificación" })).toBeVisible();
+  expect(envios).toHaveLength(1);
+  expect(envios[0].contacto).toMatchObject({ nombre: "Persona de prueba", correo: "persona@example.test", consentimiento: true, texto_id_presentado: "texto-qa" });
+});
+
+test("ilustraciones CX acompañan la entrada sin desbordar ni sustituir datos", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.route("http://127.0.0.1:8000/**", ruta => {
+    const path = new URL(ruta.request().url()).pathname;
+    let json: unknown = { items: [], siguiente_cursor: null };
+    if (path === "/auth/me") json = { id: 1, nombre: "QA CX", roles: ["SUPER_ADMIN"], permissions: [] };
+    if (path === "/acceso/navegacion") json = { destinos: ["/cx/encuestas"] };
+    return ruta.fulfill({ json });
+  });
+  await page.goto("/cx/encuestas");
+  await expect(page.getByRole("heading", { name: "Aún no hay encuestas" })).toBeVisible();
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dibujo = page.locator("section").filter({ has: page.getByRole("heading", { name: "Encuestas", exact: true }) }).locator("img");
+    if (width >= 1280) { await expect(dibujo).toBeVisible(); }
+    else { await expect(dibujo).toBeHidden(); }
+    await expect(page.getByRole("button", { name: "Nueva encuesta" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`encuestas-ilustradas-${width}.png`), fullPage: true });
+  }
+});
