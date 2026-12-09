@@ -149,8 +149,8 @@ export function PageHeader({
         {illustration ? (
           // Adorno opcional del encabezado claro: solo en pantallas anchas, nunca
           // empuja la acción principal ni el título (`aria-hidden`, sin interacción).
-          <div className="pointer-events-none ml-auto hidden h-20 w-28 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
-            <Illustration name={illustration} variant="spot" size="full" decorative className="max-h-20 w-full object-contain" />
+          <div className="pointer-events-none ml-auto hidden h-28 w-36 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
+            <Illustration name={illustration} variant="spot" size="full" decorative className="max-h-28 w-full object-contain" />
           </div>
         ) : null}
         {accion ? <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">{accion}</div> : null}
