@@ -15,6 +15,8 @@ export type RequisitoMapa = {
   /** Tipo de pantalla que lo gestiona; `null` si se declara con una marca. */
   gestion: string | null;
   perfiles: string[];
+  /** Estado que el servidor lee de la pantalla que lo gestiona (solo año en curso). */
+  derivado?: { estado: "listo" | "pendiente"; detalle: string; ruta: string } | null;
   estado: EstadoMarca;
   justificacion: string | null;
   marcado_por: string | null;
