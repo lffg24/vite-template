@@ -34,6 +34,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una tarjeta que ES la acción | `Caja viva` | ídem |
 | Una sección con título | `Panel` | `shared/ui/Panel.tsx` |
 | El encabezado de una pantalla | `PageHeader` | `shared/ui/PageHeader.tsx` |
+| Volver a la pantalla superior | `BotonVolver` antes de `PageHeader`, sin margen negativo | `shared/ui/BotonVolver.tsx` |
 | Un botón | `Button` (variantes `rel`, `relOutline`) | `components/ui/button.tsx` |
 | La acción principal de móvil | `BotonAccion` + `BarraAccionesMovil` | `shared/ui/BotonAccion.tsx` |
 | Un dato de una línea | `Campo` + `Input` | `shared/ui/Campo.tsx` |
@@ -162,3 +163,11 @@ npm run build
 Cuando se añada o retire una pieza, se actualiza la **tabla de la sección 3** y
 el catálogo. La guía es corta a propósito: el detalle de cada pieza vive en su
 cabecera, donde no se desactualiza sin que se vea.
+
+## 10. Regreso entre pantallas
+
+En detalles y editores, usa `BotonVolver` antes de `PageHeader`, dentro del mismo contenedor y alineado con el borde del contenido. Mantén el enlace también durante carga y error. El destino es explícito y conserva `viewTransition`; no depende de la historia del navegador ni lleva márgenes negativos. La muestra está en `/ui-kit#acciones`.
+
+El regreso de página no sustituye `Anterior` dentro de una encuesta o evaluación: esos controles conservan sus reglas y ubicación en la barra de acciones del recorrido.
+
+Verificación de la adopción en el constructor CX (2026-12-09, base `cdbb58b`): 57 pruebas Vitest del constructor y guardas del kit; 4 pruebas de navegador Chromium en 390, 768, 1024 y 1440 px verificaron alineación, contorno, ausencia de desborde y navegación al listado. La prueba de componente también cubre carga, error y entrada por enlace directo. Las APIs del recorrido visual se simulan; no se modifica información real. Capturas locales en `outputs/playwright/cx-navigation/` del worktree raíz QA.

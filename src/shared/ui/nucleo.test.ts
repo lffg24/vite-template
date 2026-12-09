@@ -2117,7 +2117,6 @@ describe("el kit se mantiene al día", () => {
 
   const DEUDA_CATALOGO: string[] = [
     "shared/ui/Autorizaciones.tsx",
-    "shared/ui/BotonVolver.tsx",
     "shared/ui/CabeceraParticipante.tsx",
     "shared/ui/CodigoQr.tsx",
     "shared/ui/Escena.tsx",
@@ -2141,7 +2140,6 @@ describe("el kit se mantiene al día", () => {
   const DEUDA_GUIA: string[] = [
     "shared/ui/Autorizaciones.tsx",
     "shared/ui/Ayuda.tsx",
-    "shared/ui/BotonVolver.tsx",
     "shared/ui/CabeceraParticipante.tsx",
     "shared/ui/CodigoQr.tsx",
     "shared/ui/DialogoConfirmacion.tsx",

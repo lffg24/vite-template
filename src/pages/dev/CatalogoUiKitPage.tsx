@@ -25,6 +25,7 @@
 // Aquí se MUESTRA, no se inventa. Ninguna muestra define un estilo propio: si
 // algo hace falta que no está en el kit, el hueco es el hallazgo.
 
+import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { ScoreRail } from "@/shared/ui/ScoreRail";
 import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
 import { useState, type ReactNode } from "react";
@@ -424,6 +425,9 @@ export default function CatalogoUiKitPage() {
                   <Plus className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </div>
+            </Pieza>
+            <Pieza nombre="BotonVolver" archivo="shared/ui/BotonVolver.tsx" cuando="Regreso jerárquico antes de PageHeader, alineado con el contenido. Destino explícito; no usar margen negativo ni variante fantasma.">
+              <BotonVolver a="/ui-kit#acciones">Volver al catálogo</BotonVolver>
             </Pieza>
             <Pieza
               nombre="BotonAccion"

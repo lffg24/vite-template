@@ -11,6 +11,19 @@ beforeEach(() => vi.clearAllMocks());
 
 const encuesta = { id: "123", codigo: "CX-01", titulo: "Servicio", borrador: [{ tipo: "CSAT" as const, enunciado: "¿Qué opinas?", obligatorio: true }], contacto: null, versiones: [] };
 
+it("permite volver a encuestas desde la carga y tras un error aunque se abra el editor por enlace directo", async () => {
+  vi.mocked(obtenerEncuestaCx).mockRejectedValue(new Error("No pudimos abrir la encuesta"));
+  render(<MemoryRouter initialEntries={["/cx/encuestas/123/editar"]}><Routes>
+    <Route path="/cx/encuestas/:id/editar" element={<ConstructorEncuestaCxPage />} />
+    <Route path="/cx/encuestas" element={<h1>Listado de encuestas</h1>} />
+  </Routes></MemoryRouter>);
+
+  expect(screen.getByRole("link", { name: "Volver a encuestas" })).toHaveAttribute("href", "/cx/encuestas");
+  expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos abrir la encuesta");
+  fireEvent.click(screen.getByRole("link", { name: "Volver a encuestas" }));
+  expect(await screen.findByRole("heading", { name: "Listado de encuestas" })).toBeVisible();
+});
+
 it("muestra la vista móvil y publica tras confirmación", async () => {
   vi.mocked(obtenerEncuestaCx).mockResolvedValue(encuesta);
   vi.mocked(publicarEncuestaCx).mockResolvedValue({ ...encuesta, borrador: [], versiones: [{ id: "v1", numero: 1, publicado_en: "2026-11-12T10:00:00Z", items: encuesta.borrador, contacto: null }] });

@@ -1,9 +1,10 @@
+import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { ScoreRail } from "@/shared/ui/ScoreRail";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { EsqueletoLista, ZonaCargando } from "@/shared/ui/Esqueleto";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardList, Plus, Trash2 } from "lucide-react";
+import { useParams } from "react-router-dom";
+import { ClipboardList, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -103,25 +104,25 @@ export default function ConstructorEncuestaCxPage() {
     finally { setOcupado(false); }
   }
 
+  const volver = <BotonVolver a="/cx/encuestas">Volver a encuestas</BotonVolver>;
+
   if (cargando)
     return (
-      <ZonaCargando cargando etiqueta="Cargando constructor" esqueleto={<EsqueletoLista fichas={4} className="p-6" />}>
-        <span />
-      </ZonaCargando>
+      <div className="space-y-5">
+        {volver}
+        <ZonaCargando cargando etiqueta="Cargando constructor" esqueleto={<EsqueletoLista fichas={4} className="p-6" />}>
+          <span />
+        </ZonaCargando>
+      </div>
     );
-  if (error || !encuesta) return <div role="alert" className="p-6 text-rel-danger">{error || "Encuesta no disponible."}<Button variant="relOutline" className="ml-3" onClick={() => setRevision((n) => n + 1)}>Reintentar</Button></div>;
+  if (error || !encuesta) return <div className="space-y-5">{volver}<div role="alert" className="p-6 text-rel-danger">{error || "Encuesta no disponible."}<Button variant="relOutline" className="ml-3" onClick={() => setRevision((n) => n + 1)}>Reintentar</Button></div></div>;
 
   const principalValido = items.length > 0 && items[0].tipo !== "FACTOR" && items[0].obligatorio;
   const publicable = !sucio && principalValido && items.every((i) => i.enunciado.trim() && (i.tipo !== "FACTOR" || i.factor_id)) && !ocupado;
   const ultima = encuesta.versiones[0];
 
   return <div className="space-y-5">
-    <Button asChild variant="relGhost" className="-ml-3 w-fit">
-      <Link viewTransition to="/cx/encuestas">
-        <ArrowLeft aria-hidden="true" />
-        Volver a encuestas
-      </Link>
-    </Button>
+    {volver}
     <PageHeader antetitulo={`Encuesta · ${encuesta.codigo}`} titulo="Constructor de encuesta" descripcion="Define una medición corta, guarda el borrador y publica una versión verificable." icono={ClipboardList} />
     {mensaje ? <Caja role="status" como="p" tono="hundida" className="text-rel-dark">{mensaje}</Caja> : null}
     {errorAccion ? <p role="alert" className="rounded-rel-card border border-rel-danger p-4 text-rel-danger">{errorAccion}</p> : null}
