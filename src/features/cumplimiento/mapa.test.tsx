@@ -58,6 +58,10 @@ const abrir = (ruta = "/mapa") => {
   return enrutador;
 };
 
+// Los desplegables nacen cerrados y solo uno se abre a la vez.
+const desplegar = async (componente: string) =>
+  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${componente}`) }));
+
 describe("Mapa del sistema", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -70,6 +74,7 @@ describe("Mapa del sistema", () => {
 
   it("marca lo declarativo y no ofrece casilla en lo gestionado", async () => {
     abrir();
+    await desplegar("Personas");
     fireEvent.click(await screen.findByRole("checkbox", { name: /Requisito 1\.1\.1/ }));
     await waitFor(() => expect(mock.guardarMarca).toHaveBeenCalledWith("/api/mapa", "1.1.1", 2026, "listo"));
     await waitFor(() => expect(mock.obtenerMapa).toHaveBeenCalledTimes(2));
@@ -79,8 +84,22 @@ describe("Mapa del sistema", () => {
 
   it("filtra por el perfil de la dirección y lleva a la pantalla del componente", async () => {
     abrir("/mapa?aplican=7");
+    await desplegar("Personas");
     await screen.findByRole("checkbox", { name: /Requisito 1\.1\.1/ });
     expect(screen.queryByText(/Requisito 1\.1\.2/)).not.toBeInTheDocument();
+  });
+
+  it("arranca con todo cerrado y al abrir uno se cierra el otro", async () => {
+    abrir();
+    const personas = await screen.findByRole("button", { name: /^Personas/ });
+    const documentos = screen.getByRole("button", { name: /^Documentos/ });
+    expect(personas).toHaveAttribute("aria-expanded", "false");
+    expect(documentos).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(personas);
+    expect(personas).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(documentos);
+    expect(documentos).toHaveAttribute("aria-expanded", "true");
+    expect(personas).toHaveAttribute("aria-expanded", "false");
   });
 
   it("abre la pantalla que gestiona el componente", async () => {
@@ -94,6 +113,7 @@ describe("Mapa del sistema", () => {
       requisitos: [requisito("4.1.2", { componente: "Documentos", gestion: "Matriz", derivado: { estado: "pendiente", detalle: "Hay 2 peligros sin valorar.", ruta: "/docs" } })],
     }));
     const enrutador = abrir();
+    await desplegar("Documentos");
     expect(await screen.findByText("Hay 2 peligros sin valorar.")).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Abrir 4.1.2" }));
@@ -103,6 +123,7 @@ describe("Mapa del sistema", () => {
   it("en solo consulta no deja marcar ni agregar enlaces", async () => {
     mock.obtenerMapa.mockResolvedValue(mapa({ puede_marcar: false }));
     abrir();
+    await desplegar("Personas");
     expect(await screen.findByRole("checkbox", { name: /Requisito 1\.1\.1/ })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Ver soporte: 1.1.1 Requisito 1.1.1" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
@@ -112,6 +133,7 @@ describe("Mapa del sistema", () => {
   it("solo envía enlaces https y muestra el motivo si el servidor rechaza", async () => {
     mock.agregarSoporte.mockRejectedValue(new Error("Ese enlace ya es soporte de este requisito."));
     abrir();
+    await desplegar("Personas");
     fireEvent.click(await screen.findByRole("button", { name: "Agregar soporte: 1.1.1 Requisito 1.1.1" }));
     const enviar = await screen.findByRole("button", { name: "Agregar enlace" });
     fireEvent.change(screen.getByLabelText(/Nombre del soporte/), { target: { value: "Acta" } });

@@ -109,6 +109,7 @@ export default function DocumentosPage({ base, sistemaSugerido }: { base: string
         titulo="Documentos"
         descripcion="Listado maestro siempre al día: código, versión y estado."
         icono={FileText}
+        illustration="sgsstDocumentoPdf"
         accion={
           <Button type="button" variant="rel" disabled={!siglas.length} onClick={() => setCreando(true)}>
             <FilePlus2 aria-hidden="true" />
@@ -143,6 +144,7 @@ export default function DocumentosPage({ base, sistemaSugerido }: { base: string
         etiquetaElemento="documentos"
         control={lista.control}
         cargando={lista.cargando}
+        escenaVacio={hayFiltros ? "buscar" : "sgsstDocumentoPdf"}
         vacio={hayFiltros ? "Ningún documento coincide con los filtros." : "Todavía no hay documentos. Crea el primero."}
         cabecera={
           <div className="space-y-3">

@@ -33,6 +33,7 @@ export default function EstructuraPage() {
         titulo="Estructura de la empresa"
         descripcion="La base que usan los estándares, los documentos y el plan de trabajo."
         icono={Network}
+        illustration="configuracion"
       />
       <Pestanas<Id>
         etiqueta="Qué configurar"
