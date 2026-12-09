@@ -39,3 +39,16 @@ La composición compacta y las mejoras accesibles se comparten. Ningún texto de
 Este lote entrega P0 visual en CX y composición compartida en evaluación de Capacitaciones. No introduce estados inexistentes de bienvenida, revisión, reanudación, feedback inmediato, IA ni gamificación. Se requiere piloto con usuarios y lectores de pantalla reales para certificar usabilidad/comparabilidad; la emulación no certifica dispositivos físicos. Rendimiento de campo (INP/CLS/LCP), teclado móvil físico y comportamiento de barras de navegador requieren medición representativa.
 
 Las pruebas de navegador de esta entrega usan API simulada para comprobar UI y payload; no certifican persistencia real ni aislamiento del backend. No se deben reportar como certificación E2E integral de producción.
+
+## Evidencia ejecutada
+
+Código verificado: `88d7448`, desde base frontend `1de5189d90706a46ed89dc7c3fbf67f751bccfaf`. Integración exclusivamente local en `qa/local`; sin publicación ni despliegue.
+
+- **VERIFICADO** `npm run build`: TypeScript y Vite completaron con salida 0. El build emitió avisos sobre CSS del desplegable y tamaño de chunks; no se modificaron en este lote.
+- **VERIFICADO** `vitest run --maxWorkers=2`: 112 archivos y 595 pruebas aprobaron. El comando terminó con salida 1 por dos timeouts de arranque de workers, sin ejecutar esos dos archivos; esa corrida completa no se etiqueta como verde.
+- **VERIFICADO** repetición aislada con `vitest run src/lib/captureDraft.test.ts src/features/psicosocial/api/psicoInformesIndividualesService.test.ts --maxWorkers=1`: 2 archivos, 7 pruebas, salida 0. Total cubierto entre ambas corridas: 114 archivos y 602 pruebas. No se cambió código psicosocial.
+- **VERIFICADO** `playwright test e2e/cx-publico-flow.spec.ts e2e/participacion-flow.spec.ts e2e/focus-experience.spec.ts`: 59 aprobaron, 4 omitidas por incompatibilidad intencional perfil/motor, salida 0. Chromium, Firefox y WebKit; anchos de 320, 360, 375, 390/393, 768, 1024, 1280, 1440 y 1920 px, perfiles iPhone Safari y Android Chrome emulados. Incluye cero, flechas sin autoavance, retorno, payload, reintento con igual clave, movimiento reducido y asistencia.
+- **VERIFICADO** capturas inspeccionadas en 390, 768 y 1440 px; captura adicional en 1024 px. Las cuatro mediciones `scrollWidth` fueron iguales al ancho configurado. Evidencia local: `outputs/playwright/focus-experience/` del worktree raíz de QA.
+- **VERIFICADO** QA `http://127.0.0.1:5173` devuelve HTTP 200 para el nuevo componente. Sólo 5173 permanece escuchando entre 5173/5174/4173 tras cerrar la suite.
+
+La navegación por flechas reveló una pérdida de la modalidad de teclado al moverse el foco entre radios; se corrigió para no disparar el autoavance de puntero. Las primeras pruebas de navegador también se adaptaron a esperar el autoavance real en vez de competir con él mediante un segundo clic en Siguiente.
