@@ -27,6 +27,7 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       rounded: [{ rounded: ["rel-control", "rel-card", "rel-panel"] }],
       shadow: [{ shadow: ["rel-soft", "rel-card", "rel-floating"] }],
+      z: [{ z: ["rel-modal", "rel-flotante", "rel-aviso"] }],
     },
   },
 });

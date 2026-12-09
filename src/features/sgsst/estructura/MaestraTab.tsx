@@ -1,0 +1,142 @@
+// Lista de una maestra de la plataforma (cargos o áreas) con alta, edición y baja lógica.
+import { useState } from "react";
+import { Plus } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/hooks/use-toast";
+import { useListadoCursor } from "@/hooks/useListadoCursor";
+import { cambiarEstadoMaestra, guardarMaestra, listarMaestra, type Maestra, type TipoMaestra } from "@/services/estructuraService";
+import { BuscadorListado } from "@/shared/ui/BuscadorListado";
+import { Campo } from "@/shared/ui/Campo";
+import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
+import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { PanelEdicion } from "@/shared/ui/PanelEdicion";
+import { Pill } from "@/shared/ui/Pill";
+import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+
+const TEXTOS: Record<TipoMaestra, { singular: string; nuevo: string; plural: string; detalle: string; ayuda: string; intro: string; vacio: string }> = {
+  cargos: {
+    singular: "Cargo",
+    nuevo: "Nuevo cargo",
+    plural: "cargos",
+    detalle: "Nivel",
+    ayuda: "Por ejemplo: operativo, profesional, directivo. Es opcional.",
+    intro: "Los cargos son los mismos de toda la empresa: aquí se eligen para decir quién está expuesto a un peligro.",
+    vacio: "La empresa todavía no tiene cargos.",
+  },
+  areas: {
+    singular: "Área",
+    nuevo: "Nueva área",
+    plural: "áreas",
+    detalle: "Descripción",
+    ayuda: "Opcional.",
+    intro: "",
+    vacio: "La empresa todavía no tiene áreas.",
+  },
+};
+
+export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
+  const t = TEXTOS[tipo];
+  const [buscar, setBuscar] = useState("");
+  const [soloActivos, setSoloActivos] = useState(true);
+  const lista = useListadoCursor<Maestra, number>(
+    (cursor) => listarMaestra(tipo, { buscar, activo: soloActivos ? true : null, cursor }),
+    `${tipo}|${buscar}|${soloActivos}`,
+  );
+  const [edicion, setEdicion] = useState<{ id: number | null; nombre: string; detalle: string } | null>(null);
+  const [aCambiar, setACambiar] = useState<Maestra | null>(null);
+  const [cambiando, setCambiando] = useState(false);
+
+  const confirmar = async () => {
+    if (!aCambiar) return;
+    setCambiando(true);
+    try {
+      await cambiarEstadoMaestra(tipo, aCambiar.id, !aCambiar.activo);
+      lista.recargar();
+    } catch (e) {
+      toast({ title: "No se cambió el estado", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setCambiando(false);
+      setACambiar(null);
+    }
+  };
+
+  const editar = (m: Maestra) => setEdicion({ id: m.id, nombre: m.nombre, detalle: m.detalle ?? "" });
+
+  const columnas: ColumnaTabla<Maestra>[] = [
+    { clave: "nombre", titulo: t.singular, movil: "titular", celda: (m) => <CeldaPrincipal titulo={m.nombre} apoyo={m.detalle ?? undefined} alAbrir={() => editar(m)} /> },
+    { clave: "estado", titulo: "Estado", celda: (m) => <Pill tono={m.activo ? "exito" : "neutro"}>{m.activo ? "Activo" : "Inactivo"}</Pill> },
+    {
+      clave: "acciones",
+      titulo: "Acciones",
+      soloAcciones: true,
+      alineacion: "derecha",
+      celda: (m) => (
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="relOutline" onClick={() => editar(m)} aria-label={`Editar ${m.nombre}`}>Editar</Button>
+          <Button type="button" variant="relGhost" onClick={() => setACambiar(m)} aria-label={`${m.activo ? "Desactivar" : "Activar"} ${m.nombre}`}>
+            {m.activo ? "Desactivar" : "Activar"}
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {t.intro ? <p className="text-sm text-rel-muted">{t.intro}</p> : <span />}
+        <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, nombre: "", detalle: "" })}>
+          <Plus aria-hidden="true" />
+          {t.nuevo}
+        </Button>
+      </div>
+      <ErrorDeCarga mensaje={lista.error} reintentar={lista.recargar} />
+      <TablaDatos
+        filas={lista.filas}
+        columnas={columnas}
+        claveFila={(m) => String(m.id)}
+        etiquetaTabla={t.singular === "Cargo" ? "Cargos de la empresa" : "Áreas de la empresa"}
+        etiquetaElemento={t.plural}
+        cargando={lista.cargando}
+        vacio={buscar ? "Nada coincide con la búsqueda." : t.vacio}
+        control={lista.control}
+        cabecera={<BuscadorListado etiqueta={`Buscar ${t.singular.toLowerCase()}`} alBuscar={setBuscar} estado={{ soloActivos, alCambiar: setSoloActivos }} />}
+      />
+
+      {edicion ? (
+        <PanelEdicion
+          abierto
+          titulo={edicion.id ? `Editar ${t.singular.toLowerCase()}` : t.nuevo}
+          alCerrar={() => setEdicion(null)}
+          completo={Boolean(edicion.nombre.trim())}
+          alGuardar={() => guardarMaestra(tipo, edicion.id, { nombre: edicion.nombre, detalle: edicion.detalle.trim() || null })}
+          alGuardado={() => {
+            setEdicion(null);
+            lista.recargar();
+            toast({ title: `${t.singular} guardado` });
+          }}
+        >
+          <Campo id="maestra-nombre" etiqueta="Nombre" obligatorio>
+            <Input id="maestra-nombre" value={edicion.nombre} maxLength={160} onChange={(e) => setEdicion({ ...edicion, nombre: e.target.value })} />
+          </Campo>
+          <Campo id="maestra-detalle" etiqueta={t.detalle} ayuda={t.ayuda}>
+            <Input id="maestra-detalle" value={edicion.detalle} maxLength={tipo === "cargos" ? 120 : 500} onChange={(e) => setEdicion({ ...edicion, detalle: e.target.value })} />
+          </Campo>
+        </PanelEdicion>
+      ) : null}
+
+      <DialogoConfirmacion
+        abierto={aCambiar !== null}
+        alCerrar={() => setACambiar(null)}
+        tono={aCambiar?.activo ? "peligro" : "neutro"}
+        titulo={`${aCambiar?.activo ? "Desactivar" : "Activar"} ${aCambiar?.nombre ?? ""}`}
+        descripcion={aCambiar?.activo ? "No se borra: deja de poder asignarse y lo ya registrado se conserva." : "Volverá a poder asignarse."}
+        ocupado={cambiando}
+        etiquetaOcupado="Actualizando…"
+        alConfirmar={() => void confirmar()}
+      />
+    </div>
+  );
+}

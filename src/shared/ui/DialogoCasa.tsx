@@ -23,6 +23,7 @@
 // navega con teclado sigue en la página de detrás mientras el modal tapa todo.
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -101,9 +102,10 @@ export function DialogoCasa({
 
   const anchos = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
 
-  return (
+  // El portal evita que la animación de la página limite el velo a su contenedor.
+  return createPortal(
     <div
-      className="fixed inset-0 z-rel-modal flex items-center justify-center bg-rel-dark/40 p-4 backdrop-blur-xs"
+      className="rel-scope fixed inset-0 z-rel-modal flex items-center justify-center bg-rel-dark/40 p-4 font-rel-body backdrop-blur-xs"
       // Cerrar al pulsar el velo, pero NO al pulsar dentro de la tarjeta: sin
       // la comprobación, soltar el ratón fuera tras seleccionar texto dentro
       // cierra el modal y se pierde lo que se estaba leyendo.
@@ -175,6 +177,7 @@ export function DialogoCasa({
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

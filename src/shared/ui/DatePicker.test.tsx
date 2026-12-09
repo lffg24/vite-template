@@ -37,4 +37,13 @@ describe("DatePicker compartido", () => {
     fireEvent.click(screen.getByRole("gridcell", { name: /20 de septiembre de 2026/i }));
     expect(onChange).toHaveBeenCalledWith("2026-09-20");
   });
+
+  // Dentro de un panel lateral el calendario se abría detrás y no se podía usar.
+  it("se abre por encima de los paneles y diálogos", () => {
+    render(<DatePicker label="Fecha" value="" onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /fecha/i }));
+    const calendario = screen.getByRole("dialog");
+    expect(calendario.className).toContain("z-rel-flotante");
+    expect(calendario.className).not.toContain("z-50");
+  });
 });

@@ -14,6 +14,7 @@
 // largo. Comparten velo, cierre y accesibilidad; cambian el sitio y el ancho.
 
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -82,7 +83,8 @@ export function PanelLateral({
     </>
   );
 
-  return (
+  // El portal mantiene el velo y la hoja relativos a la ventana completa.
+  return createPortal(
     <div
       /* El velo entra con una atenuacion y la hoja se desliza. Sin esto el
          panel APARECE de golpe, que es lo que separa una interfaz cara de una
@@ -90,7 +92,7 @@ export function PanelLateral({
          fallo. Entrada en 220 ms con `ease-out` —sale deprisa y aterriza
          despacio, como cualquier objeto real—, y anulada para quien pide
          menos movimiento. */
-      className="fixed inset-0 z-rel-modal flex justify-end bg-rel-dark/40 backdrop-blur-xs animate-in fade-in duration-enter motion-reduce:animate-none"
+      className="rel-scope fixed inset-0 z-rel-modal flex justify-end bg-rel-dark/40 font-rel-body backdrop-blur-xs animate-in fade-in duration-enter motion-reduce:animate-none"
       // Cerrar al pulsar el velo, pero NO al soltar el ratón fuera tras haber
       // seleccionado texto dentro: eso borraría lo que se estaba rellenando.
       onMouseDown={(evento) => {
@@ -145,6 +147,7 @@ export function PanelLateral({
           cuerpo
         )}
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -55,6 +55,23 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una lista sin nada | `EstadoVacio` | `shared/ui/EstadoVacio.tsx` |
 | Carga de una forma conocida | `Esqueleto` | `shared/ui/Esqueleto.tsx` |
 | Listar registros | `TablaDatos` | `shared/ui/TablaDatos.tsx` |
+| Paginar por cursor un listado del servidor | `useListadoCursor` + `TablaDatos` | `hooks/useListadoCursor.ts` |
+| Buscar en un listado del servidor | `BuscadorListado` (en la `cabecera` de la tabla) | `shared/ui/BuscadorListado.tsx` |
+| Un listado que no cargó | `ErrorDeCarga` | `shared/ui/ErrorDeCarga.tsx` |
+| Qué toca cada mes del año | `CronogramaAnual` | `shared/ui/CronogramaAnual.tsx` |
+| Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
+| Marcar un requisito como listo y respaldarlo (definiciones, políticas, designaciones) | `FilaCumplimiento` | `shared/ui/FilaCumplimiento.tsx` |
+| Un requisito que no se marca porque se gestiona en su pantalla | `FilaRequisitoGestionado` | `shared/ui/FilaCumplimiento.tsx` |
+| Enlaces registrados como respaldo: abrir y retirar | `ListaEnlaces` | `shared/ui/ListaEnlaces.tsx` |
+| Dos escalas cruzadas con cuántos registros hay en cada cruce (matriz de riesgo) | `MapaCalor` | `shared/ui/MapaCalor.tsx` |
+| Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
+| Escribir un documento controlado | `EditorDocumento` | `shared/ui/EditorDocumento.tsx` |
+| El cuerpo de un documento, por secciones | `SeccionesDocumento` | `shared/ui/SeccionesDocumento.tsx` |
+| Guardar solo mientras se escribe | `useAutoguardado` | `hooks/useAutoguardado.ts` |
+| Pedir al API conservando el motivo del servidor | `pedir` | `lib/pedir.ts` |
+| Cargar al abrir una pantalla, con error y reintento | `useConsulta` | `hooks/useConsulta.ts` |
+| Quién elaboró, revisó y aprobó | `FlujoFirmas` | `shared/ui/FlujoFirmas.tsx` |
+| Firmar con acuerdo y código de un solo uso | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Cuánto (porcentaje) | `BarraProgreso` / `AnilloProgreso` | `shared/ui/Progreso.tsx` |
@@ -62,7 +79,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una cifra que acaba de resultar | `NumeroQueCuenta` | `shared/ui/NumeroQueCuenta.tsx` |
 | Una cifra que es el punto | `IndicadorKpi` | `shared/ui/IndicadorKpi.tsx` |
 | Una decisión corta | `DialogoCasa` | `shared/ui/DialogoCasa.tsx` |
-| Crear/editar con varios campos | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
+| Crear/editar un registro y guardarlo | `PanelEdicion` | `shared/ui/PanelEdicion.tsx` |
+| Otro formulario lateral (filtros, método, firma) | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
 | Filtros de un reporte y sus fichas | `BarraFiltros` + `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
 | Evolución de un indicador | `LineaTemporal` | `shared/ui/reporte/LineaTemporal.tsx` |
 | Partes de un total | `ComposicionBarra` | `shared/ui/reporte/ComposicionBarra.tsx` |
