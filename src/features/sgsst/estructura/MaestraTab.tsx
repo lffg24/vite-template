@@ -65,7 +65,7 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
   const editar = (m: Maestra) => setEdicion({ id: m.id, nombre: m.nombre, detalle: m.detalle ?? "" });
 
   const columnas: ColumnaTabla<Maestra>[] = [
-    { clave: "nombre", titulo: t.singular, movil: "titular", celda: (m) => <CeldaPrincipal titulo={m.nombre} apoyo={m.detalle ?? undefined} alAbrir={() => editar(m)} /> },
+    { clave: "nombre", titulo: t.singular, movil: "titular", celda: (m) => <CeldaPrincipal titulo={m.nombre} apoyo={tipo === "cargos" ? undefined : (m.detalle ?? undefined)} alAbrir={() => editar(m)} /> },
     { clave: "estado", titulo: "Estado", celda: (m) => <Pill tono={m.activo ? "exito" : "neutro"}>{m.activo ? "Activo" : "Inactivo"}</Pill> },
     {
       clave: "acciones",
@@ -121,9 +121,12 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
           <Campo id="maestra-nombre" etiqueta="Nombre" obligatorio>
             <Input id="maestra-nombre" value={edicion.nombre} maxLength={160} onChange={(e) => setEdicion({ ...edicion, nombre: e.target.value })} />
           </Campo>
-          <Campo id="maestra-detalle" etiqueta={t.detalle} ayuda={t.ayuda}>
-            <Input id="maestra-detalle" value={edicion.detalle} maxLength={tipo === "cargos" ? 120 : 500} onChange={(e) => setEdicion({ ...edicion, detalle: e.target.value })} />
-          </Campo>
+          {/* El nivel de un cargo lo usa Psicosocial: no se pide aquí, pero se conserva tal cual al editar. */}
+          {tipo === "cargos" ? null : (
+            <Campo id="maestra-detalle" etiqueta={t.detalle} ayuda={t.ayuda}>
+              <Input id="maestra-detalle" value={edicion.detalle} maxLength={500} onChange={(e) => setEdicion({ ...edicion, detalle: e.target.value })} />
+            </Campo>
+          )}
         </PanelEdicion>
       ) : null}
 
