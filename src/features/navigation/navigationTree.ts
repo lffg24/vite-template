@@ -57,6 +57,12 @@ const groups: NavigationGroup[] = [
     { label: "Factores", to: "/cx/configuracion/factores", icon: BarChart3 },
     { label: "Áreas", to: "/cx/configuracion/areas", icon: UsersRound },
   ] },
+  { label: "Gestión de proyectos", icon: ClipboardList, landing: "/gestion/proyectos", children: [
+    { label: "Proyectos", to: "/gestion/proyectos", icon: ClipboardList },
+  ] },
+  { label: "Gestión personal", icon: ClipboardList, landing: "/gestion/personal", children: [
+    { label: "Mis espacios", to: "/gestion/personal", icon: ClipboardList },
+  ] },
   { label: "Licitaciones", icon: BriefcaseBusiness, landing: "/licitaciones", children: [
     { label: "Oportunidades", to: "/licitaciones", icon: BriefcaseBusiness },
   ] },

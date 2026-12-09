@@ -20,7 +20,7 @@
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, CheckCircle2, Circle, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, FolderKanban, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EsqueletoTexto, ZonaCargando } from "@/shared/ui/Esqueleto";
@@ -54,14 +54,24 @@ const MODULOS = [
     nombre: "Capacitaciones",
     descripcion: "Cursos, asignaciones y participación por enlace.",
     icono: BookOpen,
-    accesoPublico: "capacitaciones.participacion",
+    banderaPrincipal: "capacitaciones.participacion",
+    tituloAcceso: "Acceso público encendido",
   },
   {
     codigo: "CX",
     nombre: "Satisfacción del cliente",
     descripcion: "Encuestas de calificación mediante enlaces y QR.",
     icono: MessageSquareHeart,
-    accesoPublico: "cx.calificaciones.publico",
+    banderaPrincipal: "cx.calificaciones.publico",
+    tituloAcceso: "Acceso público encendido",
+  },
+  {
+    codigo: "GESTION",
+    nombre: "Gestión de proyectos",
+    descripcion: "Espacios de trabajo, proyectos, tareas y subtareas.",
+    icono: FolderKanban,
+    banderaPrincipal: "gestion.proyectos",
+    tituloAcceso: "Gestión de proyectos encendida",
   },
 ] as const;
 type Modulo = (typeof MODULOS)[number]["codigo"];
@@ -168,7 +178,7 @@ export default function SuperAdminHabilitacionPage() {
   const globales = plataforma.fase === "listo" && plataforma.datos?.modulo === modulo
     ? plataforma.datos.banderas : [];
   const banderas = datos?.banderas ?? [];
-  const participacion = banderas.find((b) => b.clave === configuracion.accesoPublico);
+  const banderaPrincipal = banderas.find((b) => b.clave === configuracion.banderaPrincipal);
   const asignacion = banderas.find((b) => b.clave === "capacitaciones.asignacion");
   const contratoActivo = datos?.contratos.find((c) => c.estado === "ACTIVO");
   const fechaInvalida = Boolean(fechaFin && fechaFin < fechaInicio);
@@ -404,17 +414,18 @@ export default function SuperAdminHabilitacionPage() {
                         : "Activa Asignaciones abajo para repartir cursos y consultar avances."}
                     </Condicion>
                   ) : null}
-                  <Condicion
-                    cumplida={Boolean(participacion?.efectiva)}
-                    titulo="Acceso público encendido"
-                  >
-                    {participacion?.efectiva
+                  <Condicion cumplida={Boolean(banderaPrincipal?.efectiva)} titulo={configuracion.tituloAcceso}>
+                    {banderaPrincipal?.efectiva
                       ? modulo === "CX"
                         ? "El interruptor está encendido. Para recibir calificaciones también se exige un contrato vigente y protección del gateway."
-                        : "El interruptor está encendido. El acceso por enlace también exige un contrato vigente."
+                        : modulo === "GESTION"
+                          ? "El interruptor está encendido. El acceso a espacios y proyectos también exige contrato vigente y permisos para cada persona."
+                          : "El interruptor está encendido. El acceso por enlace también exige un contrato vigente."
                       : modulo === "CX"
                         ? "Los enlaces y QR de calificación permanecen cerrados para esta empresa."
-                        : "Sin esto el enlace se genera, pero al abrirlo responde que no está habilitado para esta empresa."}
+                        : modulo === "GESTION"
+                          ? "Los espacios y proyectos permanecen cerrados para esta empresa hasta habilitar esta función."
+                          : "Sin esto el enlace se genera, pero al abrirlo responde que no está habilitado para esta empresa."}
                   </Condicion>
                   {modulo === "CX" ? (
                     <Condicion
@@ -544,7 +555,9 @@ export default function SuperAdminHabilitacionPage() {
                 <p className="mt-1 text-sm text-rel-muted">
                   {modulo === "CX"
                     ? "La captura pública se enciende empresa por empresa. El contrato y la protección del gateway siguen siendo necesarios."
-                    : "Asignaciones y acceso público se encienden empresa por empresa. El catálogo global se administra en el control superior."}
+                    : modulo === "GESTION"
+                      ? "La gestión de proyectos se enciende empresa por empresa. Cada persona también necesita permisos asignados."
+                      : "Asignaciones y acceso público se encienden empresa por empresa. El catálogo global se administra en el control superior."}
                 </p>
                 <ul className="mt-4 space-y-4">
                   {banderas.map((b) => (

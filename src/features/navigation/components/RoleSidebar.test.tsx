@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import RoleSidebar from "./RoleSidebar";
@@ -13,6 +13,27 @@ function sidebar(destinos: string[]) {
 }
 
 describe("navegación compartida", () => {
+  it("se expande temporalmente al pasar el cursor y se pliega al navegar", () => {
+    localStorage.setItem("sidebar-hover-test", "1");
+    const view = render(<MemoryRouter initialEntries={["/superadmin/empresas"]}><RoleSidebar
+      items={projectNavigation(["/superadmin/empresas"])} storageKey="sidebar-hover-test"
+      avatarText="SA" userTitle="Administradora" userSubtitle="Plataforma"
+      navLabel="Navegación principal" footerLink=""
+    /></MemoryRouter>);
+    const aside = view.container.querySelector("aside");
+    expect(aside).not.toBeNull();
+    expect(aside).toHaveStyle({ width: "84px" });
+
+    fireEvent.pointerEnter(aside as HTMLElement, { pointerType: "mouse" });
+    expect(aside).toHaveStyle({ width: "292px" });
+    fireEvent.pointerLeave(aside as HTMLElement, { pointerType: "mouse" });
+    expect(aside).toHaveStyle({ width: "84px" });
+
+    fireEvent.pointerEnter(aside as HTMLElement, { pointerType: "mouse" });
+    fireEvent.click(within(aside as HTMLElement).getByRole("link", { name: "Empresas" }));
+    expect(aside).toHaveStyle({ width: "84px" });
+  });
+
   it("muestra una sola opción como enlace directo con icono", () => {
     sidebar(["/superadmin/empresas"]);
     const enlaces = screen.getAllByRole("link", { name: "Empresas" });

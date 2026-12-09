@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type PointerEvent as ReactPointerEvent, type FocusEvent as ReactFocusEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Marca } from "@/components/brand/Marca";
@@ -28,12 +28,33 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
   footerLink = "https://relconsilium.com/", footerLinkLabel = "relconsilium.com",
   loading = false, error = null, onRetry }: Props) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(storageKey) === "1");
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const location = useLocation();
   const base = useId();
   useEffect(() => { localStorage.setItem(storageKey, collapsed ? "1" : "0"); }, [collapsed, storageKey]);
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+
+  const compact = collapsed && !hovered && !focused;
+  const enterSidebar = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse" && collapsed) setHovered(true);
+  };
+  const leaveSidebar = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") setHovered(false);
+  };
+  const leaveFocus = (event: ReactFocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+  };
+  const navigateFromSidebar = (mobile: boolean) => {
+    setMobileOpen(false);
+    if (!mobile) {
+      setCollapsed(true);
+      setHovered(false);
+      setFocused(false);
+    }
+  };
 
   const renderContent = (compact: boolean, mobile = false) => <div className="flex h-full min-h-0 flex-col p-4">
     <div className="mb-5 flex items-center justify-between gap-2">
@@ -51,7 +72,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
           </span>
         )}
       </div>
-      {!mobile && <button type="button" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? "Expandir menú" : "Contraer menú"} className="grid h-8 w-8 shrink-0 place-items-center rounded-rel-card border border-white/10 bg-white/5 text-white/85 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-rel-sky">{collapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>}
+      {!mobile && <button type="button" onClick={() => { setCollapsed(!compact); setHovered(false); setFocused(false); }} aria-label={compact ? "Expandir menú" : "Contraer menú"} className="grid h-8 w-8 shrink-0 place-items-center rounded-rel-card border border-white/10 bg-white/5 text-white/85 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-rel-sky">{compact ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>}
     </div>
     <div className={`mb-4 flex items-center rounded-rel-panel border border-white/10 bg-white/5 ${compact ? "justify-center p-2" : "gap-3 p-3"}`}>
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rel-accent font-bold text-rel-dark`}>{avatarText}</span>
@@ -65,7 +86,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
         if ("to" in entry) {
           const Icon = entry.icon;
           const active = activeRoute(location.pathname, entry.to);
-          return <NavLink key={entry.to} to={entry.to} viewTransition title={compact ? entry.label : undefined} aria-label={compact ? entry.label : undefined} onClick={() => setMobileOpen(false)} className={`flex w-full items-center rounded-rel-card text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${compact ? "justify-center px-0 py-3" : "gap-3 px-3 py-2.5"} ${active ? "bg-rel-accent text-rel-dark" : "text-white/85 hover:bg-white/10"}`}><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{!compact && <span>{entry.label}</span>}</NavLink>;
+          return <NavLink key={entry.to} to={entry.to} viewTransition title={compact ? entry.label : undefined} aria-label={compact ? entry.label : undefined} onClick={() => navigateFromSidebar(mobile)} className={`flex w-full items-center rounded-rel-card text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${compact ? "justify-center px-0 py-3" : "gap-3 px-3 py-2.5"} ${active ? "bg-rel-accent text-rel-dark" : "text-white/85 hover:bg-white/10"}`}><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{!compact && <span>{entry.label}</span>}</NavLink>;
         }
         const Icon = entry.icon;
         const active = entry.children.some(child => activeRoute(location.pathname, child.to));
@@ -114,7 +135,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
             <div className={`overflow-hidden transition-[visibility] duration-enter ${expanded ? "visible" : "invisible"}`}>
             <div className="space-y-0.5 pb-2 pl-3 pr-2">{entry.children.map(child => {
             const ChildIcon = child.icon;
-            return <NavLink key={child.to} to={child.to} viewTransition onClick={() => setMobileOpen(false)} className={`flex items-center gap-2.5 rounded-rel-control px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${activeRoute(location.pathname, child.to) ? "bg-white/15 font-semibold text-white" : "text-white/70 hover:bg-white/10 hover:text-white"}`}><ChildIcon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{child.label}</span></NavLink>;
+            return <NavLink key={child.to} to={child.to} viewTransition onClick={() => navigateFromSidebar(mobile)} className={`flex items-center gap-2.5 rounded-rel-control px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${activeRoute(location.pathname, child.to) ? "bg-white/15 font-semibold text-white" : "text-white/70 hover:bg-white/10 hover:text-white"}`}><ChildIcon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{child.label}</span></NavLink>;
           })}</div>
             </div>
           </div>}
@@ -127,6 +148,14 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
 
   return <>
     <div className="flex w-full items-center gap-3 bg-rel-dark px-4 py-3 text-white sm:hidden"><Sheet open={mobileOpen} onOpenChange={setMobileOpen}><SheetTrigger asChild><button type="button" aria-label="Abrir menú" className="rounded-rel-control p-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky"><Menu className="h-6 w-6" aria-hidden="true" /></button></SheetTrigger><SheetContent side="left" className="w-[min(88vw,340px)] border-0 bg-rel-dark p-0 text-white"><SheetTitle className="sr-only">Menú de Abril360</SheetTitle>{renderContent(false, true)}</SheetContent></Sheet><Marca sobre="oscuro" className="h-7" /></div>
-    <aside className={`hidden h-screen shrink-0 overflow-hidden text-white shadow-rel-floating transition-[width] duration-context ease-rel-out sm:sticky sm:top-0 sm:block bg-rel-dark`} style={{ width: collapsed ? 84 : 292 }} aria-label={brandTitle}>{renderContent(collapsed)}</aside>
+    <aside
+      className="hidden h-screen shrink-0 overflow-hidden bg-rel-dark text-white shadow-rel-floating transition-[width] duration-context ease-rel-out sm:sticky sm:top-0 sm:block"
+      style={{ width: compact ? 84 : 292 }}
+      aria-label={brandTitle}
+      onPointerEnter={enterSidebar}
+      onPointerLeave={leaveSidebar}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={leaveFocus}
+    >{renderContent(compact)}</aside>
   </>;
 }

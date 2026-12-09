@@ -52,6 +52,8 @@ export function PanelTarea<T>({
   campos,
   actividad,
   acciones,
+  actividadAccion,
+  cargandoActividad = false,
 }: {
   /** `null` = cerrado. */
   tarea: TareaVista<T> | null;
@@ -63,6 +65,9 @@ export function PanelTarea<T>({
   actividad?: EventoActividad[];
   /** Botones del pie del panel (Editar, Archivar…). */
   acciones?: ReactNode;
+  /** Controles específicos que viven al final de la pestaña de actividad. */
+  actividadAccion?: ReactNode;
+  cargandoActividad?: boolean;
 }) {
   const [vista, setVista] = useState<string>("detalle");
   const columnaActual = tarea ? columnas.find((c) => c.id === tarea.columna) : undefined;
@@ -172,7 +177,7 @@ export function PanelTarea<T>({
               </div>
             ) : (
               <div className="pt-5">
-                {actividad && actividad.length > 0 ? (
+                {cargandoActividad ? <p role="status" className="text-sm text-rel-muted">Cargando actividad…</p> : actividad && actividad.length > 0 ? (
                   <ol className="space-y-4">
                     {actividad.map((e) => (
                       <li key={e.id} className="flex gap-3">
@@ -187,6 +192,7 @@ export function PanelTarea<T>({
                 ) : (
                   <p className="text-sm text-rel-muted">Todavía no hay actividad en esta tarea.</p>
                 )}
+                {actividadAccion ? <div className="mt-6 border-t border-rel-border pt-4">{actividadAccion}</div> : null}
               </div>
             )}
           </Pestanas>

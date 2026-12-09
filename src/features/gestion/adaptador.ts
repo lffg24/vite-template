@@ -1,0 +1,48 @@
+import type { ColumnaTablero, PrioridadTarea, TareaVista } from "@/shared/ui/tablero";
+import type { DefinicionGestion, IssueGestion } from "./types";
+
+const PRIORIDAD: Record<IssueGestion["prioridad"], PrioridadTarea> = {
+  BAJA: "baja", MEDIA: "media", ALTA: "alta", CRITICA: "critica",
+};
+
+const TONO_POR_CATEGORIA: Record<string, NonNullable<ColumnaTablero["tono"]>> = {
+  POR_HACER: "neutro", EN_CURSO: "info", HECHO: "exito",
+};
+
+export function adaptarIssueATarea(issue: IssueGestion): TareaVista<IssueGestion> {
+  return {
+    id: issue.id,
+    clave: issue.clave,
+    titulo: issue.titulo,
+    columna: issue.estado_codigo,
+    prioridad: PRIORIDAD[issue.prioridad],
+    etiquetas: [{ texto: issue.tipo_nombre, tono: "marca" }],
+    origen: issue,
+  };
+}
+
+/** Une estados por código para que la vista compartida represente el flujo. */
+export function columnasDeGestion(definicion: DefinicionGestion): ColumnaTablero[] {
+  const estados = new Map<string, ColumnaTablero>();
+  for (const flujo of definicion.flujos) {
+    for (const estado of flujo.estados) {
+      if (!estados.has(estado.codigo)) {
+        estados.set(estado.codigo, {
+          id: estado.codigo,
+          titulo: estado.nombre,
+          tono: TONO_POR_CATEGORIA[estado.categoria] ?? "neutro",
+        });
+      }
+    }
+  }
+  return [...estados.values()];
+}
+
+export function transicionPermitida(
+  definicion: DefinicionGestion, issue: IssueGestion, destino: string,
+): boolean {
+  const flujo = definicion.flujos.find((item) => item.tipo === issue.tipo_codigo);
+  return Boolean(flujo?.transiciones.some((item) =>
+    item.desde === issue.estado_codigo && item.hacia === destino,
+  ));
+}

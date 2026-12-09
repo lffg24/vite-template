@@ -61,6 +61,15 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una imagen de estado | `Illustration` + nombre del registro | `shared/ui/illustration/` |
 | Un icono con fondo | `AzulejoIcono` | `shared/ui/AzulejoIcono.tsx` |
 
+### Actividad asíncrona en `VistaTareas`
+
+Cuando el detalle necesita cargar actividad al abrirse, usa
+`alCambiarTareaAbierta(id)`: recibe el ID de la tarea seleccionada y `null` al
+cerrar el panel. La pantalla consumidora controla cancelación, carga y errores;
+la pieza muestra `actividad`, `cargandoActividad` y `actividadAccion` dentro de
+la pestaña compartida. No cargues datos desde `detalle`, porque esa función se
+ejecuta durante el render.
+
 ## 4. Cómo se añade una pieza nueva
 
 1. **Confirma que el hueco es real.** Busca en el catálogo y en `shared/ui`. Si
