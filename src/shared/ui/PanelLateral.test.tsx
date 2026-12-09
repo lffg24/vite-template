@@ -34,6 +34,24 @@ describe("PanelLateral", () => {
     expect(screen.getByRole("dialog")).toHaveFocus();
   });
 
+  it("no le quita el foco al campo que se está escribiendo al volver a pintarse", () => {
+    // `alCerrar` llega nueva en cada render. Antes cada tecla re-enfocaba la
+    // hoja y el cursor se perdía letra a letra.
+    const { rerender } = render(
+      <PanelLateral abierto alCerrar={() => {}} titulo="Nuevo">
+        <input aria-label="Título" />
+      </PanelLateral>,
+    );
+    const campo = screen.getByLabelText("Título");
+    campo.focus();
+    rerender(
+      <PanelLateral abierto alCerrar={() => {}} titulo="Nuevo">
+        <input aria-label="Título" />
+      </PanelLateral>,
+    );
+    expect(campo).toHaveFocus();
+  });
+
   it("cierra con Escape", () => {
     const { alCerrar } = pintar();
     fireEvent.keyDown(document, { key: "Escape" });

@@ -24,6 +24,8 @@ const ANCHOS = {
   md: "max-w-xl",
   lg: "max-w-2xl",
   xl: "max-w-4xl",
+  /** Hasta la mitad de la pantalla en escritorio; formularios con espacio para respirar. */
+  mitad: "max-w-2xl lg:max-w-[50%]",
 } as const;
 
 export function PanelLateral({
@@ -60,15 +62,22 @@ export function PanelLateral({
   const idTitulo = useId();
   const hoja = useRef<HTMLElement>(null);
 
+  // `alCerrar` casi siempre llega como una función nueva en cada render. Si el
+  // efecto dependiera de ella, cada tecla escrita en un campo volvería a
+  // enfocar la hoja y el cursor se perdería letra a letra. Se guarda en una
+  // referencia y el efecto solo corre al abrir o cerrar.
+  const cerrar = useRef(alCerrar);
+  cerrar.current = alCerrar;
+
   useEffect(() => {
     if (!abierto) return;
     hoja.current?.focus();
     function alPulsar(evento: KeyboardEvent) {
-      if (evento.key === "Escape") alCerrar();
+      if (evento.key === "Escape") cerrar.current();
     }
     document.addEventListener("keydown", alPulsar);
     return () => document.removeEventListener("keydown", alPulsar);
-  }, [abierto, alCerrar]);
+  }, [abierto]);
 
   if (!abierto) return null;
 

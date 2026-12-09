@@ -95,6 +95,24 @@ import certificateCornerBottomSrc from "@/assets/ilustraciones/certificate-corne
 
 import type { IllustrationAsset } from "./illustration.types";
 
+// Ilustraciones SG-SST (2026-12-09): 640×640 con transparencia, convertidas del fuente.
+import sgsstBrigadaSrc from "@/assets/ilustraciones/sgsst/brigada.webp";
+import sgsstCapacitacionSrc from "@/assets/ilustraciones/sgsst/capacitaciones-sst.webp";
+import sgsstCheckSrc from "@/assets/ilustraciones/sgsst/check.webp";
+import sgsstCheckSatisfactorioSrc from "@/assets/ilustraciones/sgsst/check-satisfactorio.webp";
+import sgsstEppSrc from "@/assets/ilustraciones/sgsst/epp-entregas.webp";
+import sgsstExamenesMedicosSrc from "@/assets/ilustraciones/sgsst/examenes-medicos.webp";
+import sgsstIndicadoresSrc from "@/assets/ilustraciones/sgsst/indicadores.webp";
+import sgsstLogroSrc from "@/assets/ilustraciones/sgsst/logro-sst.webp";
+import sgsstMatrizPeligrosSrc from "@/assets/ilustraciones/sgsst/matriz-peligros.webp";
+import sgsstMatrizLegalSrc from "@/assets/ilustraciones/sgsst/matriz-legal.webp";
+import sgsstDocumentoPdfSrc from "@/assets/ilustraciones/sgsst/pdf.webp";
+import sgsstPlanCorrectivoSrc from "@/assets/ilustraciones/sgsst/plan-correctivo.webp";
+import sgsstPanelSrc from "@/assets/ilustraciones/sgsst/plan.webp";
+import sgsstReporteAccidentesSrc from "@/assets/ilustraciones/sgsst/reporte-accidentes.webp";
+import sgsstRevisionIncidenteSrc from "@/assets/ilustraciones/sgsst/revision-sst.webp";
+import sgsstRevisionCumplimientoSrc from "@/assets/ilustraciones/sgsst/revision.webp";
+
 /**
  * Registro único de escenas raster aprobadas.
  *
@@ -217,6 +235,23 @@ export const illustrationRegistry = {
   certificateCornerTop: { src: certificateCornerTopSrc, variant: "ambient", aspectRatio: "4 / 3" },
   certificateCornerBottom: { src: certificateCornerBottomSrc, variant: "ambient", aspectRatio: "4 / 3" },
   companyManagement: { src: auditCollaborationSrc, variant: "product", aspectRatio: "1 / 1" },
+  // --- SG-SST --------------------------------------------------------------
+  sgsstBrigada: { src: sgsstBrigadaSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstCapacitacion: { src: sgsstCapacitacionSrc, variant: "editorial", aspectRatio: "1 / 1" },
+  sgsstCheck: { src: sgsstCheckSrc, variant: "spot", aspectRatio: "1 / 1" },
+  sgsstCheckSatisfactorio: { src: sgsstCheckSatisfactorioSrc, variant: "spot", aspectRatio: "1 / 1" },
+  sgsstEpp: { src: sgsstEppSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstExamenesMedicos: { src: sgsstExamenesMedicosSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstIndicadores: { src: sgsstIndicadoresSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstLogro: { src: sgsstLogroSrc, variant: "editorial", aspectRatio: "1 / 1" },
+  sgsstMatrizPeligros: { src: sgsstMatrizPeligrosSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstMatrizLegal: { src: sgsstMatrizLegalSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstDocumentoPdf: { src: sgsstDocumentoPdfSrc, variant: "spot", aspectRatio: "1 / 1" },
+  sgsstPlanCorrectivo: { src: sgsstPlanCorrectivoSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstPanel: { src: sgsstPanelSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstReporteAccidentes: { src: sgsstReporteAccidentesSrc, variant: "product", aspectRatio: "1 / 1" },
+  sgsstRevisionIncidente: { src: sgsstRevisionIncidenteSrc, variant: "editorial", aspectRatio: "1 / 1" },
+  sgsstRevisionCumplimiento: { src: sgsstRevisionCumplimientoSrc, variant: "editorial", aspectRatio: "1 / 1" },
 } as const satisfies Record<string, IllustrationAsset>;
 
 export type IllustrationName = keyof typeof illustrationRegistry;

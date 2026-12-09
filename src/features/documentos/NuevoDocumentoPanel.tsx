@@ -126,6 +126,7 @@ export function NuevoDocumentoPanel({
   return (
     <PanelEdicion
       abierto
+      ancho="mitad"
       titulo="Nuevo documento"
       textoGuardar="Crear borrador"
       alCerrar={alCerrar}
