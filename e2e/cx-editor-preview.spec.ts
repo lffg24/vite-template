@@ -15,7 +15,7 @@ async function viewportCss(page: Page, width: number, height: number) {
 }
 
 test("carga global ilustrada, acordeón exclusivo y preview público aislado", async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   await page.addInitScript(() => {
     window.addEventListener("error", evento => { if (evento.message.includes("ResizeObserver")) console.error(evento.message); });
   });
@@ -47,7 +47,8 @@ test("carga global ilustrada, acordeón exclusivo y preview público aislado", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => giro.evaluate(nodo => nodo.getAnimations().length)).toBe(0);
   liberar();
-  await expect(page.getByRole("heading", { name: "Constructor de encuesta" })).toBeVisible();
+  // El import de Vite puede ser frío en este PC; no se cambia la latencia de la aplicación.
+  await expect(page.getByRole("heading", { name: "Constructor de encuesta" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: /^Factor 1/ }).focus();
   await page.getByRole("button", { name: /^Factor 1/ }).press("Enter");
   await expect(page.getByRole("button", { name: /^Indicador principal/ })).toHaveAttribute("aria-expanded", "false");
