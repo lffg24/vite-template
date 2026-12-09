@@ -1,11 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// WebKit en Windows puede exponer un viewport CSS menor por el escalado del SO.
+// Normalizamos el tamaño efectivo; afirmar 1440 a partir del tamaño solicitado
+// no probaría el breakpoint de escritorio ni la ausencia de desborde a 390.
+async function viewportCss(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  const actual = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  if (actual.width !== width || actual.height !== height) {
+    await page.setViewportSize({ width: Math.round(width * width / actual.width), height: Math.round(height * height / actual.height) });
+  }
+  await expect.poll(() => page.evaluate(ancho => Math.abs(innerWidth - ancho), width)).toBeLessThanOrEqual(1);
+}
 
 test("carga global ilustrada, acordeón exclusivo y preview público aislado", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => {
     window.addEventListener("error", evento => { if (evento.message.includes("ResizeObserver")) console.error(evento.message); });
   });
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await viewportCss(page, 1440, 1000);
   const escrituras: string[] = [];
   const errores: string[] = [];
   page.on("pageerror", error => errores.push(error.message));
@@ -57,8 +69,8 @@ test("carga global ilustrada, acordeón exclusivo y preview público aislado", a
   await page.getByRole("button", { name: "Reiniciar vista previa" }).click();
   await expect(preview.getByText("Pregunta 1 de 2")).toBeVisible();
   for (const width of [390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await viewportCss(page, width, 900);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: testInfo.outputPath(`editor-preview-${width}.png`), fullPage: true });
   }
   expect(errores).toEqual([]);
@@ -67,7 +79,7 @@ test("carga global ilustrada, acordeón exclusivo y preview público aislado", a
 
 test("contacto habilitado exige identificación y autorización antes del envío", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await viewportCss(page, 390, 844);
   const envios: Record<string, unknown>[] = [];
   await page.route("**/auth/me", ruta => ruta.fulfill({ status: 401, body: "{}" }));
   await page.route("**/cx/publico/contacto-qa", ruta => ruta.fulfill({ json: {
@@ -91,8 +103,8 @@ test("contacto habilitado exige identificación y autorización antes del envío
   await expect(page.getByRole("alert")).toContainText("autorización");
   expect(envios).toHaveLength(0);
   for (const width of [390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await viewportCss(page, width, 900);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: testInfo.outputPath(`contacto-${width}.png`), fullPage: true });
   }
   await page.getByRole("checkbox").check();
@@ -114,12 +126,12 @@ test("ilustraciones CX acompañan la entrada sin desbordar ni sustituir datos", 
   await page.goto("/cx/encuestas");
   await expect(page.getByRole("heading", { name: "Aún no hay encuestas" })).toBeVisible();
   for (const width of [390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+    await viewportCss(page, width, 900);
     const dibujo = page.locator("section").filter({ has: page.getByRole("heading", { name: "Encuestas", exact: true }) }).locator("img");
     if (width >= 1280) { await expect(dibujo).toBeVisible(); }
     else { await expect(dibujo).toBeHidden(); }
     await expect(page.getByRole("button", { name: "Nueva encuesta" })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: testInfo.outputPath(`encuestas-ilustradas-${width}.png`), fullPage: true });
   }
 });
