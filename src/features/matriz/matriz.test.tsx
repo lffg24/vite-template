@@ -179,4 +179,13 @@ describe("matriz valorada", () => {
     await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
     expect(mock.guardarFila.mock.calls[0][3].cargos).toEqual([8]);
   });
+
+  it("la tabla muestra los cargos elegidos y, si no hay, el grupo escrito", async () => {
+    const base = portada();
+    mock.obtenerPortada.mockResolvedValue({ ...base, referencias: { ...base.referencias, cargos: [{ id: 7, nombre: "Operario" }] } });
+    mock.obtenerMatriz.mockResolvedValue({ ...detalle(), filas: [{ ...fila, cargos: [7] }, { ...fila, id: "f2", linaje_id: "l2", cargos: [], datos: { ...fila.datos, descripcion: "Otro", grupo: "Visitantes" } }] });
+    abrir();
+    expect(await screen.findByText("Operario")).toBeTruthy();
+    expect(screen.getByText("Visitantes")).toBeTruthy();
+  });
 });

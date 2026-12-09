@@ -229,6 +229,12 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
   const pendientes = delAlcance.flatMap((f) => f.controles).filter((c) => !c.ejecucion?.ejecutado).length;
   const enEdicion = detalle.filas.find((f) => f.id === abierta);
 
+  // Los cargos elegidos de la maestra; si no hay, queda el grupo escrito a mano.
+  const nombresDeCargos = (f: FilaMatriz) => {
+    const nombres = f.cargos.map((id) => referencias.cargos.find((c) => c.id === id)?.nombre).filter(Boolean) as string[];
+    return nombres.length > 2 ? `${nombres.slice(0, 2).join(", ")} y ${nombres.length - 2} más` : nombres.join(", ");
+  };
+
   const columnas: ColumnaTabla<FilaMatriz>[] = [
     {
       clave: "peligro",
@@ -253,6 +259,15 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
           <span className="block text-xs text-rel-muted">{[nombreDe(referencias.centros, f.centro_trabajo_id), f.datos.actividad].filter(Boolean).join(" · ")}</span>
         </span>
       ),
+    },
+    {
+      clave: "expuestos",
+      titulo: "Cargos expuestos",
+      valor: (f) => nombresDeCargos(f),
+      celda: (f) => {
+        const nombres = nombresDeCargos(f);
+        return <span className="text-sm">{nombres || <span className="text-rel-muted">{String(f.datos.grupo ?? "") || "Sin indicar"}</span>}</span>;
+      },
     },
     {
       clave: "nivel",
