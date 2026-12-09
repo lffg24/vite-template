@@ -21,6 +21,7 @@ import { rutaEstandar } from "./modelo";
 const MENU: NavigationEntry[] = [
   { label: "Mapa del sistema", to: "/maquetas/sgsst/mapa", icon: Map },
   { label: "Peligros y controles", to: "/maquetas/sgsst/peligros", icon: ShieldAlert },
+  { label: "Registro por contexto", to: "/maquetas/sgsst/peligros-registro", icon: ShieldAlert },
   { label: "Inicio", to: "/maquetas/sgsst/inicio", icon: Gauge },
   { label: "Estándares", to: "/maquetas/sgsst/estandares", icon: ClipboardCheck },
   { label: "Plan de trabajo", to: "/maquetas/sgsst/plan", icon: CalendarRange },
