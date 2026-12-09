@@ -4,7 +4,7 @@
 // y los controles llegan en la definición.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plus, Settings2, ShieldAlert } from "lucide-react";
+import { History, LayoutDashboard, Plus, Rows3, Settings2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import {
   type FilaMatriz,
   type PortadaMatriz,
   type Revision,
+  type VersionMatriz,
 } from "@/services/matrizService";
 import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
@@ -28,6 +29,7 @@ import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { FiltroChips } from "@/shared/ui/FiltroChips";
 import { MapaCalor } from "@/shared/ui/MapaCalor";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pestanas } from "@/shared/ui/Pestanas";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
@@ -44,6 +46,9 @@ const ESTADOS: Record<EstadoVersion, { nombre: string; tono: TonoPill }> = {
 };
 
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle: "long" }).format(new Date(iso.length === 10 ? `${iso}T00:00:00` : iso));
+
+type Vista = "resumen" | "matriz" | "versiones";
+const VISTAS: readonly Vista[] = ["resumen", "matriz", "versiones"];
 
 type Panel = "" | "configuracion" | "version" | "participantes" | "comunicacion" | "nueva";
 
@@ -67,6 +72,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
 
   const matrizId = portada?.matrices.find((m) => m.id === params.get("matriz"))?.id ?? portada?.matrices[0]?.id ?? "";
   const numero = Number(params.get("version")) || undefined;
+  const vista: Vista = VISTAS.find((v) => v === params.get("vista")) ?? "resumen";
 
   const poner = (cambios: Record<string, string>) => {
     const copia = new URLSearchParams(params);
@@ -275,6 +281,25 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
     },
   ];
 
+  const columnasVersiones: ColumnaTabla<VersionMatriz>[] = [
+    {
+      clave: "version",
+      titulo: "Versión",
+      movil: "titular",
+      celda: (v) => (
+        <CeldaPrincipal
+          alAbrir={() => poner({ version: String(v.numero), vista: "matriz" })}
+          titulo={`Versión ${v.numero}`}
+          apoyo={nombreDelMotivo(definicion.motivos_revision, v.motivo)}
+        />
+      ),
+    },
+    { clave: "estado", titulo: "Estado", celda: (v) => <Pill tono={ESTADOS[v.estado].tono}>{ESTADOS[v.estado].nombre}</Pill> },
+    { clave: "publicada", titulo: "Publicada", celda: (v) => <span className="text-sm">{v.publicado_en ? fecha(v.publicado_en) : "Sin publicar"}</span> },
+    { clave: "revisar", titulo: "Revisar antes del", celda: (v) => <span className="text-sm">{v.revisar_antes ? fecha(v.revisar_antes) : "—"}</span> },
+    { clave: "participan", titulo: "Participan", celda: (v) => <span className="text-sm">{v.participantes ?? "Sin registrar"}</span> },
+  ];
+
   const revisar = async () => {
     setErrorAccion("");
     try {
@@ -355,6 +380,8 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
 
       {detalle.filas.length ? (
         <>
+          {/* Los filtros acotan el resumen y la tabla; las versiones son de toda la matriz. */}
+          {vista === "versiones" ? null : (
           <div className="flex flex-col gap-3 sm:flex-row">
             {porCentro ? null : (
               <Desplegable aria-label="Centro de trabajo" className="sm:w-64" value={centro} onChange={(e) => { setCentro(e.target.value); setCelda(""); }}>
@@ -369,7 +396,21 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
               </Desplegable>
             )}
           </div>
+          )}
 
+
+          <Pestanas<Vista>
+            etiqueta="Vistas de la matriz"
+            valor={vista}
+            alCambiar={(v) => poner({ vista: v })}
+            pestanas={[
+              { id: "resumen", nombre: "Resumen", icono: LayoutDashboard },
+              { id: "matriz", nombre: "Matriz de riesgos", icono: Rows3, cuenta: visibles.length },
+              { id: "versiones", nombre: "Versiones", icono: History, cuenta: detalle.versiones.length },
+            ]}
+          >
+            <div className="space-y-4 pt-4">
+              {vista === "resumen" ? (
           <div className="grid gap-4 xl:grid-cols-12">
             {ejes ? (
               <Caja papel="panel" className="xl:col-span-7">
@@ -384,6 +425,8 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
                     if (!clave) return setCelda("");
                     const [fila, columna] = clave.split("-").map(Number);
                     setCelda(`${fila}-${indiceOpcion(columna)}`);
+                    // Elegir un cruce lleva a la tabla con ese filtro puesto.
+                    poner({ vista: "matriz" });
                   }}
                   celda={(fila, columna) => {
                     const aqui = delAlcance.filter((f) => enCelda(f, fila, indiceOpcion(columna)));
@@ -421,6 +464,9 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
             </Caja>
           </div>
 
+              ) : null}
+              {vista === "matriz" ? (
+                <>
           <FiltroChips
             etiqueta="Nivel de riesgo"
             valor={nivel || "todos"}
@@ -445,6 +491,41 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
             etiquetaElemento="peligros"
             vacio="Ningún peligro coincide con los filtros."
           />
+                </>
+              ) : null}
+              {vista === "versiones" ? (
+                <>
+          <Caja papel="panel" className="space-y-3">
+            <h2 className="text-sm font-bold text-rel-dark">Versiones</h2>
+            <TablaDatos
+              filas={detalle.versiones}
+              columnas={columnasVersiones}
+              claveFila={(v) => String(v.numero)}
+              etiquetaTabla="Versiones de la matriz"
+              etiquetaElemento="versiones"
+              vacio="Todavía no hay versiones."
+            />
+          </Caja>
+          <Caja papel="panel" className="space-y-3">
+            <h2 className="text-sm font-bold text-rel-dark">Informada al COPASST o vigía</h2>
+            {detalle.comunicaciones.length ? (
+              <ul className="space-y-2 text-sm text-rel-dark">
+                {detalle.comunicaciones.map((c) => (
+                  <li key={`${c.fecha}-${c.soporte_url}`}>
+                    <span className="font-semibold">{fecha(c.fecha)}</span>
+                    {c.nota ? `. ${c.nota}` : ""}
+                    {c.autor ? <span className="text-rel-muted">{` Registró ${c.autor}.`}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-rel-muted">Sin registro de haberla informado.</p>
+            )}
+          </Caja>
+                </>
+              ) : null}
+            </div>
+          </Pestanas>
         </>
       ) : (
         <EstadoVacio escena="ninguna" titulo="La matriz no tiene filas" descripcion={editable ? "Agrega el primer peligro con «Nueva fila»." : "No hay nada que consultar en esta versión."} />

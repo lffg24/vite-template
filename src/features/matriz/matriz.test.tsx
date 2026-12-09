@@ -52,8 +52,13 @@ const detalle = (v: Partial<servicio.VersionMatriz> = {}): servicio.DetalleMatri
   id: "m1", centro_trabajo_id: null, versiones: [version(v)], version: version(v), metodo: METODO, filas: [fila], comunicaciones: [],
 });
 
-const abrir = () =>
-  render(<RouterProvider router={createMemoryRouter([{ path: "/", element: <MatrizPage base="/api/m" antetitulo="Sistema" /> }])} />);
+// Sin vista la pantalla abre en el resumen; las pruebas de la tabla piden la suya.
+const abrir = (vista = "matriz") =>
+  render(
+    <RouterProvider
+      router={createMemoryRouter([{ path: "/", element: <MatrizPage base="/api/m" antetitulo="Sistema" /> }], { initialEntries: [`/?vista=${vista}`] })}
+    />,
+  );
 
 describe("matriz valorada", () => {
   beforeEach(() => {
@@ -73,11 +78,25 @@ describe("matriz valorada", () => {
     await waitFor(() => expect(mock.crearMatriz).toHaveBeenCalledWith("/api/m", null));
   });
 
-  it("muestra nivel, mapa y borrador", async () => {
+  it("muestra nivel y borrador en la matriz", async () => {
     abrir();
     expect(await screen.findByText("Borrador, versión 1")).toBeTruthy();
     expect(screen.getByText("Valor 1440")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Probabilidad Muy alta, Nivel de consecuencia Opción 60: 1, nivel I/ })).toBeTruthy();
+  });
+
+  it("el mapa vive en el resumen y elegir un cruce lleva a la matriz", async () => {
+    abrir("resumen");
+    expect(screen.queryByText("Valor 1440")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Probabilidad Muy alta, Nivel de consecuencia Opción 60: 1, nivel I/ }));
+    expect(await screen.findByText("Valor 1440")).toBeTruthy();
+    expect(screen.getByText(/Viendo solo el cruce elegido/)).toBeTruthy();
+  });
+
+  it("las versiones y lo informado al COPASST van en su pestaña", async () => {
+    abrir("versiones");
+    expect(await screen.findByText("Versión 1")).toBeTruthy();
+    expect(screen.getByText(/Sin registro de haberla informado/)).toBeTruthy();
+    expect(screen.queryByText("Valor 1440")).toBeNull();
   });
 
   it("al publicar enseña lo que bloquea y no deja confirmar", async () => {
