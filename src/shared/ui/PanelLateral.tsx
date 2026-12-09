@@ -72,7 +72,8 @@ export function PanelLateral({
     if (!abierto) return;
     hoja.current?.focus();
     function alPulsar(evento: KeyboardEvent) {
-      if (evento.key === "Escape") cerrar.current();
+      // Si una lista desplegable (Radix) ya usó el Escape para cerrarse, no cierra el panel.
+      if (evento.key === "Escape" && !evento.defaultPrevented) cerrar.current();
     }
     document.addEventListener("keydown", alPulsar);
     return () => document.removeEventListener("keydown", alPulsar);

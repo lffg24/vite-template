@@ -95,7 +95,7 @@ export function DialogoCasa({
     tarjeta.current?.focus();
     if (!cierreRapido) return;
     function alPulsar(e: KeyboardEvent) {
-      if (e.key === "Escape") cerrar.current();
+      if (e.key === "Escape" && !e.defaultPrevented) cerrar.current();
     }
     document.addEventListener("keydown", alPulsar);
     return () => document.removeEventListener("keydown", alPulsar);
