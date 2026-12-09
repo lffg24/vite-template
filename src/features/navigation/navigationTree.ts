@@ -63,6 +63,12 @@ const groups: NavigationGroup[] = [
     { label: "Documentos", to: "/sgsst/documentos", icon: FileText },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },
+  { label: "Gestión de proyectos", icon: ClipboardList, landing: "/gestion/proyectos", children: [
+    { label: "Proyectos", to: "/gestion/proyectos", icon: ClipboardList },
+  ] },
+  { label: "Gestión personal", icon: ClipboardList, landing: "/gestion/personal", children: [
+    { label: "Mis espacios", to: "/gestion/personal", icon: ClipboardList },
+  ] },
   { label: "Licitaciones", icon: BriefcaseBusiness, landing: "/licitaciones", children: [
     { label: "Oportunidades", to: "/licitaciones", icon: BriefcaseBusiness },
   ] },

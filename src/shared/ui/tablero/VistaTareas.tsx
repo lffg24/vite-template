@@ -44,6 +44,8 @@ export interface DetalleDeTarea {
   campos?: CampoDetalle[];
   actividad?: EventoActividad[];
   acciones?: ReactNode;
+  actividadAccion?: ReactNode;
+  cargandoActividad?: boolean;
 }
 
 function leerVista(clave: string | undefined, porDefecto: Vista): Vista {
@@ -63,6 +65,7 @@ export function VistaTareas<T>({
   detalle,
   alAbrirTarea,
   acciones,
+  alCambiarTareaAbierta,
   enVuelo,
   cargando = false,
   vistaInicial = "tablero",
@@ -81,6 +84,8 @@ export function VistaTareas<T>({
   alAbrirTarea?: (tarea: TareaVista<T>) => void;
   /** Botones a la derecha de la barra (Nueva tarea, Exportar…). */
   acciones?: ReactNode;
+  /** Notifica apertura o cierre del detalle para cargar información complementaria. */
+  alCambiarTareaAbierta?: (id: string | null) => void;
   enVuelo?: ReadonlySet<string>;
   cargando?: boolean;
   vistaInicial?: Vista;
@@ -122,6 +127,10 @@ export function VistaTareas<T>({
   const abrir = alAbrirTarea ?? (detalle ? (t: TareaVista<T>) => setAbiertaId(t.id) : undefined);
   const extra = abierta && detalle ? detalle(abierta) : undefined;
   const hayFiltro = busqueda.trim() !== "" || prioridad !== "todas";
+
+  useEffect(() => {
+    alCambiarTareaAbierta?.(abiertaId);
+  }, [abiertaId, alCambiarTareaAbierta]);
 
   return (
     <div className="space-y-4">
@@ -207,6 +216,8 @@ export function VistaTareas<T>({
           campos={extra?.campos}
           actividad={extra?.actividad}
           acciones={extra?.acciones}
+          actividadAccion={extra?.actividadAccion}
+          cargandoActividad={extra?.cargandoActividad}
         />
       ) : null}
     </div>
