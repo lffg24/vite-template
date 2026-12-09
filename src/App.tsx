@@ -268,7 +268,7 @@ const enrutador = createBrowserRouter(
             </Route>
             <Route path="/sgsst" element={<SgsstLayout />}>
               <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
-              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" />} />
+              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />

@@ -85,17 +85,21 @@ export function DialogoCasa({
 }) {
   const idTitulo = useId();
   const tarjeta = useRef<HTMLDivElement>(null);
+  // `alCerrar` suele llegar nueva en cada render: si el efecto dependiera de
+  // ella, cada tecla escrita en un campo devolvería el foco a la tarjeta.
+  const cerrar = useRef(alCerrar);
+  cerrar.current = alCerrar;
 
   useEffect(() => {
     if (!abierto) return;
     tarjeta.current?.focus();
     if (!cierreRapido) return;
     function alPulsar(e: KeyboardEvent) {
-      if (e.key === "Escape") alCerrar();
+      if (e.key === "Escape") cerrar.current();
     }
     document.addEventListener("keydown", alPulsar);
     return () => document.removeEventListener("keydown", alPulsar);
-  }, [abierto, alCerrar, cierreRapido]);
+  }, [abierto, cierreRapido]);
 
   if (!abierto) return null;
 
