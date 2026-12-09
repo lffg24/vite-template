@@ -1,18 +1,22 @@
-// Configuración de la empresa que usan los módulos: centros, procesos, áreas y listas.
+// Configuración de la empresa que usan los módulos: centros, procesos, áreas, cargos y listas.
 import { useSearchParams } from "react-router-dom";
 import { Network } from "lucide-react";
 
 import { AreasTab } from "@/features/sgsst/estructura/AreasTab";
 import { CatalogosTab } from "@/features/sgsst/estructura/CatalogosTab";
+import { MaestraTab } from "@/features/sgsst/estructura/MaestraTab";
 import { CentrosTab } from "@/features/sgsst/estructura/CentrosTab";
 import { ProcesosTab } from "@/features/sgsst/estructura/ProcesosTab";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pestanas } from "@/shared/ui/Pestanas";
 
+const CargosTab = () => <MaestraTab tipo="cargos" />;
+
 const PESTANAS = [
   { id: "centros", nombre: "Centros de trabajo", Contenido: CentrosTab },
   { id: "procesos", nombre: "Procesos", Contenido: ProcesosTab },
   { id: "areas", nombre: "Áreas", Contenido: AreasTab },
+  { id: "cargos", nombre: "Cargos", Contenido: CargosTab },
   { id: "listas", nombre: "Listas", Contenido: CatalogosTab },
 ] as const;
 

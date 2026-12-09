@@ -24,6 +24,7 @@ import { Caja } from "@/shared/ui/Caja";
 import { Campo } from "@/shared/ui/Campo";
 import { DatePicker } from "@/shared/ui/DatePicker";
 import { Desplegable } from "@/shared/ui/Desplegable";
+import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
@@ -235,6 +236,21 @@ export function PanelFilaEditable({
       </div>
 
       {definicion.campos.map(campo)}
+
+      {referencias.cargos.length ? (
+        <div className="max-h-64 overflow-y-auto rounded-rel-card border border-rel-border p-3">
+          <OpcionesMultiples<string>
+            nombre="cargos"
+            leyenda="Cargos expuestos"
+            ayuda="Salen de los cargos de la empresa. Elige los que realizan esta actividad."
+            valores={f.cargos.map(String)}
+            alCambiar={(v) => setF((x) => ({ ...x, cargos: v.map(Number) }))}
+            opciones={referencias.cargos.map((c) => ({ valor: String(c.id), titulo: c.nombre }))}
+          />
+        </div>
+      ) : (
+        <Aviso tono="info" titulo="Cargos de la empresa">Para elegirlos aquí, créalos en Estructura, pestaña Cargos.</Aviso>
+      )}
 
       <section className="space-y-3">
         <h3 className="text-sm font-bold text-rel-dark">Valoración ({metodo.nombre})</h3>

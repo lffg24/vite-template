@@ -17,6 +17,9 @@ vi.mock("@/services/estructuraService", () => ({
   ubicarArea: vi.fn(),
   crearValor: vi.fn(),
   editarValor: vi.fn(),
+  listarMaestra: vi.fn(),
+  guardarMaestra: vi.fn(),
+  cambiarEstadoMaestra: vi.fn(),
 }));
 
 const mock = vi.mocked(servicio);
@@ -39,6 +42,28 @@ describe("EstructuraPage", () => {
     );
     mock.listarCentros.mockResolvedValue({ items: [], siguiente_cursor: null });
     mock.listarAreas.mockResolvedValue({ items: [], siguiente_cursor: null });
+    mock.listarMaestra.mockResolvedValue({ items: [], siguiente_cursor: null });
+  });
+
+  it("los cargos son una pestaña de la estructura y se crean desde ahí", async () => {
+    mock.guardarMaestra.mockResolvedValue({} as never);
+    abrir("/sgsst/configuracion/estructura?vista=cargos");
+    fireEvent.click(await screen.findByRole("button", { name: /Nuevo cargo/ }));
+    const panel = await screen.findByRole("dialog");
+    fireEvent.change(within(panel).getByRole("textbox", { name: /Nombre/ }), { target: { value: "Operario" } });
+    fireEvent.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("cargos", null, { nombre: "Operario", detalle: null }));
+    expect(mock.listarMaestra).toHaveBeenCalledWith("cargos", expect.anything());
+  });
+
+  it("una área nueva se crea desde la pestaña de áreas", async () => {
+    mock.guardarMaestra.mockResolvedValue({} as never);
+    abrir("/sgsst/configuracion/estructura?vista=areas");
+    fireEvent.click(await screen.findByRole("button", { name: /Nueva área/ }));
+    const panel = await screen.findByRole("dialog");
+    fireEvent.change(within(panel).getByRole("textbox", { name: /Nombre/ }), { target: { value: "Mantenimiento" } });
+    fireEvent.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("areas", null, { nombre: "Mantenimiento", detalle: null }));
   });
 
   it("crea un centro con los datos elegidos y no ofrece valores retirados", async () => {

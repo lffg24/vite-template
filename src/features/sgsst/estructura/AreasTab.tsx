@@ -1,10 +1,13 @@
-// Áreas de la empresa: aquí no se crean, se ubican en un centro y un proceso.
+// Áreas de la empresa: se crean aquí y se ubican en un centro y un proceso.
 import { useEffect, useState } from "react";
 
+import { Plus } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
-import { listarAreas, listarCentros, listarProcesos, ubicarArea, type AreaUbicada } from "@/services/estructuraService";
+import { guardarMaestra, listarAreas, listarCentros, listarProcesos, ubicarArea, type AreaUbicada } from "@/services/estructuraService";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Campo } from "@/shared/ui/Campo";
@@ -22,6 +25,7 @@ export function AreasTab() {
   const [destinos, setDestinos] = useState<{ centros: Opcion[]; procesos: Opcion[]; hayMas: boolean; error: string }>({
     centros: [], procesos: [], hayMas: false, error: "",
   });
+  const [nueva, setNueva] = useState<{ nombre: string; detalle: string } | null>(null);
   const abierto = edicion !== null;
 
   useEffect(() => {
@@ -67,7 +71,13 @@ export function AreasTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-rel-muted">Las áreas son las mismas de toda la empresa. Aquí se indica en qué centro y proceso está cada una.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-rel-muted">Las áreas son las mismas de toda la empresa. Aquí se indica en qué centro y proceso está cada una.</p>
+        <Button type="button" variant="rel" onClick={() => setNueva({ nombre: "", detalle: "" })}>
+          <Plus aria-hidden="true" />
+          Nueva área
+        </Button>
+      </div>
       <ErrorDeCarga mensaje={lista.error} reintentar={lista.recargar} />
       <TablaDatos
         filas={lista.filas}
@@ -79,6 +89,28 @@ export function AreasTab() {
         vacio="La empresa todavía no tiene áreas."
         control={lista.control}
       />
+
+      {nueva ? (
+        <PanelEdicion
+          abierto
+          titulo="Nueva área"
+          alCerrar={() => setNueva(null)}
+          completo={Boolean(nueva.nombre.trim())}
+          alGuardar={() => guardarMaestra("areas", null, { nombre: nueva.nombre, detalle: nueva.detalle.trim() || null })}
+          alGuardado={() => {
+            setNueva(null);
+            lista.recargar();
+            toast({ title: "Área creada", description: "Ahora puedes ubicarla en un centro y un proceso." });
+          }}
+        >
+          <Campo id="area-nombre" etiqueta="Nombre" obligatorio>
+            <Input id="area-nombre" value={nueva.nombre} maxLength={160} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} />
+          </Campo>
+          <Campo id="area-descripcion" etiqueta="Descripción" ayuda="Opcional.">
+            <Input id="area-descripcion" value={nueva.detalle} maxLength={500} onChange={(e) => setNueva({ ...nueva, detalle: e.target.value })} />
+          </Campo>
+        </PanelEdicion>
+      ) : null}
 
       {edicion ? (
         <PanelEdicion

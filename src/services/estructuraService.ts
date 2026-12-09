@@ -116,3 +116,24 @@ export const listarAreas = (cursor: number | null = null) =>
 
 export const ubicarArea = (areaId: number, datos: { centro_trabajo_id: string | null; proceso_id: string | null }) =>
   pedir(api.put<AreaUbicada>(`${BASE}/areas/${areaId}`, datos), "No pudimos ubicar el área.");
+
+// Cargos y áreas: maestras de la plataforma que el módulo gestiona con su propio permiso.
+export type TipoMaestra = "cargos" | "areas";
+export type Maestra = { id: number; nombre: string; detalle: string | null; activo: boolean };
+
+export const listarMaestra = (tipo: TipoMaestra, filtros: { buscar?: string; activo?: boolean | null; cursor?: number | null } = {}) =>
+  pedir(
+    api.get<Pagina<Maestra, number>>(`${BASE}/maestras/${tipo}`, {
+      params: { buscar: filtros.buscar || undefined, activo: filtros.activo ?? undefined, cursor: filtros.cursor ?? undefined },
+    }),
+    tipo === "cargos" ? "No pudimos cargar los cargos." : "No pudimos cargar las áreas.",
+  );
+
+export function guardarMaestra(tipo: TipoMaestra, id: number | null, datos: { nombre: string; detalle: string | null }) {
+  const que = tipo === "cargos" ? "el cargo" : "el área";
+  if (id === null) return pedir(api.post<Maestra>(`${BASE}/maestras/${tipo}`, datos), `No pudimos crear ${que}.`);
+  return pedir(api.put<Maestra>(`${BASE}/maestras/${tipo}/${id}`, datos), `No pudimos guardar ${que}.`);
+}
+
+export const cambiarEstadoMaestra = (tipo: TipoMaestra, id: number, activo: boolean) =>
+  pedir(api.patch<Maestra>(`${BASE}/maestras/${tipo}/${id}/estado`, { activo }), "No pudimos cambiar el estado.");

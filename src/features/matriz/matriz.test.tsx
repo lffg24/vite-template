@@ -167,4 +167,16 @@ describe("matriz valorada", () => {
     expect(cuerpo.valoracion).toEqual(fila.valoracion);
     expect(cuerpo.valoracion_residual).toEqual({ deficiencia: 2, exposicion: 1, consecuencia: 10 });
   });
+
+  it("los cargos expuestos se eligen de los de la empresa y viajan como identificadores", async () => {
+    const base = portada();
+    mock.obtenerPortada.mockResolvedValue({ ...base, referencias: { ...base.referencias, cargos: [{ id: 7, nombre: "Operario" }, { id: 8, nombre: "Soldador" }] } });
+    mock.guardarFila.mockResolvedValue(undefined);
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Soldador/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
+    expect(mock.guardarFila.mock.calls[0][3].cargos).toEqual([8]);
+  });
 });
