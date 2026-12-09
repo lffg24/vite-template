@@ -3,7 +3,7 @@
 // Es del CORE: cada módulo la monta con su ruta del API; las columnas, el método
 // y los controles llegan en la definición.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { History, LayoutDashboard, Plus, Rows3, Settings2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,8 @@ const VISTAS: readonly Vista[] = ["resumen", "matriz", "versiones"];
 
 type Panel = "" | "configuracion" | "version" | "participantes" | "comunicacion" | "nueva";
 
-export default function MatrizPage({ base, antetitulo }: { base: string; antetitulo: string }) {
+export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: string; antetitulo: string; /** Dónde se registran los centros de trabajo, si la matriz los necesita. */ rutaCentros?: string }) {
+  const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const [portada, setPortada] = useState<PortadaMatriz | null>(null);
   const [detalle, setDetalle] = useState<DetalleMatriz | null>(null);
@@ -196,9 +197,17 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
           descripcion={
             referencias.centros.length
               ? "Créala para empezar a identificar los peligros."
-              : "Primero registra al menos un centro de trabajo en Estructura."
+              : "Primero registra al menos un centro de trabajo en Estructura; la matriz se crea por centro."
           }
-          accion={permisos.elaborar && referencias.centros.length ? alta : undefined}
+          accion={
+            permisos.elaborar && referencias.centros.length ? (
+              alta
+            ) : !referencias.centros.length && rutaCentros ? (
+              <Button type="button" variant="rel" onClick={() => navegar(rutaCentros)}>
+                Ir a Centros de trabajo
+              </Button>
+            ) : undefined
+          }
         />
         {panelDeConfiguracion}
       </div>
