@@ -28,6 +28,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 
 | Necesito… | Pieza | Archivo |
 |---|---|---|
+| Escala numérica neutral | `ScoreRail` | `shared/ui/ScoreRail.tsx` |
+| Posición, respondidas y motion accesible | `FocusProgress` + `FocusQuestion` | `shared/ui/FocusExperience.tsx` |
 | Un contenedor | `Caja` (papel `panel` · `caja` · `fila`) | `shared/ui/Caja.tsx` |
 | Una tarjeta que ES la acción | `Caja viva` | ídem |
 | Una sección con título | `Panel` | `shared/ui/Panel.tsx` |

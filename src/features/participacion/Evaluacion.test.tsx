@@ -147,7 +147,9 @@ describe("la evaluación del participante", () => {
 
     expect(barra).toHaveAttribute("aria-valuenow", "0");
     fireEvent.click(screen.getByRole("radio", { name: /^a$/ }));
-    expect(barra).toHaveAttribute("aria-valuenow", "1");
+    expect(barra).toHaveAttribute("aria-valuenow", "50");
+    expect(barra).toHaveAttribute("aria-valuemax", "100");
+    expect(screen.getByText("1 de 2 respondidas")).toBeVisible();
   });
   /**
    * Tres desenlaces, tres imágenes.

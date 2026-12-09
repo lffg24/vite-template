@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ClipboardCheck, RefreshCw } from "lucide-react";
 import { useParams } from "react-router-dom";
 
+import { ScoreRail } from "@/shared/ui/ScoreRail";
+import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
 import { BarraAccionesMovil } from "@/shared/ui/BotonAccion";
 import { BotonPrincipal, BotonSecundario, Panel, ParticipanteLayout } from "@/features/participacion/ParticipanteLayout";
 import { Cargando } from "@/features/participacion/Estados";
@@ -70,6 +72,9 @@ export default function CalificacionPublicaPage() {
   function cambiarPregunta(siguiente: number) {
     cancelarAvanceAutomatico();
     if (tiempoTransicion.current !== null) window.clearTimeout(tiempoTransicion.current);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setIndice(siguiente); setTransicionPregunta(false); return;
+    }
     setTransicionPregunta(true);
     tiempoTransicion.current = window.setTimeout(() => {
       setIndice(siguiente);
@@ -119,7 +124,6 @@ export default function CalificacionPublicaPage() {
 
   const pregunta = formulario?.preguntas[indice];
   const total = formulario?.preguntas.length ?? 0;
-  const progreso = fase === "confirmada" ? 1 : total ? (indice + 1) / total : undefined;
 
   async function continuar() {
     if (!formulario || !pregunta || fase === "enviando") return;
@@ -343,57 +347,42 @@ export default function CalificacionPublicaPage() {
   const [minimo, maximo] = ayudaEscala(pregunta.tipo);
 
   return (
-    <ParticipanteLayout ancho="compacto" progreso={progreso} progresoEtiqueta="Avance de la calificación">
+    <ParticipanteLayout ancho="compacto">
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-5">
-        <div className="mb-6 flex items-center gap-4 sm:mb-8 sm:gap-6">
+        <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-6">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-widest text-rel-primary">Tu opinión cuenta</p>
-            <h1 className="mt-2 font-rel-heading text-2xl font-black text-rel-dark sm:text-3xl">{formulario.titulo}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-rel-muted">Responde según tu experiencia. Te tomará menos de un minuto.</p>
+            <h1 className="mt-2 break-words font-rel-heading text-base font-semibold text-rel-dark sm:text-xl">{formulario.titulo}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-rel-muted">Responde según tu experiencia.</p>
           </div>
-          <IllustrationSurface tone="neutral" className="h-28 w-28 shrink-0 border-0 sm:h-40 sm:w-40">
+          <IllustrationSurface tone="neutral" className="hidden h-28 w-28 shrink-0 border-0 lg:block">
             <Illustration name="feedbackRating" size="full" className="h-full" priority />
           </IllustrationSurface>
         </div>
 
-        <Panel className={`p-5 transition-[opacity,translate] duration-rel-panel sm:p-8 ${transicionPregunta ? "translate-x-2 opacity-0" : "translate-x-0 opacity-100"}`}>
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="font-bold text-rel-dark">Pregunta {indice + 1} de {total}</span>
-            <span className="text-rel-muted">{Math.round(((indice + 1) / total) * 100)} %</span>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-rel-border" aria-hidden="true">
-            <div className="h-full rounded-full bg-rel-primary transition-[width] duration-rel-panel" style={{ width: `${((indice + 1) / total) * 100}%` }} />
-          </div>
-          <fieldset className="mt-8" aria-describedby={`ayuda-${pregunta.id}${errorPregunta ? ` error-${pregunta.id}` : ""}`}>
-            <legend ref={tituloPregunta} tabIndex={-1} className="rounded-sm font-rel-heading text-xl font-bold leading-snug text-rel-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-rel-primary sm:text-2xl">
+        <Panel className={`p-5 transition-[opacity,translate] duration-rel-panel motion-reduce:transition-none motion-reduce:translate-x-0 sm:p-8 ${transicionPregunta ? "translate-x-2 opacity-0" : "translate-x-0 opacity-100"}`}>
+          <FocusProgress actual={indice} total={total} respondidas={Object.keys(respuestas).length} />
+          <FocusQuestion key={pregunta.id}>
+          <fieldset className="min-w-0" aria-describedby={`ayuda-${pregunta.id}${errorPregunta ? ` error-${pregunta.id}` : ""}`}>
+            <legend id={`titulo-${pregunta.id}`} ref={tituloPregunta} tabIndex={-1} className="rounded-sm font-rel-heading text-xl font-bold leading-snug text-rel-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-rel-primary sm:text-2xl">
               {pregunta.enunciado}{pregunta.obligatorio && <span className="ml-1 text-rel-danger" aria-label="obligatoria">*</span>}
             </legend>
             <p id={`ayuda-${pregunta.id}`} className="mt-2 text-sm text-rel-muted">Selecciona un número de la escala.</p>
-            <div className={`mt-6 grid gap-2 ${pregunta.tipo.startsWith("NPS_") || pregunta.tipo === "CES" ? "grid-cols-4 sm:grid-cols-6" : "grid-cols-5"}`} role="radiogroup" aria-required={pregunta.obligatorio}>
-              {valores.map((valor) => (
-                <label key={valor} className="relative cursor-pointer">
-                  <input
-                    className="peer sr-only"
-                    type="radio"
-                    name={`pregunta-${pregunta.id}`}
-                    value={valor}
-                    checked={respuestas[pregunta.id] === valor}
-                    disabled={fase === "enviando" || transicionPregunta}
-                    onKeyDown={(evento) => { seleccionConFlechas.current = evento.key.startsWith("Arrow"); }}
-                    onKeyUp={() => { seleccionConFlechas.current = false; }}
-                    onBlur={() => { seleccionConFlechas.current = false; }}
-                    onChange={() => seleccionarRespuesta(valor)}
-                    aria-label={`${valor} de ${valores[valores.length - 1]}`}
-                  />
-                  <span className="flex min-h-14 items-center justify-center rounded-rel-control border border-rel-border-strong bg-rel-surface text-base font-bold text-rel-dark transition-colors peer-checked:border-rel-primary peer-checked:bg-rel-accent-subtle peer-checked:text-rel-primary peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rel-primary hover:border-rel-primary">
-                    {valor}
-                  </span>
-                </label>
-              ))}
+            <div className="mt-6">
+              <ScoreRail nombre={`pregunta-${pregunta.id}`} valores={valores}
+                valor={respuestas[pregunta.id] ?? null} alCambiar={seleccionarRespuesta}
+                minimo={minimo} maximo={maximo} labelledBy={`titulo-${pregunta.id}`}
+                describedBy={`ayuda-${pregunta.id}${errorPregunta ? ` error-${pregunta.id}` : ""}`}
+                obligatorio={pregunta.obligatorio} invalido={errorPregunta}
+                deshabilitado={fase === "enviando" || transicionPregunta}
+                presentacion={import.meta.env.DEV || import.meta.env.VITE_FOCUS_EXPERIENCE === "1" ? "auto" : "tarjetas"}
+                onKeyDown={(evento) => { seleccionConFlechas.current = evento.key.startsWith("Arrow"); }}
+                onKeyUp={() => { seleccionConFlechas.current = false; }}
+                onPointerDown={() => { seleccionConFlechas.current = false; }} />
             </div>
-            <div className="mt-3 flex justify-between gap-3 text-xs text-rel-muted"><span>{minimo}</span><span className="text-right">{maximo}</span></div>
             {errorPregunta && <p id={`error-${pregunta.id}`} className="mt-4 text-sm font-semibold text-rel-danger" role="alert">Selecciona una respuesta para continuar.</p>}
           </fieldset>
+          </FocusQuestion>
         </Panel>
 
         {errorEnvio && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">No pudimos guardar tu calificación. Inténtalo otra vez; tus respuestas siguen aquí.</Caja>}

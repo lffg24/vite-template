@@ -17,6 +17,7 @@
 // preguntas. Eso es lo que hace que responder aquí se sienta igual que
 // responder allí, y que arreglar el foco una vez lo arregle en los tres sitios.
 
+import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
 import { useState } from "react";
 
 import { OpcionesExcluyentes } from "@/shared/ui/OpcionesExcluyentes";
@@ -111,29 +112,16 @@ export function Evaluacion({
       <div>
         <div className="flex items-baseline justify-between">
           <p className="text-xs font-semibold uppercase tracking-wide text-rel-muted">
-            Pregunta {actual + 1} de {total}
+            Evaluación
           </p>
           <p className="text-xs text-rel-muted">
             Intento {evaluacion.intentos_usados + 1} de {evaluacion.intentos_max}
           </p>
         </div>
-        {/* La barra mide preguntas RESPONDIDAS, no la que se está viendo:
-            avanzar sin contestar no es progreso. */}
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-rel-neutral-subtle"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={respondidas}
-          aria-label="Preguntas respondidas"
-        >
-          <div
-            className="h-full bg-rel-primary transition-[width] motion-reduce:transition-none"
-            style={{ width: `${(respondidas / total) * 100}%` }}
-          />
-        </div>
+        <FocusProgress actual={actual} total={total} respondidas={respondidas} />
       </div>
 
+      <FocusQuestion key={actual}>
       {pregunta.tipo === "OPCION_MULTIPLE" ? (
         <OpcionesMultiples
           nombre={`pregunta-${actual}`}
@@ -163,6 +151,8 @@ export function Evaluacion({
           }))}
         />
       )}
+
+      </FocusQuestion>
 
       {error ? (
         <p

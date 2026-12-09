@@ -1,0 +1,28 @@
+/* El ancho disponible del control gobierna la escala, incluso en el preview. */
+.focus-scale { container-type: inline-size; }
+.focus-scale-options { display: grid; gap: 4px; padding: 8px; border-radius: var(--rel-radius-panel); background: hsl(var(--rel-neutral-subtle)); }
+.focus-scale-endpoint { display: inline; }
+@container (min-width: 252px) {
+  .focus-scale[data-cantidad="5"] .focus-scale-options { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+  .focus-scale[data-cantidad="5"] .focus-scale-endpoint { display: none; }
+}
+@container (min-width: 348px) {
+  .focus-scale[data-cantidad="7"] .focus-scale-options { grid-template-columns: repeat(7, minmax(44px, 1fr)); }
+  .focus-scale[data-cantidad="7"] .focus-scale-endpoint { display: none; }
+}
+@container (min-width: 308px) {
+  .focus-scale[data-cantidad="11"] .focus-scale-options { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .focus-scale[data-cantidad="11"] .focus-scale-option { grid-column: span 2; }
+  .focus-scale[data-cantidad="11"] .focus-scale-option:nth-child(7) { grid-column: 2 / span 2; }
+  .focus-scale[data-cantidad="11"] .focus-scale-endpoint { display: none; }
+}
+@container (min-width: 556px) {
+  .focus-scale[data-cantidad="11"] .focus-scale-options { grid-template-columns: repeat(11, minmax(44px, 1fr)); }
+  .focus-scale[data-cantidad="11"] .focus-scale-option,
+  .focus-scale[data-cantidad="11"] .focus-scale-option:nth-child(7) { grid-column: auto; }
+}
+/* Compatibilidad durante el piloto: producción conserva la cuadrícula actual. */
+.focus-scale[data-presentacion="tarjetas"] .focus-scale-options { grid-template-columns: repeat(4, minmax(0, 1fr)); background: transparent; padding: 0; gap: 8px; }
+.focus-scale[data-presentacion="tarjetas"] .focus-scale-option { grid-column: auto !important; border: 1px solid hsl(var(--rel-border)); border-radius: var(--rel-radius-control); }
+.focus-scale[data-presentacion="tarjetas"] .focus-scale-endpoint { display: none; }
+.focus-scale[data-presentacion="tarjetas"][data-cantidad="5"] .focus-scale-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }

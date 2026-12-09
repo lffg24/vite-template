@@ -16,6 +16,8 @@
 
 import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
 
+import { Caja } from "@/shared/ui/Caja";
+import { cn } from "@/lib/utils";
 import { BotonAccion } from "@/shared/ui/BotonAccion";
 import { BarraAccionesContext } from "@/shared/ui/BarraAccionesContext";
 import { CabeceraParticipante } from "@/shared/ui/CabeceraParticipante";
@@ -110,10 +112,8 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <div
-      className={`rounded-rel-card border border-rel-border bg-rel-surface p-5 shadow-sm ${className}`}
-    >
+    <Caja aire="normal" className={cn("shadow-rel-card", className)}>
       {children}
-    </div>
+    </Caja>
   );
 }

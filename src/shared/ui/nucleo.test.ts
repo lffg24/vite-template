@@ -1219,7 +1219,7 @@ describe("el núcleo es uno solo", () => {
 
   it("elegir una opcion sale de OpcionesExcluyentes, y esa deuda tampoco crece", () => {
     const IMPLEMENTACION = ["shared/ui/OpcionesExcluyentes.tsx"];
-    const ESCALA = ["pages/cx/CalificacionPublicaPage.tsx"];
+    const ESCALA = ["shared/ui/ScoreRail.tsx"];
 
     const locales = TODOS.filter((ruta) => contenido(ruta).includes('type="radio"'))
       .map(comoRuta)
@@ -2029,7 +2029,6 @@ describe("el núcleo es uno solo", () => {
        los usan dentro de una lista de opciones. La lista solo puede menguar. */
     const DE_CASILLA_O_RADIO = [
       "features/capacitaciones/components/ConstructorEvaluacion.tsx",
-      "pages/cx/CalificacionPublicaPage.tsx",
     ];
     const usaInputCrudo = (ruta: string) => /<input/.test(contenido(ruta));
 

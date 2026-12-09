@@ -99,7 +99,7 @@ export function BarraAccionesMovil({
         ref={barraRef}
         data-testid="barra-acciones-movil"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 border-t border-rel-border bg-rel-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 shadow-[0_-10px_30px_rgba(12,22,44,0.08)] backdrop-blur",
+          "fixed inset-x-0 bottom-0 z-30 border-t border-rel-border bg-rel-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 shadow-rel-floating backdrop-blur",
           "lg:static lg:inset-auto lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none",
           className
         )}

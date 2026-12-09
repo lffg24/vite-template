@@ -25,6 +25,8 @@
 // Aquí se MUESTRA, no se inventa. Ninguna muestra define un estilo propio: si
 // algo hace falta que no está en el kit, el hueco es el hallazgo.
 
+import { ScoreRail } from "@/shared/ui/ScoreRail";
+import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
 import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -115,6 +117,7 @@ import {
 const SECCIONES = [
   { id: "fundamentos", nombre: "Fundamentos" },
   { id: "acciones", nombre: "Acciones" },
+  { id: "focus", nombre: "Focus Experience" },
   { id: "formularios", nombre: "Formularios" },
   { id: "estado", nombre: "Estado y avisos" },
   { id: "contenedores", nombre: "Contenedores" },
@@ -274,6 +277,7 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 
 export default function CatalogoUiKitPage() {
+  const [scoreFocus, setScoreFocus] = useState<number | null>(null);
   const [confirmacion, setConfirmacion] = useState<TonoConfirmacion | null>(null);
   const [pestana, setPestana] = useState<string>("uno");
   const [filtro, setFiltro] = useState<string>("todos");
@@ -901,6 +905,16 @@ export default function CatalogoUiKitPage() {
             </Pieza>
           </Seccion>
 
+          <Seccion id="focus" titulo="Focus Experience · piloto" descripcion="Escalas neutrales por ancho del contenedor, progreso de respuestas y motion con movimiento reducido. Dos bandas requieren validación de usabilidad antes de adopción general.">
+            <Pieza nombre="ScoreRail" archivo="shared/ui/ScoreRail.tsx" cuando="Escala numérica controlada; sin preselección ni clasificación de la opinión.">
+              <FocusQuestion><h3 id="focus-demo" className="mb-4 font-rel-heading text-xl font-semibold">¿Qué tan probable es que recomiendes el servicio?</h3>
+                <ScoreRail nombre="focus-demo" labelledBy="focus-demo" valores={Array.from({length: 11}, (_, i) => i)} valor={scoreFocus} alCambiar={setScoreFocus} minimo="Nada probable" maximo="Muy probable" />
+              </FocusQuestion>
+            </Pieza>
+            <Pieza nombre="FocusProgress · FocusQuestion" archivo="shared/ui/FocusExperience.tsx" cuando="Separa posición de preguntas respondidas; entrada suave sin duplicar contenido interactivo.">
+              <FocusProgress actual={0} total={4} respondidas={scoreFocus === null ? 0 : 1} />
+            </Pieza>
+          </Seccion>
           <Seccion id="progreso" titulo="Progreso" descripcion="Dónde voy y cómo voy. Tres piezas, cada una con su pregunta.">
             <Pieza
               nombre="BarraProgreso · AnilloProgreso"
