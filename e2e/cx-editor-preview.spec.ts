@@ -42,10 +42,11 @@ test("carga global ilustrada, acordeón exclusivo y preview público aislado", a
   await page.goto("/cx/encuestas/123/editar", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("status").filter({ hasText: "Preparando tu espacio" })).toBeVisible();
   const giro = page.locator('[class*="animate-spin"]');
-  await expect.poll(() => giro.evaluate(nodo => nodo.getAnimations().length)).toBeGreaterThan(0);
+  await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).not.toBe("none");
   await page.screenshot({ path: testInfo.outputPath("carga-modulo.png") });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => giro.evaluate(nodo => nodo.getAnimations().length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).toBe("none");
   liberar();
   // El import de Vite puede ser frío en este PC; no se cambia la latencia de la aplicación.
   await expect(page.getByRole("heading", { name: "Constructor de encuesta" })).toBeVisible({ timeout: 30_000 });
