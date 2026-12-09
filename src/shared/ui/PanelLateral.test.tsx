@@ -14,6 +14,12 @@ function pintar(extra: Partial<Parameters<typeof PanelLateral>[0]> = {}) {
 }
 
 describe("PanelLateral", () => {
+  it("pinta el velo fuera del contenido de página", () => {
+    const { container } = pintar();
+    const panel = screen.getByRole("dialog");
+    expect(container).not.toContainElement(panel);
+    expect(panel.parentElement?.parentElement).toBe(document.body);
+  });
   it("se anuncia como diálogo y toma su nombre del título", () => {
     pintar();
     const panel = screen.getByRole("dialog");

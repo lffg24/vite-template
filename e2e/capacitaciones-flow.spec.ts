@@ -401,6 +401,11 @@ test.describe("Capacitaciones · recorrido administrativo", () => {
     // alguien que no reparta un enlace que funciona hace tanto daño como
     // dejarle repartir uno que no.
     await expect(page.getByRole("dialog")).toContainText(/no se puede volver a ver/i);
+    const veloEnlace = await page.getByRole("dialog").evaluate((el) => {
+      const rect = el.parentElement!.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, vw: window.innerWidth, vh: window.innerHeight };
+    });
+    expect(veloEnlace).toEqual({ x: 0, y: 0, width: veloEnlace.vw, height: veloEnlace.vh, vw: veloEnlace.vw, vh: veloEnlace.vh });
     await expect(page.getByRole("alert")).toHaveCount(0);
     expect(
       ((await page.getByRole("dialog").textContent()) ?? "").match(
