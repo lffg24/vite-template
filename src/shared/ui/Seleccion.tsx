@@ -120,7 +120,7 @@ export function Seleccion<T extends string>({
       <PopoverContent
         align="start"
         sideOffset={6}
-        className="w-(--radix-popover-trigger-width) min-w-56 rounded-rel-card border-rel-border bg-rel-surface p-0 shadow-rel-floating"
+        className="z-rel-flotante w-(--radix-popover-trigger-width) min-w-56 rounded-rel-card border-rel-border bg-rel-surface p-0 shadow-rel-floating"
       >
         <Command>
           {conBusqueda ? <CommandInput placeholder={textoBusqueda} value={consulta} onValueChange={setConsulta} /> : null}
