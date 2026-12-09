@@ -30,6 +30,6 @@ describe("acciones móviles del núcleo", () => {
 
   it("reserva la zona segura del teléfono en la barra fija", () => {
     render(<BarraAccionesMovil><span>Acción</span></BarraAccionesMovil>);
-    expect(screen.getByText("Acción").parentElement).toHaveClass("sticky", "bottom-0");
+    expect(screen.getByText("Acción").parentElement).toHaveClass("fixed", "bottom-0");
   });
 });

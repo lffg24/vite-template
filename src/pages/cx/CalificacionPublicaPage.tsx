@@ -320,7 +320,7 @@ export default function CalificacionPublicaPage() {
 
           {errorEnvio && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">No pudimos guardar tu calificación. Inténtalo otra vez; tus respuestas siguen aquí.</Caja>}
 
-          <BarraAccionesMovil className="mt-auto lg:mt-6">
+          <BarraAccionesMovil className="lg:mt-6">
             <div className="flex flex-col gap-3">
               <BotonPrincipal onClick={enviarConContacto} disabled={fase === "enviando"}>
                 {fase === "enviando" ? "Enviando…" : "Enviar con mis datos"}
@@ -399,7 +399,7 @@ export default function CalificacionPublicaPage() {
         {errorEnvio && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">No pudimos guardar tu calificación. Inténtalo otra vez; tus respuestas siguen aquí.</Caja>}
         {errorContacto && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">{errorContacto}</Caja>}
 
-        <BarraAccionesMovil className="mt-auto lg:mt-6">
+        <BarraAccionesMovil className="lg:mt-6">
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             {indice > 0 && <BotonSecundario className="sm:w-auto" onClick={() => { setIndice(indice - 1); setErrorPregunta(false); }} disabled={fase === "enviando"}><ArrowLeft className="h-5 w-5" aria-hidden="true" />Anterior</BotonSecundario>}
             <BotonPrincipal className="sm:flex-1" onClick={() => void continuar()} disabled={fase === "enviando"}>
