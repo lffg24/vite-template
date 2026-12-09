@@ -40,6 +40,7 @@ function resumen(lista: RequisitoMapa[]) {
     resueltos: marcables.filter((r) => r.estado !== "pendiente").length,
     sinSoporte: marcables.filter((r) => estadoDe(r) === "listo_sin_soporte").length,
     gestionados: lista.length - marcables.length,
+    gestionadosQueCumplen: lista.filter((r) => r.gestion && r.derivado?.estado === "listo").length,
   };
 }
 
@@ -179,7 +180,9 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
               ) : (
                 <p className="text-sm font-semibold text-rel-muted">Nada que marcar a mano</p>
               )}
-              <p className="text-xs text-rel-muted">{r.gestionados} con pantalla propia</p>
+              <p className="text-xs text-rel-muted">
+                {r.gestionados} con pantalla propia{r.gestionadosQueCumplen ? `, ${r.gestionadosQueCumplen} cumple${r.gestionadosQueCumplen === 1 ? "" : "n"}` : ""}
+              </p>
             </Caja>
           );
         })}
@@ -225,7 +228,7 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
                   {lista.map((x) => (
                     <li key={x.codigo}>
                       {x.gestion ? (
-                        <FilaRequisitoGestionado codigo={x.codigo} titulo={x.titulo} seDemuestraCon={x.se_demuestra_con} comoSeGestiona={x.gestion} />
+                        <FilaRequisitoGestionado codigo={x.codigo} titulo={x.titulo} seDemuestraCon={x.se_demuestra_con} comoSeGestiona={x.gestion} derivado={x.derivado} alAbrir={x.derivado ? () => navegar(x.derivado!.ruta) : undefined} />
                       ) : (
                         <FilaCumplimiento
                           codigo={x.codigo}

@@ -89,6 +89,17 @@ describe("Mapa del sistema", () => {
     await waitFor(() => expect(enrutador.state.location.pathname).toBe("/docs"));
   });
 
+  it("muestra el estado que el servidor lee de la pantalla y lleva a ella", async () => {
+    mock.obtenerMapa.mockResolvedValue(mapa({
+      requisitos: [requisito("4.1.2", { componente: "Documentos", gestion: "Matriz", derivado: { estado: "pendiente", detalle: "Hay 2 peligros sin valorar.", ruta: "/docs" } })],
+    }));
+    const enrutador = abrir();
+    expect(await screen.findByText("Hay 2 peligros sin valorar.")).toBeInTheDocument();
+    expect(screen.getByText("Pendiente")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir 4.1.2" }));
+    await waitFor(() => expect(enrutador.state.location.pathname).toBe("/docs"));
+  });
+
   it("en solo consulta no deja marcar ni agregar enlaces", async () => {
     mock.obtenerMapa.mockResolvedValue(mapa({ puede_marcar: false }));
     abrir();

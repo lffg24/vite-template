@@ -111,6 +111,8 @@ export function FilaRequisitoGestionado({
   seDemuestraCon,
   comoSeGestiona,
   porConfirmar,
+  derivado,
+  alAbrir,
 }: {
   codigo: string;
   titulo: string;
@@ -118,6 +120,10 @@ export function FilaRequisitoGestionado({
   /** Tipo de pantalla que lo resuelve: «Inspección o verificación». */
   comoSeGestiona: string;
   porConfirmar?: boolean;
+  /** Estado leído de la pantalla que lo gestiona: el texto dice por qué. */
+  derivado?: { estado: "listo" | "pendiente"; detalle: string } | null;
+  /** Lleva a esa pantalla. */
+  alAbrir?: () => void;
 }) {
   return (
     <Caja papel="fila" aire="ajustado" className="flex flex-wrap items-center gap-3">
@@ -128,10 +134,17 @@ export function FilaRequisitoGestionado({
             <span className="tabular-nums">{codigo}</span> · {titulo}
           </p>
           <p className="text-xs text-rel-muted">Se demuestra con: {seDemuestraCon}</p>
+          {derivado ? <p className="text-xs text-rel-dark">{derivado.detalle}</p> : null}
         </div>
       </div>
+      {derivado ? <Pill tono={derivado.estado === "listo" ? "exito" : "atencion"}>{derivado.estado === "listo" ? "Cumple" : "Pendiente"}</Pill> : null}
       {porConfirmar ? <Pill tono="atencion">Por confirmar</Pill> : null}
       <Pill tono="info">{comoSeGestiona}</Pill>
+      {alAbrir ? (
+        <Button type="button" variant="relOutline" onClick={alAbrir} aria-label={`Abrir ${codigo}`}>
+          Abrir
+        </Button>
+      ) : null}
     </Caja>
   );
 }
