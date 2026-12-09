@@ -400,10 +400,20 @@ test.describe("Capacitaciones · recorrido administrativo", () => {
     // `/c/:token` empezó a existir. Se comprueba que no volvió, porque decirle a
     // alguien que no reparta un enlace que funciona hace tanto daño como
     // dejarle repartir uno que no.
-    await expect(page.getByRole("dialog")).toContainText(/no se puede volver a ver/i);
+    const dialogoEnlace = page.getByRole("dialog", { name: "Ya puedes repartirlo" });
+    await expect(dialogoEnlace).toContainText(/no se puede volver a ver/i);
+    const medirVelo = () => dialogoEnlace.evaluate((el) => {
+      const rect = el.parentElement!.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, vw: window.innerWidth, vh: window.innerHeight };
+    });
+    const veloEnlace = await medirVelo();
+    expect(veloEnlace).toEqual({ x: 0, y: 0, width: veloEnlace.vw, height: veloEnlace.vh, vw: veloEnlace.vw, vh: veloEnlace.vh });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const veloMovil = await medirVelo();
+    expect(veloMovil).toEqual({ x: 0, y: 0, width: 390, height: 844, vw: 390, vh: 844 });
     await expect(page.getByRole("alert")).toHaveCount(0);
     expect(
-      ((await page.getByRole("dialog").textContent()) ?? "").match(
+      ((await dialogoEnlace.textContent()) ?? "").match(
         /no se puede volver a ver/gi
       )?.length
     ).toBe(1);

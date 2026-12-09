@@ -17,6 +17,12 @@ beforeEach(() => {
 });
 
 describe("la ventana que muestra el token una sola vez", () => {
+  it("pinta el velo fuera del contenido de página", () => {
+    const { container } = render(<EnlaceGeneradoDialog enlace={ENLACE} alCerrar={vi.fn()} />);
+    const dialogo = screen.getByRole("dialog");
+    expect(container).not.toContainElement(dialogo);
+    expect(dialogo.parentElement?.parentElement).toBe(document.body);
+  });
   it("dice explícitamente que no se puede volver a ver", () => {
     // No es un detalle de redacción: el servidor guarda solo el SHA-256, así
     // que quien cierre sin copiar pierde el enlace de verdad. Callarlo
