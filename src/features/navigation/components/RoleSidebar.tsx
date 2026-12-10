@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type PointerEvent as ReactPointerEvent, type FocusEvent as ReactFocusEvent } from "react";
+import { useEffect, useId, useState, type PointerEvent as ReactPointerEvent, type FocusEvent as ReactFocusEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Marca } from "@/components/brand/Marca";
@@ -12,6 +12,10 @@ type Props = {
   userTitle: string; userSubtitle: string; navLabel: string;
   footerTitle?: string; footerLink?: string; footerLinkLabel?: string;
   loading?: boolean; error?: string | null; onRetry?: () => void;
+  /** Selector de empresa del módulo. Recibe si el menú está contraído. Opcional: el psicosocial no lo usa. */
+  renderContexto?: (compact: boolean) => ReactNode;
+  /** Se muestra en la barra superior del móvil (empresa activa). */
+  barraMovil?: ReactNode;
 };
 const activeRoute = (current: string, target: string) => current === target || current.startsWith(`${target}/`);
 
@@ -26,7 +30,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
   brandSubtitle, avatarText, userTitle, userSubtitle, navLabel,
   footerTitle = `© ${new Date().getFullYear()} REL Consilium SAS`,
   footerLink = "https://relconsilium.com/", footerLinkLabel = "relconsilium.com",
-  loading = false, error = null, onRetry }: Props) {
+  loading = false, error = null, onRetry, renderContexto, barraMovil }: Props) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(storageKey) === "1");
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -78,6 +82,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rel-accent font-bold text-rel-dark`}>{avatarText}</span>
       {!compact && <span className="min-w-0"><span className="block truncate font-semibold">{userTitle}</span><span className="block truncate text-xs text-white/70">{userSubtitle}</span></span>}
     </div>
+    {renderContexto && <div className="mb-4">{renderContexto(compact)}</div>}
     <nav aria-label={navLabel} className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 [scrollbar-color:rgb(255_255_255/0.25)_transparent] scrollbar-thin [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-track]:bg-transparent">
       {loading && <p role="status" className="px-3 py-4 text-sm text-white/70">Cargando menú…</p>}
       {error && <div role="alert" className="rounded-rel-card border border-white/20 p-3 text-sm"><p>{error}</p><button type="button" onClick={onRetry} className="mt-2 underline focus-visible:ring-2 focus-visible:ring-rel-sky">Reintentar</button></div>}
@@ -147,7 +152,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
   </div>;
 
   return <>
-    <div className="flex w-full items-center gap-3 bg-rel-dark px-4 py-3 text-white sm:hidden"><Sheet open={mobileOpen} onOpenChange={setMobileOpen}><SheetTrigger asChild><button type="button" aria-label="Abrir menú" className="rounded-rel-control p-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky"><Menu className="h-6 w-6" aria-hidden="true" /></button></SheetTrigger><SheetContent side="left" className="w-[min(88vw,340px)] border-0 bg-rel-dark p-0 text-white"><SheetTitle className="sr-only">Menú de Abril360</SheetTitle>{renderContent(false, true)}</SheetContent></Sheet><Marca sobre="oscuro" className="h-7" /></div>
+    <div className="flex w-full items-center gap-3 bg-rel-dark px-4 py-3 text-white sm:hidden"><Sheet open={mobileOpen} onOpenChange={setMobileOpen}><SheetTrigger asChild><button type="button" aria-label="Abrir menú" className="rounded-rel-control p-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky"><Menu className="h-6 w-6" aria-hidden="true" /></button></SheetTrigger><SheetContent side="left" className="w-[min(88vw,340px)] border-0 bg-rel-dark p-0 text-white"><SheetTitle className="sr-only">Menú de Abril360</SheetTitle>{renderContent(false, true)}</SheetContent></Sheet><Marca sobre="oscuro" className="h-7" />{barraMovil}</div>
     <aside
       className="hidden h-screen shrink-0 overflow-hidden bg-rel-dark text-white shadow-rel-floating transition-[width] duration-context ease-rel-out sm:sticky sm:top-0 sm:block"
       style={{ width: compact ? 84 : 292 }}

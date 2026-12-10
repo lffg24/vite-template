@@ -2,9 +2,22 @@ import { Outlet } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import { useEffectiveNavigation } from "@/features/navigation/useEffectiveNavigation";
+import { AvisoContexto } from "@/features/contexto/AvisoContexto";
+import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
+import { PorEmpresaActiva } from "@/features/contexto/PorEmpresaActiva";
+import { ProveedorContexto } from "@/features/contexto/ProveedorContexto";
+import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
 
 export default function SgsstLayout() {
+  return (
+    <ProveedorContexto>
+      <Shell />
+    </ProveedorContexto>
+  );
+}
+
+function Shell() {
   const { user } = useAuth();
   const menu = useEffectiveNavigation();
   const nombre = user?.nombre?.trim() || user?.email || "Usuario ABRIL360";
@@ -21,11 +34,16 @@ export default function SgsstLayout() {
         brandTitle="ABRIL360" brandSubtitle="Seguridad y salud en el trabajo"
         avatarText={iniciales || "SST"} userTitle={nombre}
         userSubtitle="Gestión del SG-SST" navLabel="Navegación de Seguridad y salud en el trabajo"
+        renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
+        barraMovil={<EmpresaActivaEtiqueta />}
       />
       <main id="contenido-sgsst" className="min-w-0 flex-1 p-4 sm:p-6">
-        <TransicionDePagina>
-          <Outlet />
-        </TransicionDePagina>
+        <AvisoContexto />
+        <PorEmpresaActiva>
+          <TransicionDePagina>
+            <Outlet />
+          </TransicionDePagina>
+        </PorEmpresaActiva>
       </main>
     </div>
   );

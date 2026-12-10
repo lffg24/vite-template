@@ -5,6 +5,10 @@ import { useEffectiveNavigation } from "@/features/navigation/useEffectiveNaviga
 import { ProveedorCapacitaciones, useCapacitaciones } from "@/features/capacitaciones/ContextoCapacitaciones";
 import { Caja } from "@/shared/ui/Caja";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
+import { AvisoContexto } from "@/features/contexto/AvisoContexto";
+import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
+import { ProveedorContexto, useContexto } from "@/features/contexto/ProveedorContexto";
+import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 function iniciales(nombre: string): string {
   const letras = nombre
     .split(/\s+/)
@@ -18,16 +22,15 @@ function iniciales(nombre: string): string {
 
 export default function CapacitacionesLayout() {
   return (
-    <ProveedorCapacitaciones>
+    <ProveedorContexto>
       <Shell />
-    </ProveedorCapacitaciones>
+    </ProveedorContexto>
   );
 }
 
 function Shell() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
-  const { capacidades, fase } = useCapacitaciones();
+  const { epoch } = useContexto();
   const menu = useEffectiveNavigation();
 
   const nombre = user?.nombre?.trim() || user?.email || "Usuario ABRIL360";
@@ -54,20 +57,34 @@ function Shell() {
         userTitle={nombre}
         userSubtitle="Gestión de capacitaciones"
         navLabel="Navegación de Capacitaciones"
+        renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
+        barraMovil={<EmpresaActivaEtiqueta />}
       />
 
       <main className="flex min-w-0 flex-1 flex-col p-6">
+        <AvisoContexto />
         <div id="contenido-capacitaciones" className="min-w-0 flex-1">
-          {fase === "listo" && capacidades && !capacidades.tiene_acceso && !pathname.startsWith("/evaluaciones") ? (
-            <SinAccesoAlModulo />
-          ) : (
-            <TransicionDePagina className="flex min-w-0 flex-1 flex-col">
-              <Outlet />
-            </TransicionDePagina>
-          )}
+          {/* `key={epoch}`: al cambiar de empresa el módulo entero se remonta, así
+              que ninguna respuesta en vuelo de la empresa anterior puede pintarse
+              en la nueva. El menú lateral queda fuera para no parpadear. */}
+          <ProveedorCapacitaciones key={epoch}>
+            <Contenido />
+          </ProveedorCapacitaciones>
         </div>
       </main>
     </div>
+  );
+}
+
+function Contenido() {
+  const { pathname } = useLocation();
+  const { capacidades, fase } = useCapacitaciones();
+  return fase === "listo" && capacidades && !capacidades.tiene_acceso && !pathname.startsWith("/evaluaciones") ? (
+    <SinAccesoAlModulo />
+  ) : (
+    <TransicionDePagina className="flex min-w-0 flex-1 flex-col">
+      <Outlet />
+    </TransicionDePagina>
   );
 }
 

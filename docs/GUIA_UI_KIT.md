@@ -52,6 +52,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una contraseña | `EntradaClave` | `shared/ui/EntradaClave.tsx` |
 | Confirmar una afirmación | `Casilla` | `shared/ui/Casilla.tsx` |
 | El estado de una fila | `Pill` | `shared/ui/Pill.tsx` |
+| Pasar de una empresa a otra en un módulo core | `SelectorEmpresa` (con `SelectorContexto`) | `shared/ui/SelectorEmpresa.tsx` |
 | Un mensaje que para la lectura | `Aviso` | `shared/ui/Aviso.tsx` |
 | Una lista sin nada | `EstadoVacio` | `shared/ui/EstadoVacio.tsx` |
 | Carga de una forma conocida | `Esqueleto` | `shared/ui/Esqueleto.tsx` |
