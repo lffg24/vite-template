@@ -41,6 +41,7 @@ export const DEFINICION: DefinicionMatriz = {
     campo("tipo_peligro", "Tipo", { clase: "lista_dependiente", depende_de: "clase", opciones_por_valor: { Físico: ["Ruido"], Químico: ["Fibras"] } }),
     campo("descripcion", "Qué puede pasar"),
   ],
+  exige_cargos: false,
   jerarquia: ["Eliminación", "Control administrativo", "Elemento de protección"],
   jerarquia_complementaria: "Elemento de protección",
   motivos_revision: [{ codigo: "anual", nombre: "Revisión anual" }, { codigo: "legal", nombre: "Cambio en la normativa" }],

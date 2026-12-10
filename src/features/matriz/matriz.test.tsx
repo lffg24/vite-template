@@ -249,6 +249,16 @@ describe("matriz valorada", () => {
       await waitFor(() => expect(mock.obtenerPortada.mock.calls.length).toBeGreaterThan(1));
     });
 
+    it("si la matriz exige cargos, falta mientras no se elija uno", async () => {
+      conCatalogos();
+      const base = portada();
+      mock.obtenerPortada.mockResolvedValue({ ...base, definicion: { ...DEFINICION, exige_cargos: true }, referencias: { ...base.referencias, cargos: [{ id: 7, nombre: "Operario" }] } });
+      abrir();
+      fireEvent.click(await screen.findByRole("button", { name: /Nueva fila/ }));
+      await screen.findByText(/Falta para guardar:/);
+      expect(document.body.textContent).toMatch(/Falta para guardar:.*Cargos expuestos/);
+    });
+
     it("con el botón deshabilitado dice qué falta", async () => {
       conCatalogos();
       abrir();

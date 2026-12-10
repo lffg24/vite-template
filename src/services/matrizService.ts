@@ -22,6 +22,8 @@ export type DefinicionMatriz = {
   nombre: string;
   metodo: Metodo;
   campos: CampoMatriz[];
+  /** Cada fila debe indicar qué cargos están expuestos. */
+  exige_cargos: boolean;
   jerarquia: string[];
   jerarquia_complementaria: string | null;
   motivos_revision: { codigo: string; nombre: string }[];
