@@ -133,6 +133,12 @@ describe("calificación pública", () => {
 
       expect(await screen.findByRole("heading", { name: /completa tus datos de contacto/i })).toBeTruthy();
       expect(screen.getByRole("checkbox")).not.toBeChecked();
+      const politica = screen.getByRole("link", { name: /leer la política de tratamiento de datos/i });
+      expect(politica).toHaveAttribute("href", "https://www.relconsilium.com/politica-tratamiento-de-datos");
+      expect(politica).toHaveAttribute("target", "_blank");
+      expect(politica).toHaveAttribute("rel", "noopener noreferrer");
+      fireEvent.click(screen.getByText("Leer la autorización de esta encuesta"));
+      expect(screen.getByText(conContacto.contacto!.autorizacion.contenido)).toBeVisible();
       expect(enviarCalificacion).not.toHaveBeenCalled();
       // El teléfono se ofrece porque esta versión lo pidió.
       expect(screen.getByLabelText(/teléfono/i)).toBeTruthy();
