@@ -8,7 +8,7 @@ import { FilePlus2, FileText, Settings2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
-import { listarDocumentos, listarSiglas, type DocumentoFila, type Sigla } from "@/services/documentosService";
+import { listarDocumentos, listarSiglas, obtenerPermisosDocumentos, type DocumentoFila, type Sigla } from "@/services/documentosService";
 import { BuscadorListado } from "@/shared/ui/BuscadorListado";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { ESTADO_DOCUMENTO, type EstadoDocumento } from "@/shared/ui/EncabezadoDocumento";
@@ -35,6 +35,11 @@ export default function DocumentosPage({ base, sistemaSugerido }: { base: string
   const [siglas, setSiglas] = useState<Sigla[]>([]);
   const [errorSiglas, setErrorSiglas] = useState("");
   const [intento, setIntento] = useState(0);
+  // Sin respuesta se ofrece: el servidor es quien decide.
+  const [puedeElaborar, setPuedeElaborar] = useState(true);
+  useEffect(() => {
+    void obtenerPermisosDocumentos().then((p) => setPuedeElaborar(p.elaborar)).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let vigente = true;
@@ -111,10 +116,12 @@ export default function DocumentosPage({ base, sistemaSugerido }: { base: string
         icono={FileText}
         illustration="sgsstDocumentoPdf"
         accion={
-          <Button type="button" variant="rel" disabled={!siglas.length} onClick={() => setCreando(true)}>
-            <FilePlus2 aria-hidden="true" />
-            Nuevo documento
-          </Button>
+          puedeElaborar ? (
+            <Button type="button" variant="rel" disabled={!siglas.length} onClick={() => setCreando(true)}>
+              <FilePlus2 aria-hidden="true" />
+              Nuevo documento
+            </Button>
+          ) : undefined
         }
       />
 
