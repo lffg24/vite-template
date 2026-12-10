@@ -1,16 +1,19 @@
 // Una fila de la matriz: se edita en el borrador; publicada, se consulta, se
 // marca qué controles se hicieron y se ve cómo cambió su nivel.
-import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   guardarFila,
+  obtenerCatalogos,
   obtenerHistoria,
   registrarEjecucion,
+  registrarValor,
   retirarFila,
   type CampoMatriz,
+  type CatalogosMatriz,
   type ControlFila,
   type CuerpoFila,
   type DatosFila,
@@ -24,11 +27,13 @@ import { Caja } from "@/shared/ui/Caja";
 import { Campo } from "@/shared/ui/Campo";
 import { DatePicker } from "@/shared/ui/DatePicker";
 import { Desplegable } from "@/shared/ui/Desplegable";
-import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
+import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { Pill } from "@/shared/ui/Pill";
+import { Seleccion } from "@/shared/ui/Seleccion";
+import { SeleccionVarios } from "@/shared/ui/SeleccionVarios";
 
 import { tonoDelNivel } from "./niveles";
 import { valorar, type Entradas, type Metodo, type Resultado } from "./valoracion";
@@ -101,16 +106,34 @@ const vacia = (portada: PortadaMatriz, centro: string | null): CuerpoFila => ({
   controles: [],
 });
 
+const vacioElegido = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
+
 const completo = (definicion: DefinicionMatriz, portada: PortadaMatriz, f: CuerpoFila) => {
   const { agrupacion } = portada.configuracion;
   return Boolean(
     f.centro_trabajo_id &&
       (agrupacion === "area" || f.proceso_id) &&
       (agrupacion === "proceso" || f.area_id) &&
-      definicion.campos.every((c) => !c.obligatorio || (f.datos[c.codigo] !== undefined && f.datos[c.codigo] !== "" && f.datos[c.codigo] !== null)) &&
+      definicion.campos.every((c) => !c.obligatorio || !vacioElegido(f.datos[c.codigo])) &&
       f.controles.every((x) => x.descripcion.trim()),
   );
 };
+
+/** Las listas de la empresa que no traen el valor ya guardado (texto de antes) lo incluyen. */
+const conActuales = (lista: string[], actuales: string[]) => [...lista, ...actuales.filter((v) => !lista.includes(v))];
+const comoLista = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" && v ? [v] : []);
+
+const Grupo = ({ titulo, apoyo, children }: { titulo: string; apoyo?: string; children: ReactNode }) => (
+  <Caja papel="panel" aire="ajustado" className="space-y-3">
+    <div>
+      <h3 className="font-rel-heading text-sm font-black uppercase tracking-wide text-rel-accent-ink">{titulo}</h3>
+      {apoyo ? <p className="text-xs text-rel-muted">{apoyo}</p> : null}
+    </div>
+    <div className="grid items-start gap-3 sm:grid-cols-2">{children}</div>
+  </Caja>
+);
+
+type AltaNueva = { campo: string; etiqueta: string; valor: string; alCrear: (valor: string) => void };
 
 export function PanelFilaEditable({
   base,
@@ -149,6 +172,15 @@ export function PanelFilaEditable({
   );
   const [errorRetiro, setErrorRetiro] = useState("");
   const [confirmando, setConfirmando] = useState(false);
+  const [catalogos, setCatalogos] = useState<CatalogosMatriz>({});
+  const [alta, setAlta] = useState<AltaNueva | null>(null);
+  const [errorAlta, setErrorAlta] = useState("");
+  // Cambia al guardar y seguir: vuelve el panel arriba con los datos del contexto.
+  const [vuelta, setVuelta] = useState(0);
+
+  useEffect(() => {
+    obtenerCatalogos(base).then(setCatalogos, () => setCatalogos({}));
+  }, [base]);
 
   const poner = (datos: DatosFila) => setF((x) => ({ ...x, datos: { ...x.datos, ...datos } }));
   const ponerControl = (i: number, cambios: Partial<ControlFila>) =>
@@ -156,10 +188,54 @@ export function PanelFilaEditable({
   const ponerEntrada = (de: "valoracion" | "valoracion_residual") => (codigo: string, valor: number | null) =>
     setF((x) => ({ ...x, [de]: { ...x[de], [codigo]: valor } }));
 
+  const pedirNuevo = (campo: string, etiqueta: string, valor: string, alCrear: (v: string) => void) => {
+    setErrorAlta("");
+    setAlta({ campo, etiqueta, valor, alCrear });
+  };
+  const registrar = async () => {
+    if (!alta || !alta.valor.trim()) return;
+    try {
+      const { valor } = await registrarValor(base, alta.campo, alta.valor.trim());
+      setCatalogos((c) => ({ ...c, [alta.campo]: (c[alta.campo] ?? []).includes(valor) ? c[alta.campo] : [...(c[alta.campo] ?? []), valor] }));
+      alta.alCrear(valor);
+      setAlta(null);
+    } catch (e) {
+      setErrorAlta((e as Error).message);
+    }
+  };
+
   const campo = (c: CampoMatriz) => {
     const valor = f.datos[c.codigo];
+    const nuevo = (alCrear: (v: string) => void) => ({
+      etiqueta: `Registrar nuevo: ${c.etiqueta.toLowerCase()}`,
+      alElegir: (b: string) => pedirNuevo(c.codigo, c.etiqueta, b, alCrear),
+    });
     let control;
-    if (c.clase === "si_no") {
+    if (c.clase === "catalogo") {
+      const actual = typeof valor === "string" ? valor : "";
+      control = (
+        <Seleccion
+          id={c.codigo}
+          opciones={conActuales(catalogos[c.codigo] ?? [], comoLista(actual)).map((v) => ({ valor: v, etiqueta: v }))}
+          valor={actual}
+          alCambiar={(v) => poner({ [c.codigo]: v })}
+          placeholder="Busca o elige"
+          registrarNuevo={nuevo((v) => poner({ [c.codigo]: v }))}
+        />
+      );
+    } else if (c.clase === "catalogo_multiple") {
+      const elegidos = comoLista(valor);
+      control = (
+        <SeleccionVarios
+          id={c.codigo}
+          etiqueta={c.etiqueta}
+          opciones={conActuales(catalogos[c.codigo] ?? [], elegidos)}
+          valores={elegidos}
+          alCambiar={(v) => poner({ [c.codigo]: v })}
+          registrarNuevo={nuevo((v) => poner({ [c.codigo]: [...comoLista(f.datos[c.codigo]), v] }))}
+        />
+      );
+    } else if (c.clase === "si_no") {
       control = (
         <Desplegable id={c.codigo} value={valor === undefined || valor === null ? "" : valor ? "si" : "no"} onChange={(e) => poner({ [c.codigo]: e.target.value === "" ? null : e.target.value === "si" })}>
           <option value="">Elige</option>
@@ -216,81 +292,118 @@ export function PanelFilaEditable({
     }
   };
 
+  // Los bloques del formato, en el orden en que el servidor los declara.
+  const grupos = [...new Set(definicion.campos.map((c) => c.grupo ?? "Otros datos"))];
+  const primero = grupos[0];
+
+  const guardar = () => guardarFila(base, matrizId, fila?.id ?? null, f).then(alCambiar);
+  // Dónde y qué se hace (primer bloque) se queda: el siguiente peligro suele ser de la misma tarea.
+  const contexto = () => {
+    const delContexto = new Set(definicion.campos.filter((c) => (c.grupo ?? "Otros datos") === primero).map((c) => c.codigo));
+    setF((x) => ({ ...vacia(portada, centroDeLaMatriz), centro_trabajo_id: x.centro_trabajo_id, proceso_id: x.proceso_id, area_id: x.area_id, datos: Object.fromEntries(Object.entries(x.datos).filter(([k]) => delContexto.has(k))) }));
+    setVuelta((n) => n + 1);
+  };
+
   return (
+    <>
     <PanelEdicion
+      key={vuelta}
       abierto
-      titulo={fila ? "Editar fila" : "Nueva fila"}
-      descripcion="Se guarda en el borrador; la versión vigente no cambia hasta publicar."
+      ancho="amplio"
+      titulo={fila ? "Editar peligro" : "Registrar un peligro"}
+      descripcion="Cada dato se elige de la lista de la empresa; si no está, se registra ahí mismo. Se guarda en el borrador; la versión vigente no cambia hasta publicar."
       completo={completo(definicion, portada, f)}
       alCerrar={alCerrar}
-      alGuardar={async () => {
-        await guardarFila(base, matrizId, fila?.id ?? null, f);
-        await alCambiar();
-      }}
+      alGuardar={guardar}
       alGuardado={alCerrar}
+      guardarYOtro={fila ? undefined : { texto: "Guardar y agregar otro en este contexto", alGuardar: guardar, alOtro: contexto }}
     >
-      <div className="grid items-start gap-4 sm:grid-cols-2">
-        {lugar("centro", "Centro de trabajo", f.centro_trabajo_id, referencias.centros, (v) => setF((x) => ({ ...x, centro_trabajo_id: v })), centroDeLaMatriz !== null)}
-        {configuracion.agrupacion !== "area" ? lugar("proceso", "Proceso", f.proceso_id ?? "", referencias.procesos, (v) => setF((x) => ({ ...x, proceso_id: v || null }))) : null}
-        {configuracion.agrupacion !== "proceso" ? lugar("area", "Área", String(f.area_id ?? ""), referencias.areas, (v) => setF((x) => ({ ...x, area_id: v ? Number(v) : null }))) : null}
-      </div>
+      <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion as Entradas)} />
 
-      {definicion.campos.map(campo)}
-
-      {referencias.cargos.length ? (
-        <div className="max-h-64 overflow-y-auto rounded-rel-card border border-rel-border p-3">
-          <OpcionesMultiples<string>
-            nombre="cargos"
-            leyenda="Cargos expuestos"
-            ayuda="Salen de los cargos de la empresa. Elige los que realizan esta actividad."
-            valores={f.cargos.map(String)}
-            alCambiar={(v) => setF((x) => ({ ...x, cargos: v.map(Number) }))}
-            opciones={referencias.cargos.map((c) => ({ valor: String(c.id), titulo: c.nombre }))}
-          />
-        </div>
-      ) : (
-        <Aviso tono="info" titulo="Cargos de la empresa">Para elegirlos aquí, créalos en Estructura, pestaña Cargos.</Aviso>
-      )}
-
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold text-rel-dark">Valoración ({metodo.nombre})</h3>
-        <Escalas prefijo="escala" metodo={metodo} valores={f.valoracion} alElegir={ponerEntrada("valoracion")} />
-        <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion as Entradas)} />
-      </section>
-
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold text-rel-dark">Controles por implementar, del más al menos eficaz</h3>
-        {f.controles.map((control, i) => (
-          <Caja key={control.id ?? `nuevo-${i}`} papel="fila" aire="ajustado" className="space-y-3">
-            <Desplegable aria-label={`Tipo del control ${i + 1}`} value={control.jerarquia} onChange={(e) => ponerControl(i, { jerarquia: e.target.value })}>
-              {definicion.jerarquia.map((t) => <option key={t}>{t}</option>)}
-            </Desplegable>
-            <Input aria-label={`Descripción del control ${i + 1}`} placeholder="Qué se va a hacer" maxLength={500} value={control.descripcion} onChange={(e) => ponerControl(i, { descripcion: e.target.value })} />
-            <Input aria-label={`Responsable del control ${i + 1}`} placeholder="Responsable" maxLength={160} value={control.responsable} onChange={(e) => ponerControl(i, { responsable: e.target.value })} />
-            <DatePicker id={`fecha-control-${i}`} label={`Fecha del control ${i + 1}`} value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
-            <Button type="button" variant="relGhost" size="sm" aria-label={`Quitar el control ${i + 1}`} onClick={() => setF((x) => ({ ...x, controles: x.controles.filter((_, n) => n !== i) }))}>
-              <Trash2 aria-hidden="true" />
-              Quitar
-            </Button>
-          </Caja>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {grupos.map((g) => (
+          <Grupo key={g} titulo={g} apoyo={g === primero ? "Se conserva al usar «Guardar y agregar otro»." : undefined}>
+            {g === primero ? (
+              <>
+                {lugar("centro", "Centro de trabajo", f.centro_trabajo_id, referencias.centros, (v) => setF((x) => ({ ...x, centro_trabajo_id: v })), centroDeLaMatriz !== null)}
+                {configuracion.agrupacion !== "area" ? lugar("proceso", "Proceso", f.proceso_id ?? "", referencias.procesos, (v) => setF((x) => ({ ...x, proceso_id: v || null }))) : null}
+                {configuracion.agrupacion !== "proceso" ? lugar("area", "Área", String(f.area_id ?? ""), referencias.areas, (v) => setF((x) => ({ ...x, area_id: v ? Number(v) : null }))) : null}
+              </>
+            ) : null}
+            {definicion.campos.filter((c) => (c.grupo ?? "Otros datos") === g).map(campo)}
+          </Grupo>
         ))}
-        <Button
-          type="button"
-          variant="relOutline"
-          onClick={() => setF((x) => ({ ...x, controles: [...x.controles, { jerarquia: definicion.jerarquia[0], descripcion: "", responsable: "", fecha: null }] }))}
-        >
-          <Plus aria-hidden="true" />
-          Agregar control
-        </Button>
-      </section>
 
-      {configuracion.riesgo_residual ? (
-        <section className="space-y-3" aria-label="Riesgo residual">
-          <h3 className="text-sm font-bold text-rel-dark">Riesgo residual: cómo quedaría con los controles</h3>
-          <Escalas prefijo="residual" metodo={metodo} valores={f.valoracion_residual} alElegir={ponerEntrada("valoracion_residual")} />
-          <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion_residual as Entradas)} residual />
-        </section>
-      ) : null}
+        <Grupo titulo="Personas expuestas">
+          <div className="sm:col-span-2">
+            {referencias.cargos.length ? (
+              <Campo id="cargos-expuestos" etiqueta="Cargos expuestos" ayuda="Salen de los cargos de la empresa.">
+                <SeleccionVarios
+                  id="cargos-expuestos"
+                  etiqueta="Cargos expuestos"
+                  opciones={referencias.cargos.map((c) => c.nombre)}
+                  valores={f.cargos.map((id) => referencias.cargos.find((c) => c.id === id)?.nombre ?? "").filter(Boolean)}
+                  alCambiar={(nombres) => setF((x) => ({ ...x, cargos: nombres.map((n) => referencias.cargos.find((c) => c.nombre === n)!.id) }))}
+                />
+              </Campo>
+            ) : (
+              <Aviso tono="info" titulo="Cargos de la empresa">Para elegirlos aquí, créalos en Estructura, pestaña Cargos.</Aviso>
+            )}
+          </div>
+        </Grupo>
+
+        <Grupo titulo={`Valoración (${metodo.nombre})`} apoyo="El sistema calcula el nivel; no se escribe.">
+          <Escalas prefijo="escala" metodo={metodo} valores={f.valoracion} alElegir={ponerEntrada("valoracion")} />
+        </Grupo>
+
+        <Caja papel="panel" aire="ajustado" className="space-y-3 xl:col-span-2">
+          <div>
+            <h3 className="font-rel-heading text-sm font-black uppercase tracking-wide text-rel-accent-ink">Controles por implementar</h3>
+            <p className="text-xs text-rel-muted">Del más al menos eficaz. Se eligen de la biblioteca de la empresa.</p>
+          </div>
+          {f.controles.map((control, i) => (
+            <Caja key={control.id ?? `nuevo-${i}`} papel="fila" aire="ajustado" className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Desplegable aria-label={`Tipo del control ${i + 1}`} value={control.jerarquia} onChange={(e) => ponerControl(i, { jerarquia: e.target.value })}>
+                {definicion.jerarquia.map((t) => <option key={t}>{t}</option>)}
+              </Desplegable>
+              <Input aria-label={`Descripción del control ${i + 1}`} placeholder="Qué se va a hacer" maxLength={500} value={control.descripcion} onChange={(e) => ponerControl(i, { descripcion: e.target.value })} />
+              <Input aria-label={`Responsable del control ${i + 1}`} placeholder="Responsable" maxLength={160} value={control.responsable} onChange={(e) => ponerControl(i, { responsable: e.target.value })} />
+              <DatePicker id={`fecha-control-${i}`} label={`Fecha del control ${i + 1}`} value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
+              <Button type="button" variant="relGhost" size="sm" aria-label={`Quitar el control ${i + 1}`} onClick={() => setF((x) => ({ ...x, controles: x.controles.filter((_, n) => n !== i) }))}>
+                <Trash2 aria-hidden="true" />
+                Quitar
+              </Button>
+            </Caja>
+          ))}
+          <div className="max-w-md">
+            <Seleccion
+              aria-label="Agregar un control"
+              opciones={(catalogos.control ?? []).map((v) => ({ valor: v, etiqueta: v }))}
+              valor=""
+              alCambiar={(v) => setF((x) => ({ ...x, controles: [...x.controles, { jerarquia: definicion.jerarquia[0], descripcion: v, responsable: "", fecha: null }] }))}
+              placeholder="Agregar un control: busca o registra"
+              registrarNuevo={{
+                etiqueta: "Registrar nuevo control",
+                alElegir: (b) =>
+                  pedirNuevo("control", "Control por implementar", b, (v) =>
+                    setF((x) => ({ ...x, controles: [...x.controles, { jerarquia: definicion.jerarquia[0], descripcion: v, responsable: "", fecha: null }] })),
+                  ),
+              }}
+            />
+          </div>
+        </Caja>
+
+        {configuracion.riesgo_residual ? (
+          <section className="xl:col-span-2" aria-label="Riesgo residual">
+            <Grupo titulo="Riesgo residual: cómo quedaría con los controles">
+              <Escalas prefijo="residual" metodo={metodo} valores={f.valoracion_residual} alElegir={ponerEntrada("valoracion_residual")} />
+              <div className="sm:col-span-2">
+                <ResumenValoracion metodo={metodo} resultado={valorar(metodo, f.valoracion_residual as Entradas)} residual />
+              </div>
+            </Grupo>
+          </section>
+        ) : null}
+      </div>
 
       {fila ? (
         <section className="space-y-2">
@@ -311,6 +424,31 @@ export function PanelFilaEditable({
         </section>
       ) : null}
     </PanelEdicion>
+
+    <DialogoCasa
+      abierto={Boolean(alta)}
+      alCerrar={() => setAlta(null)}
+      antetitulo="Registrar nuevo"
+      titulo={alta?.etiqueta ?? ""}
+      descripcion="Queda en la lista de la empresa para los próximos registros."
+      ancho="sm"
+      acciones={
+        <>
+          <Button type="button" variant="relGhost" onClick={() => setAlta(null)}>Cancelar</Button>
+          <Button type="button" variant="rel" disabled={!alta?.valor.trim()} onClick={() => void registrar()}>Registrar y elegir</Button>
+        </>
+      }
+    >
+      {alta ? (
+        <div className="space-y-3">
+          {errorAlta ? <Aviso titulo="No se registró">{errorAlta}</Aviso> : null}
+          <Campo id="valor-nuevo" etiqueta="Nombre" obligatorio>
+            <Input id="valor-nuevo" autoFocus maxLength={500} value={alta.valor} onChange={(e) => setAlta({ ...alta, valor: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void registrar(); } }} />
+          </Campo>
+        </div>
+      ) : null}
+    </DialogoCasa>
+    </>
   );
 }
 
@@ -355,7 +493,7 @@ export function PanelFilaConsulta({
     }
   };
 
-  const texto = (v: unknown) => (typeof v === "boolean" ? (v ? "Sí" : "No") : String(v));
+  const texto = (v: unknown) => (typeof v === "boolean" ? (v ? "Sí" : "No") : Array.isArray(v) ? v.join(", ") : String(v));
 
   return (
     <PanelLateral abierto alCerrar={alCerrar} titulo={String(fila.datos.descripcion ?? "Fila")} descripcion={definicion.nombre}>

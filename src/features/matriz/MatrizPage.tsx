@@ -35,6 +35,7 @@ import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/Tabla
 
 import { tonoDelNivel } from "./niveles";
 import { PanelFilaConsulta, PanelFilaEditable } from "./PanelFila";
+import { VistaAgrupada } from "./VistaAgrupada";
 import { DialogoPublicar, nombreDelMotivo, PanelComunicacion, PanelConfiguracion, PanelNuevaVersion, PanelParticipantes } from "./PanelesVersion";
 import { ejesDelMapa, nivelesDelCruce } from "./valoracion";
 
@@ -67,6 +68,7 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
   const [proceso, setProceso] = useState("");
   const [nivel, setNivel] = useState("");
   const [celda, setCelda] = useState("");
+  const [lectura, setLectura] = useState<"agrupada" | "lista">("agrupada");
   const [centroNuevo, setCentroNuevo] = useState("");
   // Una respuesta que llegue tarde no puede pisar la que ya se pidió después.
   const turno = useRef(0);
@@ -238,6 +240,9 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
   const sinControl = delAlcance.filter((f) => !f.controles.length).length;
   const pendientes = delAlcance.flatMap((f) => f.controles).filter((c) => !c.ejecucion?.ejecutado).length;
   const enEdicion = detalle.filas.find((f) => f.id === abierta);
+  // El contexto de una fila: lo elegido en el primer bloque del formato (zona, actividad, tarea).
+  const primerBloque = definicion.campos[0]?.grupo ?? null;
+  const contextoCampos = definicion.campos.filter((c) => c.clase === "catalogo" && (c.grupo ?? null) === primerBloque).map((c) => c.codigo);
 
   // Los cargos elegidos de la maestra; si no hay, queda el grupo escrito a mano.
   const nombresDeCargos = (f: FilaMatriz) => {
@@ -508,14 +513,34 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
             </Aviso>
           ) : null}
 
-          <TablaDatos
-            filas={visibles}
-            columnas={columnas}
-            claveFila={(f) => f.id}
-            etiquetaTabla={definicion.nombre}
-            etiquetaElemento="peligros"
-            vacio="Ningún peligro coincide con los filtros."
+          <FiltroChips
+            etiqueta="Cómo ver las filas"
+            valor={lectura}
+            alCambiar={(v) => setLectura(v as "agrupada" | "lista")}
+            opciones={[
+              { valor: "agrupada", etiqueta: "Agrupada por proceso y tarea" },
+              { valor: "lista", etiqueta: "Lista" },
+            ]}
           />
+          {lectura === "agrupada" && visibles.length ? (
+            <VistaAgrupada
+              filas={visibles}
+              grupoDe={(f) => nombreDe(referencias.procesos, f.proceso_id) || nombreDe(referencias.areas, f.area_id)}
+              contextoDe={(f) => contextoCampos.map((c) => f.datos[c]).filter(Boolean).join(" › ")}
+              columnas={columnas.filter((c) => c.clave !== "lugar")}
+              claveFila={(f) => f.id}
+              etiquetaTabla={definicion.nombre}
+            />
+          ) : (
+            <TablaDatos
+              filas={visibles}
+              columnas={columnas}
+              claveFila={(f) => f.id}
+              etiquetaTabla={definicion.nombre}
+              etiquetaElemento="peligros"
+              vacio="Ningún peligro coincide con los filtros."
+            />
+          )}
                 </>
               ) : null}
               {vista === "versiones" ? (

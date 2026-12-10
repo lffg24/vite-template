@@ -28,7 +28,7 @@ export const METODO: Metodo = {
 };
 
 const campo = (codigo: string, etiqueta: string, extra: Partial<DefinicionMatriz["campos"][number]> = {}) => ({
-  codigo, etiqueta, clase: "texto" as const, obligatorio: true, opciones: [], depende_de: null, opciones_por_valor: {}, ...extra,
+  codigo, etiqueta, clase: "texto" as const, obligatorio: true, opciones: [], depende_de: null, opciones_por_valor: {}, grupo: null, ...extra,
 });
 
 export const DEFINICION: DefinicionMatriz = {

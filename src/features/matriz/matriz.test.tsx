@@ -21,6 +21,8 @@ vi.mock("@/services/matrizService", () => ({
   registrarEjecucion: vi.fn(),
   registrarComunicacion: vi.fn(),
   obtenerHistoria: vi.fn(),
+  obtenerCatalogos: vi.fn(),
+  registrarValor: vi.fn(),
 }));
 
 const mock = vi.mocked(servicio);
@@ -66,6 +68,7 @@ describe("matriz valorada", () => {
     mock.obtenerPortada.mockResolvedValue(portada());
     mock.obtenerMatriz.mockResolvedValue(detalle());
     mock.obtenerHistoria.mockResolvedValue([]);
+    mock.obtenerCatalogos.mockResolvedValue({});
     mock.obtenerRevision.mockResolvedValue({ bloqueos: [], advertencias: [] });
     mock.cambiarEstado.mockResolvedValue(undefined);
   });
@@ -174,7 +177,8 @@ describe("matriz valorada", () => {
     mock.guardarFila.mockResolvedValue(undefined);
     abrir();
     fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: /Soldador/ }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "Cargos expuestos" }));
+    fireEvent.click(screen.getByRole("option", { name: "Soldador" }));
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
     await waitFor(() => expect(mock.guardarFila).toHaveBeenCalled());
     expect(mock.guardarFila.mock.calls[0][3].cargos).toEqual([8]);
@@ -187,5 +191,72 @@ describe("matriz valorada", () => {
     abrir();
     expect(await screen.findByText("Operario")).toBeTruthy();
     expect(screen.getByText("Visitantes")).toBeTruthy();
+  });
+  describe("registro por contexto", () => {
+    const conCatalogos = () => {
+      const base = portada();
+      mock.obtenerPortada.mockResolvedValue({
+        ...base,
+        definicion: {
+          ...DEFINICION,
+          campos: [
+            { ...DEFINICION.campos[0], clase: "catalogo", grupo: "Dónde y qué se hace" },
+            { ...DEFINICION.campos[1], grupo: "Peligro" },
+            { ...DEFINICION.campos[2], grupo: "Peligro" },
+            { ...DEFINICION.campos[3], clase: "catalogo", grupo: "Peligro" },
+          ],
+        },
+      });
+      mock.obtenerCatalogos.mockResolvedValue({ actividad: ["Prensar"], descripcion: [], control: [] });
+      mock.obtenerMatriz.mockResolvedValue({ ...detalle(), filas: [] });
+    };
+
+    it("un valor que no está en la lista se registra ahí mismo y queda elegido", async () => {
+      conCatalogos();
+      mock.registrarValor.mockResolvedValue({ valor: "Soldar tuberías" });
+      abrir();
+      fireEvent.click(await screen.findByRole("button", { name: /Nueva fila/ }));
+      fireEvent.click(await screen.findByRole("combobox", { name: /Actividad/ }));
+      fireEvent.change(screen.getByPlaceholderText("Buscar…"), { target: { value: "Soldar tuberías" } });
+      fireEvent.click(screen.getByRole("option", { name: /Registrar nuevo: actividad: «Soldar tuberías»/ }));
+      fireEvent.click(await screen.findByRole("button", { name: "Registrar y elegir" }));
+      await waitFor(() => expect(mock.registrarValor).toHaveBeenCalledWith("/api/m", "actividad", "Soldar tuberías"));
+      expect((await screen.findByRole("combobox", { name: /Actividad/ })).textContent).toContain("Soldar tuberías");
+    });
+
+    it("guardar y agregar otro conserva el contexto y vacía el peligro", async () => {
+      conCatalogos();
+      mock.guardarFila.mockResolvedValue(undefined);
+      abrir();
+      fireEvent.click(await screen.findByRole("button", { name: /Nueva fila/ }));
+      fireEvent.click(await screen.findByRole("combobox", { name: /Actividad/ }));
+      fireEvent.click(screen.getByRole("option", { name: "Prensar" }));
+      fireEvent.change(screen.getByLabelText(/Clasificación/), { target: { value: "Físico" } });
+      fireEvent.change(screen.getByLabelText(/^Tipo/), { target: { value: "Ruido" } });
+      fireEvent.change(screen.getByLabelText("Centro de trabajo", { exact: false }), { target: { value: "c1" } });
+      fireEvent.change(screen.getByLabelText(/^Proceso/), { target: { value: "p1" } });
+      fireEvent.click(screen.getByRole("combobox", { name: /Qué puede pasar/ }));
+      fireEvent.change(screen.getByPlaceholderText("Buscar…"), { target: { value: "Ruido continuo" } });
+      mock.registrarValor.mockResolvedValue({ valor: "Ruido continuo" });
+      fireEvent.click(screen.getByRole("option", { name: /Registrar nuevo/ }));
+      fireEvent.click(await screen.findByRole("button", { name: "Registrar y elegir" }));
+      await waitFor(() => expect(screen.getByRole("button", { name: /Guardar y agregar otro/ }).hasAttribute("disabled")).toBe(false));
+      fireEvent.click(screen.getByRole("button", { name: /Guardar y agregar otro/ }));
+      await waitFor(() => expect(mock.guardarFila).toHaveBeenCalledTimes(1));
+      // El panel sigue abierto, con la actividad y sin el peligro anterior.
+      expect((await screen.findByRole("combobox", { name: /Actividad/ })).textContent).toContain("Prensar");
+      expect(screen.getByRole("combobox", { name: /Qué puede pasar/ }).textContent).not.toContain("Ruido continuo");
+    });
+  });
+
+  it("la matriz se lee agrupada por proceso y contexto, y también en lista", async () => {
+    const base = portada();
+    mock.obtenerPortada.mockResolvedValue({ ...base, definicion: { ...DEFINICION, campos: DEFINICION.campos.map((c, i) => (i === 0 ? { ...c, clase: "catalogo" as const, grupo: "Dónde" } : c)) } });
+    abrir();
+    expect(await screen.findByRole("region", { name: "Prensar" })).toBeTruthy();
+    expect(screen.getAllByText("Producción").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Lista" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Prensar" })).toBeNull());
+    expect(screen.getByText("Ruido de la prensa")).toBeTruthy();
   });
 });

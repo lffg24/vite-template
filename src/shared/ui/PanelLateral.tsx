@@ -25,6 +25,8 @@ const ANCHOS = {
   xl: "max-w-4xl",
   /** Hasta la mitad de la pantalla en escritorio; formularios con espacio para respirar. */
   mitad: "max-w-2xl lg:max-w-[50%]",
+  /** Casi toda la pantalla: registros tipo matriz con muchos campos agrupados. */
+  amplio: "max-w-4xl lg:max-w-[94%]",
 } as const;
 
 export function PanelLateral({
