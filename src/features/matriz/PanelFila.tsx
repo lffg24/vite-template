@@ -117,6 +117,7 @@ const faltantes = (definicion: DefinicionMatriz, portada: PortadaMatriz, f: Cuer
     agrupacion !== "area" && !f.proceso_id && "Proceso",
     agrupacion !== "proceso" && !f.area_id && "Área",
     ...definicion.campos.filter((c) => c.obligatorio && vacioElegido(f.datos[c.codigo])).map((c) => c.etiqueta.replace(/^¿|\?$/g, "")),
+    definicion.exige_cargos && !f.cargos.length && "Cargos expuestos",
     ...f.controles.map((x, i) => !x.descripcion.trim() && `Qué se va a hacer en el control ${i + 1}`),
   ].filter((x): x is string => Boolean(x));
 };
