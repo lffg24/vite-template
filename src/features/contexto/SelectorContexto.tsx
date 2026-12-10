@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { SelectorEmpresa, type OpcionEmpresa } from "@/shared/ui/SelectorEmpresa";
 import { hayCambiosSinGuardar } from "./contextoEventos";
@@ -117,24 +118,20 @@ export function SelectorContexto({ compacto = false }: { compacto?: boolean }) {
         tono="aviso"
         acciones={
           <>
-            <button
-              type="button"
-              onClick={() => setPendiente(null)}
-              className="min-h-[2.75rem] rounded-rel-control border border-rel-border px-4 text-sm font-semibold text-rel-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rel-primary"
-            >
+            <Button type="button" variant="relOutline" onClick={() => setPendiente(null)}>
               Seguir aquí
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="rel"
               onClick={() => {
                 const id = pendiente;
                 setPendiente(null);
                 if (id) void ejecutar(id);
               }}
-              className="min-h-[2.75rem] rounded-rel-control bg-rel-accent px-4 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rel-primary"
             >
               Cambiar y descartar
-            </button>
+            </Button>
           </>
         }
       />

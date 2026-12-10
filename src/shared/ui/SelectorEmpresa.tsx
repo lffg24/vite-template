@@ -27,6 +27,7 @@
 import { useEffect, useState } from "react";
 import { Building2, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -146,33 +147,33 @@ export function SelectorEmpresa({
   );
 
   const disparador = (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       aria-haspopup="dialog"
       aria-expanded={abierto}
       aria-label={compacto ? `Empresa activa: ${activa.nombre}. Cambiar de empresa` : undefined}
       title={compacto ? activa.nombre : undefined}
       disabled={cambiando}
       className={cn(
-        "flex min-h-[2.75rem] w-full items-center rounded-rel-control border border-white/10 bg-white/5 text-left text-white",
-        "transition-colors duration-rel-micro hover:bg-white/10 motion-reduce:transition-none",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rel-sky disabled:opacity-70",
-        compacto ? "justify-center p-1" : "gap-3 px-3 py-2"
+        "h-auto min-h-11 w-full whitespace-normal rounded-rel-control border-white/10 bg-white/5 text-left font-normal text-white",
+        "hover:bg-white/10 hover:text-white",
+        compacto ? "justify-center p-1" : "justify-start gap-3 px-3 py-2"
       )}
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-rel-control bg-rel-sky font-bold text-rel-dark" aria-hidden="true">
-        {cambiando ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : iniciales(activa.nombre)}
+        {cambiando ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : iniciales(activa.nombre)}
       </span>
       {!compacto && (
         <>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs text-slate-300">Empresa activa</span>
+            <span className="block text-xs text-white/70">Empresa activa</span>
             <span className="block truncate text-sm font-semibold">{activa.nombre}</span>
           </span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
+          <ChevronsUpDown className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
         </>
       )}
-    </button>
+    </Button>
   );
 
   if (movil) {
@@ -222,7 +223,7 @@ function FilaEmpresa({
     <CommandItem
       value={opcion.id}
       onSelect={() => alElegir(opcion.id)}
-      className="min-h-[2.75rem] gap-3 rounded-rel-control px-2"
+      className="min-h-11 gap-3 rounded-rel-control px-2"
     >
       <Building2 className="h-4 w-4 shrink-0 text-rel-muted" aria-hidden="true" />
       <span className="min-w-0 flex-1">

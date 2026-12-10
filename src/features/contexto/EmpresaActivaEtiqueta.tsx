@@ -11,7 +11,7 @@ export function EmpresaActivaEtiqueta() {
   const { lista } = useContexto();
   if (!lista?.puede_cambiar) return null;
   return (
-    <span className="ml-auto min-w-0 truncate text-xs font-semibold text-slate-200" title={lista.activo.nombre}>
+    <span className="ml-auto min-w-0 truncate text-xs font-semibold text-white/85" title={lista.activo.nombre}>
       <span className="sr-only">Empresa activa: </span>
       {lista.activo.nombre}
     </span>

@@ -13,7 +13,16 @@ import {
 afterEach(() => fijarEmpresaActiva(null));
 
 describe("a qué peticiones se les afirma la empresa activa", () => {
-  it.each(["/capacitaciones/cursos", "/capacitaciones/contexto", "/hseq/evaluaciones/x", "/hseq"])(
+  it.each([
+    "/capacitaciones/cursos",
+    "/capacitaciones/contexto",
+    "/hseq/evaluaciones/x",
+    "/hseq",
+    "/cx/encuestas",
+    "/sgsst/peligros/matrices",
+    "/documentos",
+    "/estructura/areas",
+  ])(
     "afirma en %s",
     (ruta) => expect(debeAfirmarContexto(ruta)).toBe(true)
   );

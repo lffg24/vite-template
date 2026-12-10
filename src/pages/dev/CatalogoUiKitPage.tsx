@@ -93,6 +93,7 @@ import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
+import { SelectorEmpresa } from "@/shared/ui/SelectorEmpresa";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
@@ -672,6 +673,23 @@ export default function CatalogoUiKitPage() {
                     {t}
                   </Pill>
                 ))}
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="SelectorEmpresa"
+              archivo="shared/ui/SelectorEmpresa.tsx"
+              cuando="Pasar de una empresa a otra dentro de un módulo core. Solo se pinta si hay otra empresa a la que pasar; la lista sale del servidor."
+            >
+              <div className="max-w-xs rounded-rel-card bg-rel-dark p-4">
+                <SelectorEmpresa
+                  activa={{ id: "a", nombre: "Aeropuertos del Oriente" }}
+                  opciones={[
+                    { id: "a", nombre: "Aeropuertos del Oriente", esPropia: true, modulos: ["CX", "SG_SST"] },
+                    { id: "b", nombre: "Logística Andina", esPropia: false, modulos: ["SG_SST"] },
+                    { id: "c", nombre: "Frutas del Llano", esPropia: false, modulos: ["CAPACITACIONES"] },
+                  ]}
+                  alElegir={() => undefined}
+                />
               </div>
             </Pieza>
             <Pieza

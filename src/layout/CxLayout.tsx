@@ -2,9 +2,22 @@ import { Outlet } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import { useEffectiveNavigation } from "@/features/navigation/useEffectiveNavigation";
+import { AvisoContexto } from "@/features/contexto/AvisoContexto";
+import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
+import { PorEmpresaActiva } from "@/features/contexto/PorEmpresaActiva";
+import { ProveedorContexto } from "@/features/contexto/ProveedorContexto";
+import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
 
 export default function CxLayout() {
+  return (
+    <ProveedorContexto>
+      <Shell />
+    </ProveedorContexto>
+  );
+}
+
+function Shell() {
   const { user } = useAuth();
   const menu = useEffectiveNavigation();
   const nombre = user?.nombre?.trim() || user?.email || "Usuario ABRIL360";
@@ -21,11 +34,16 @@ export default function CxLayout() {
         brandTitle="ABRIL360" brandSubtitle="Experiencia del cliente"
         avatarText={iniciales || "CX"} userTitle={nombre}
         userSubtitle="Gestión de experiencia" navLabel="Navegación de Experiencia del cliente"
+        renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
+        barraMovil={<EmpresaActivaEtiqueta />}
       />
       <main id="contenido-cx" className="min-w-0 flex-1 p-4 sm:p-6">
-        <TransicionDePagina>
-          <Outlet />
-        </TransicionDePagina>
+        <AvisoContexto />
+        <PorEmpresaActiva>
+          <TransicionDePagina>
+            <Outlet />
+          </TransicionDePagina>
+        </PorEmpresaActiva>
       </main>
     </div>
   );

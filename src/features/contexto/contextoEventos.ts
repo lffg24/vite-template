@@ -29,7 +29,14 @@ export function leerEmpresaActiva(): string | null {
  * rutas `/acceso/contexto*` también quedan fuera: cambiar o listar desde una
  * pestaña desactualizada es justo lo que debe poder hacerse para repararla.
  */
-const PREFIJOS_CON_ASERCION = ["/capacitaciones", "/hseq"];
+const PREFIJOS_CON_ASERCION = [
+  "/capacitaciones",
+  "/hseq",
+  "/cx",
+  "/sgsst",
+  "/documentos",
+  "/estructura",
+];
 
 export function debeAfirmarContexto(url: string | undefined): boolean {
   if (!url) return false;
