@@ -52,7 +52,7 @@ describe("EstructuraPage", () => {
     const panel = await screen.findByRole("dialog");
     fireEvent.change(within(panel).getByRole("textbox", { name: /Nombre/ }), { target: { value: "Operario" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Guardar" }));
-    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("cargos", null, { nombre: "Operario", detalle: null }));
+    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("cargos", null, { nombre: "Operario", detalle: null, area_id: null }));
     expect(mock.listarMaestra).toHaveBeenCalledWith("cargos", expect.anything());
   });
 

@@ -119,7 +119,7 @@ export const ubicarArea = (areaId: number, datos: { centro_trabajo_id: string | 
 
 // Cargos y áreas: maestras de la plataforma que el módulo gestiona con su propio permiso.
 export type TipoMaestra = "cargos" | "areas";
-export type Maestra = { id: number; nombre: string; detalle: string | null; activo: boolean };
+export type Maestra = { id: number; nombre: string; detalle: string | null; activo: boolean; area_id?: number | null };
 
 export const listarMaestra = (tipo: TipoMaestra, filtros: { buscar?: string; activo?: boolean | null; cursor?: number | null } = {}) =>
   pedir(
@@ -129,7 +129,7 @@ export const listarMaestra = (tipo: TipoMaestra, filtros: { buscar?: string; act
     tipo === "cargos" ? "No pudimos cargar los cargos." : "No pudimos cargar las áreas.",
   );
 
-export function guardarMaestra(tipo: TipoMaestra, id: number | null, datos: { nombre: string; detalle: string | null }) {
+export function guardarMaestra(tipo: TipoMaestra, id: number | null, datos: { nombre: string; detalle: string | null; area_id?: number | null }) {
   const que = tipo === "cargos" ? "el cargo" : "el área";
   if (id === null) return pedir(api.post<Maestra>(`${BASE}/maestras/${tipo}`, datos), `No pudimos crear ${que}.`);
   return pedir(api.put<Maestra>(`${BASE}/maestras/${tipo}/${id}`, datos), `No pudimos guardar ${que}.`);
