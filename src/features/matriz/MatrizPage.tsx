@@ -3,7 +3,7 @@
 // Es del CORE: cada módulo la monta con su ruta del API; las columnas, el método
 // y los controles llegan en la definición.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { History, LayoutDashboard, Plus, Rows3, Settings2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,8 @@ const VISTAS: readonly Vista[] = ["resumen", "matriz", "versiones"];
 
 type Panel = "" | "configuracion" | "version" | "participantes" | "comunicacion" | "nueva";
 
-export default function MatrizPage({ base, antetitulo }: { base: string; antetitulo: string }) {
+export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: string; antetitulo: string; /** Dónde se registran los centros de trabajo, si la matriz los necesita. */ rutaCentros?: string }) {
+  const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const [portada, setPortada] = useState<PortadaMatriz | null>(null);
   const [detalle, setDetalle] = useState<DetalleMatriz | null>(null);
@@ -137,6 +138,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
       titulo={portada?.definicion.nombre ?? "Matriz"}
       descripcion="Qué puede hacer daño, qué tan grave es y qué se está haciendo."
       icono={ShieldAlert}
+      illustration="sgsstMatrizPeligros"
       accion={
         portada?.permisos.configurar ? (
           <Button type="button" variant="relOutline" onClick={() => setPanel("configuracion")}>
@@ -190,14 +192,22 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
         {cabecera}
         {errorAccion ? <Aviso titulo="No se pudo">{errorAccion}</Aviso> : null}
         <EstadoVacio
-          escena="ninguna"
+          escena="sgsstMatrizPeligros"
           titulo="Todavía no hay matriz"
           descripcion={
             referencias.centros.length
               ? "Créala para empezar a identificar los peligros."
-              : "Primero registra al menos un centro de trabajo en Estructura."
+              : "Primero registra al menos un centro de trabajo en Estructura; la matriz se crea por centro."
           }
-          accion={permisos.elaborar && referencias.centros.length ? alta : undefined}
+          accion={
+            permisos.elaborar && referencias.centros.length ? (
+              alta
+            ) : !referencias.centros.length && rutaCentros ? (
+              <Button type="button" variant="rel" onClick={() => navegar(rutaCentros)}>
+                Ir a Centros de trabajo
+              </Button>
+            ) : undefined
+          }
         />
         {panelDeConfiguracion}
       </div>
@@ -543,7 +553,7 @@ export default function MatrizPage({ base, antetitulo }: { base: string; antetit
           </Pestanas>
         </>
       ) : (
-        <EstadoVacio escena="ninguna" titulo="La matriz no tiene filas" descripcion={editable ? "Agrega el primer peligro con «Nueva fila»." : "No hay nada que consultar en esta versión."} />
+        <EstadoVacio escena="sgsstMatrizPeligros" titulo="La matriz no tiene filas" descripcion={editable ? "Agrega el primer peligro con «Nueva fila»." : "No hay nada que consultar en esta versión."} />
       )}
 
       {editable && (panel === "nueva" || enEdicion) ? (

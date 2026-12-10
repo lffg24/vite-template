@@ -58,6 +58,8 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
   const anioPedido = Number(params.get("anio")) || undefined;
   const [mapa, setMapa] = useState<MapaCumplimiento | null>(null);
   const [error, setError] = useState("");
+  // Un solo desplegable abierto a la vez y todos cerrados al entrar: la pantalla no se alarga.
+  const [seccionAbierta, setSeccionAbierta] = useState("");
   const [errorMarca, setErrorMarca] = useState("");
   const [guardando, setGuardando] = useState("");
   const [abierto, setAbierto] = useState("");
@@ -109,6 +111,7 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
     <PageHeader
       antetitulo={mapa?.nombre ?? "Cumplimiento"}
       titulo="Mapa del sistema"
+      illustration="sgsstPanel"
       descripcion="Definiciones, políticas y designaciones las marca quien responde por el sistema. Lo demás se gestiona en su pantalla."
       icono={IconoMapa}
     />
@@ -204,6 +207,8 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
               <SeccionPlegable
                 key={`${fase}-${componente}`}
                 titulo={componente}
+                abierta={seccionAbierta === `${fase}-${componente}`}
+                alAlternar={(abierta) => setSeccionAbierta(abierta ? `${fase}-${componente}` : "")}
                 estado={
                   r.total ? (
                     <Pill tono={r.resueltos === r.total ? "exito" : "neutro"}>

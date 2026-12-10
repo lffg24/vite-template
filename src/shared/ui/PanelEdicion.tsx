@@ -7,7 +7,7 @@
 // La pantalla solo pone los campos, dice cuándo están completos y cómo se
 // guarda; el error se muestra junto a los campos y lo escrito se conserva.
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -23,6 +23,7 @@ export function PanelEdicion({
   alGuardado,
   completo,
   textoGuardar = "Guardar",
+  ancho,
   children,
 }: {
   abierto: boolean;
@@ -35,6 +36,7 @@ export function PanelEdicion({
   completo: boolean;
   /** Qué hace el botón, si «Guardar» no lo dice: «Crear borrador». */
   textoGuardar?: string;
+  ancho?: ComponentProps<typeof PanelLateral>["ancho"];
   children: ReactNode;
 }) {
   const [guardando, setGuardando] = useState(false);
@@ -60,6 +62,7 @@ export function PanelEdicion({
       abierto={abierto}
       alCerrar={() => !guardando && alCerrar()}
       titulo={titulo}
+      ancho={ancho}
       descripcion={descripcion}
       alEnviar={(e) => void enviar(e)}
       acciones={
