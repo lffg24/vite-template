@@ -15,6 +15,12 @@ vi.mock("@/features/navigation/useEffectiveNavigation", () => ({
   useEffectiveNavigation: () => ({ items: [], loading: false, error: null, retry: vi.fn() }),
 }));
 vi.mock("@/features/navigation/components/RoleSidebar", () => ({ default: () => null }));
+vi.mock("@/features/contexto/ProveedorContexto", () => ({
+  ProveedorContexto: ({ children }: { children: ReactNode }) => children,
+  useContexto: () => ({ epoch: 0 }),
+}));
+vi.mock("@/features/contexto/AvisoContexto", () => ({ AvisoContexto: () => null }));
+vi.mock("@/features/contexto/SelectorContexto", () => ({ SelectorContexto: () => null }));
 
 function mostrar(ruta: string) {
   render(<MemoryRouter initialEntries={[ruta]}><Routes>
