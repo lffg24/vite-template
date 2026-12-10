@@ -103,6 +103,17 @@ test("contacto habilitado exige identificación y autorización antes del envío
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   await page.getByLabel(/^Nombre/).fill("Persona de prueba");
   await page.getByLabel(/^Correo electrónico/).fill("persona@example.test");
+  const politica = page.getByRole("link", { name: /leer la política de tratamiento de datos/i });
+  await expect(politica).toHaveAttribute("href", "https://www.relconsilium.com/politica-tratamiento-de-datos");
+  await page.context().route("https://www.relconsilium.com/politica-tratamiento-de-datos", ruta => ruta.fulfill({ contentType: "text/html; charset=utf-8", body: "<h1>Política institucional — prueba de navegación</h1>" }));
+  const [ventanaPolitica] = await Promise.all([page.waitForEvent("popup"), politica.click()]);
+  await expect(ventanaPolitica.getByRole("heading", { name: "Política institucional — prueba de navegación" })).toBeVisible();
+  await ventanaPolitica.close();
+  await expect(page.getByLabel(/^Nombre/)).toHaveValue("Persona de prueba");
+  await expect(page.getByLabel(/^Correo electrónico/)).toHaveValue("persona@example.test");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByText("Leer la autorización de esta encuesta").click();
+  await expect(page.getByText("Autorización de prueba para este recorrido.")).toBeVisible();
   await page.getByRole("button", { name: "Enviar con mis datos" }).click();
   await expect(page.getByRole("alert")).toContainText("autorización");
   expect(envios).toHaveLength(0);

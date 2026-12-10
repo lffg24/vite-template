@@ -12,6 +12,7 @@ import { Caja } from "@/shared/ui/Caja";
 import { Casilla } from "@/shared/ui/Casilla";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { POLITICA_TRATAMIENTO_DATOS_URL } from "@/lib/enlacesInstitucionales";
 import {
   abrirCalificacion,
   enviarCalificacion,
@@ -298,8 +299,13 @@ export default function CalificacionPublicaPage() {
               <Casilla className="mt-4" marcada={consiente} deshabilitada={fase === "enviando"}
                 alCambiar={(marcada) => { setConsiente(marcada); setErrorContacto(""); }}
                 etiqueta={<>Autorizo el tratamiento de mis datos personales según la política de tratamiento de datos. <span className="text-rel-danger" aria-label="obligatorio">*</span></>} />
+              <Button asChild variant="relOutline" className="mt-3 h-auto min-h-11 w-full whitespace-normal text-left">
+                <a href={POLITICA_TRATAMIENTO_DATOS_URL} target="_blank" rel="noopener noreferrer">
+                  Leer la política de tratamiento de datos<span className="sr-only"> (se abre en una nueva pestaña)</span>
+                </a>
+              </Button>
               <Caja como="details" tono="hundida" className="mt-3">
-                <summary className="cursor-pointer text-sm font-semibold text-rel-primary">Leer la política de tratamiento de datos</summary>
+                <summary className="cursor-pointer text-sm font-semibold text-rel-primary">Leer la autorización de esta encuesta</summary>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-rel-muted">{autorizacion.contenido}</p>
               </Caja>
             </div>
