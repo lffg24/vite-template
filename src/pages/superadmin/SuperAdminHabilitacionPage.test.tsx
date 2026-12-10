@@ -68,6 +68,19 @@ function estadoCx(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabilitacio
   });
 }
 
+function estadoGestion(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabilitacion {
+  return estado({
+    modulo: "GESTION",
+    banderas: [{
+      clave: "gestion.proyectos",
+      nombre: "Proyectos y tareas",
+      para_que: "Gestionar espacios de trabajo y proyectos de esta empresa.",
+      efectiva: false,
+    }],
+    ...over,
+  });
+}
+
 async function elegirEmpresa() {
   render(
     <MemoryRouter>
@@ -89,7 +102,7 @@ beforeEach(() => {
     page_size: 20,
   });
   vi.mocked(obtenerHabilitacion).mockImplementation(async (_id, modulo) =>
-    modulo === "CX" ? estadoCx() : estado()
+    modulo === "CX" ? estadoCx() : modulo === "GESTION" ? estadoGestion() : estado()
   );
   vi.mocked(obtenerHabilitacionPlataforma).mockImplementation(async (modulo) => ({
     modulo,
@@ -282,6 +295,26 @@ describe("Habilitar módulos", () => {
     expect(screen.queryByText("Catálogo global de Capacitación")).toBeNull();
     expect(screen.getAllByRole("button", { name: /satisfacción del cliente/i })
       .some((button) => button.getAttribute("aria-pressed") === "true")).toBe(true);
+  });
+
+  it("habilita Gestión con su bandera empresarial y sin tratarla como captura pública", async () => {
+    await elegirEmpresa();
+    fireEvent.click(screen.getByRole("button", { name: /gestión de proyectos/i }));
+
+    const bandera = await screen.findByLabelText("Proyectos y tareas para Constructora del Norte");
+    expect(obtenerHabilitacion).toHaveBeenCalledWith("e1", "GESTION");
+    expect(obtenerHabilitacionPlataforma).toHaveBeenCalledWith("GESTION");
+    expect(screen.getByText("Gestión de proyectos encendida")).toBeInTheDocument();
+    expect(screen.getByText(/Los espacios y proyectos permanecen cerrados/)).toBeInTheDocument();
+    expect(screen.queryByText("Protección pública configurada")).toBeNull();
+    expect(screen.queryByText("Configuración global del catálogo")).toBeNull();
+
+    fireEvent.click(bandera);
+    await vi.waitFor(() => expect(cambiarBandera).toHaveBeenCalledWith("e1", {
+      modulo: "GESTION", clave: "gestion.proyectos", habilitado: true,
+    }));
+    expect(cambiarBanderaGlobal).not.toHaveBeenCalled();
+    expect(crearContrato).not.toHaveBeenCalled();
   });
 
   it("expone la protección configurada sin afirmar que el contrato está vigente", async () => {

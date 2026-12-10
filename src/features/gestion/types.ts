@@ -1,0 +1,91 @@
+export type Pagina<T> = { items: T[]; siguiente: number | null };
+
+export type EspacioGestion = {
+  id: string;
+  nombre: string;
+  estado: string;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export type ProyectoGestion = {
+  id: string;
+  espacio_id: string;
+  clave: string;
+  nombre: string;
+  descripcion: string | null;
+  estado: string;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export type IssueGestion = {
+  id: string;
+  clave: string;
+  numero: number;
+  tipo_codigo: string;
+  tipo_nombre: string;
+  estado_codigo: string;
+  estado_nombre: string;
+  estado_categoria: "POR_HACER" | "EN_CURSO" | "HECHO" | string;
+  padre_issue_id: string | null;
+  titulo: string;
+  descripcion: string | null;
+  prioridad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+  asignado_a: number | null;
+  campos: Record<string, unknown>;
+  orden: string;
+  version: number;
+  estado_registro: string;
+  creado_por: number;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export type DefinicionGestion = {
+  profundidad_maxima: number;
+  tipos: Array<{ codigo: string; nombre: string; es_subtarea: boolean; archivado: boolean; orden: number }>;
+  jerarquia: Array<{ padre: string; hijo: string }>;
+  campos: CampoConfiguradoGestion[];
+  flujos: Array<{
+    tipo: string;
+    estados: Array<{ codigo: string; nombre: string; categoria: "POR_HACER" | "EN_CURSO" | "HECHO"; inicial: boolean; archivado: boolean; orden: number }>;
+    transiciones: Array<{ desde: string; hacia: string; condiciones: Partial<Record<"campo_requerido" | "comentario_requerido" | "responsable_asignado", boolean>> }>;
+    permite_cerrar_con_hijos?: boolean;
+  }>;
+};
+
+export type CampoConfiguradoGestion = {
+  codigo: string;
+  tipo: "booleano" | "fecha" | "numero" | "seleccion" | "seleccion_multiple" | "texto" | "texto_largo" | "evidencia";
+  etiqueta: string;
+  opciones?: string[] | null;
+  archivado: boolean;
+  orden: number;
+  asignaciones: Array<{ tipo: string; requerido: boolean; orden: number }>;
+};
+
+export type ConfiguracionGestion = { version: number; definicion: DefinicionGestion };
+export type RolProyectoGestion = "ADMIN_PROYECTO" | "MIEMBRO" | "OBSERVADOR";
+export type MiembroGestion = { usuario_id: number; rol: RolProyectoGestion; creado_en: string; nombre: string };
+export type CandidatoMiembroGestion = { usuario_id: number; nombre: string; email: string | null };
+
+export type ComentarioGestion = {
+  id: string;
+  autor_id: number;
+  nombre: string | null;
+  contenido: string;
+  version: number;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export type EventoGestion = {
+  id: string;
+  tipo: string;
+  actor_id: number;
+  nombre: string | null;
+  anterior: Record<string, unknown> | null;
+  nuevo: Record<string, unknown> | null;
+  creado_en: string;
+};

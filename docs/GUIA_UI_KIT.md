@@ -99,6 +99,15 @@ Antes de construir uno, lee la skill `abril360-reportes-dashboards`: fija el
 orden de lectura, los estados obligatorios y qué no se hace. Las gráficas salen
 de `shared/ui/reporte`; una pantalla no dibuja las suyas.
 
+### Actividad asíncrona en `VistaTareas`
+
+Cuando el detalle necesita cargar actividad al abrirse, usa
+`alCambiarTareaAbierta(id)`: recibe el ID de la tarea seleccionada y `null` al
+cerrar el panel. La pantalla consumidora controla cancelación, carga y errores;
+la pieza muestra `actividad`, `cargandoActividad` y `actividadAccion` dentro de
+la pestaña compartida. No cargues datos desde `detalle`, porque esa función se
+ejecuta durante el render.
+
 ## 4. Cómo se añade una pieza nueva
 
 1. **Confirma que el hueco es real.** Busca en el catálogo y en `shared/ui`. Si

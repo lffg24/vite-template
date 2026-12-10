@@ -7,8 +7,12 @@ export interface Persona { id: number; nombre: string; email: string | null; est
 export interface Empresa { id: string; nombre: string }
 export interface CambioRol { rol_id: number | null; version: number; nombre: string; permisos: string[]; huella?: string }
 export interface CambioAsignacion { rol_id: number; usuario_id: number; empresa_id: string; activo: boolean; valido_desde: string | null; valido_hasta: string | null; huella?: string }
+export interface CambioAsignacionPlataforma { rol_id: number; usuario_id: number; activo: boolean; valido_desde: string | null; valido_hasta: string | null; huella?: string }
 export interface VistaRol { huella: string; antes: { nombre: string; permisos: string[]; version: number } | null; despues: { nombre: string; permisos: string[]; version: number }; afectados: { id: number }[]; agregados: string[]; retirados: string[] }
 export interface VistaAsignacion { huella: string; antes: { activo: boolean; valido_desde: string | null; valido_hasta: string | null } | null; despues: CambioAsignacion }
+export interface AsignacionPlataforma { id: number; role_id: number; nombre: string; activo: boolean; vigente: boolean; valido_desde: string | null; valido_hasta: string | null }
+export interface VistaAsignacionPlataforma { huella: string; antes: { id: number; activo: boolean; valido_desde: string | null; valido_hasta: string | null } | null; despues: CambioAsignacionPlataforma }
+export interface ExplicacionPlataforma { decisiones: (Capacidad & { permitido: boolean; motivo: string })[]; asignaciones: AsignacionPlataforma[] }
 export interface Asignacion { id: number; role_id: number; nombre: string; modulo: string; activo: boolean; vigente: boolean; valido_desde: string | null; valido_hasta: string | null }
 export interface Explicacion { decisiones: (Capacidad & { permitido: boolean; motivo: string })[]; asignaciones: Asignacion[]; roles_globales: { codigo: string; nombre: string }[]; evaluado_en: string }
 export interface Evento { id: number; evento: string; actor_ref: string; creado_en: string; correlation_id: string; payload: Record<string, unknown> }
@@ -40,9 +44,12 @@ export const accesoService = {
   crearMembresia: (id: number, empresa_id: string) => consultar<{ usuario_id: number; empresa_id: string }>(`/usuarios/${id}/membresias`, { empresa_id }),
   empresas: (id: number) => consultar<{ items: Empresa[] }>(`/usuarios/${id}/empresas`),
   explicacion: (id: number, empresa: string) => consultar<Explicacion>(`/explicacion?usuario_id=${id}&empresa_id=${encodeURIComponent(empresa)}`),
+  explicacionPlataforma: (id: number) => consultar<ExplicacionPlataforma>(`/explicacion-plataforma?usuario_id=${id}`),
   previewRol: (datos: CambioRol) => consultar<VistaRol>("/roles/vista-previa", datos),
   guardarRol: (datos: CambioRol) => consultar<{ id: number; version: number }>("/roles/guardar", datos),
   previewAsignacion: (datos: CambioAsignacion) => consultar<VistaAsignacion>("/asignaciones/vista-previa", datos),
   guardarAsignacion: (datos: CambioAsignacion) => consultar<{ ok: boolean }>("/asignaciones/guardar", datos),
+  previewAsignacionPlataforma: (datos: CambioAsignacionPlataforma) => consultar<VistaAsignacionPlataforma>("/plataforma/asignaciones/vista-previa", datos),
+  guardarAsignacionPlataforma: (datos: CambioAsignacionPlataforma) => consultar<{ ok: boolean }>("/plataforma/asignaciones/guardar", datos),
   historial: (pagina = 1) => consultar<Pagina<Evento>>(`/historial?pagina=${pagina}`),
 };
