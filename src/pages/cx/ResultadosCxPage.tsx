@@ -1,4 +1,4 @@
-// Resultados CX: cuatro vistas sobre los mismos filtros. El estado vive en la
+// Resultados CX: vistas sobre los mismos filtros. El estado vive en la
 // URL y las piezas de reporte salen de `shared/ui/reporte`.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -10,6 +10,7 @@ import { MetodoResultados } from "@/features/cx/resultados/MetodoResultados";
 import { VistaComparativos } from "@/features/cx/resultados/VistaComparativos";
 import { VistaDatos } from "@/features/cx/resultados/VistaDatos";
 import { VistaFactores } from "@/features/cx/resultados/VistaFactores";
+import { VistaComentarios } from "@/features/cx/resultados/VistaComentarios";
 import { VistaResumen } from "@/features/cx/resultados/VistaResumen";
 import {
   CLAVES_DE_FILTRO, FILTROS_ID, filtrosDesdeUrl, N_MINIMO_POR_OMISION, PERIODOS, type ClaveFiltroId,
@@ -32,6 +33,7 @@ const VISTAS = [
   { id: "resumen", nombre: "Resumen", icono: LayoutDashboard },
   { id: "factores", nombre: "Factores", icono: SlidersHorizontal },
   { id: "comparativos", nombre: "Comparativos", icono: ListTree },
+  { id: "comentarios", nombre: "Voz del cliente", icono: Table2 },
   { id: "datos", nombre: "Datos y trazabilidad", icono: Table2 },
 ] as const;
 type Vista = (typeof VISTAS)[number]["id"];
@@ -300,6 +302,8 @@ export default function ResultadosCxPage() {
                     alCambiar={cambiar}
                     alFiltrar={(dimension, id) => cambiar({ [`${dimension}_id`]: id, vista: undefined })}
                   />
+                ) : vista === "comentarios" ? (
+                  <VistaComentarios key={clave} filtros={filtros} />
                 ) : (
                   <VistaDatos datos={datos} />
                 )}

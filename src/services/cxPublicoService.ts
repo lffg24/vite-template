@@ -28,15 +28,17 @@ export interface ContactoSolicitado {
   autorizacion: AutorizacionCalificacion;
 }
 
+export type PreguntaTextoPublica = { id: string; enunciado: string; max_caracteres: number; retencion_dias: number };
+
 export interface FormularioCalificacion {
   titulo: string;
   version: number;
   presentacion: string;
   preguntas: PreguntaCalificacion[];
-  /** `null` = encuesta anónima. Llega `null` también cuando la versión pide
-   *  contacto pero su texto de autorización dejó de ser utilizable: ahí el
-   *  formulario degrada a anónimo en vez de dejar de funcionar. */
+  /** `null` significa que la versión no pide contacto. Si lo pide y falta
+   *  autorización utilizable, la captura falla cerrada. */
   contacto: ContactoSolicitado | null;
+  pregunta_texto?: PreguntaTextoPublica | null;
 }
 
 export interface ContactoCalificacion {
@@ -76,9 +78,9 @@ export async function enviarCalificacion(
     presentacion: string;
     idempotency_key: string;
     respuestas: Array<{ item_id: string; valor: number }>;
-    /** Omitirlo es siempre válido: la calificación anónima se puede enviar
-     *  incluso en una encuesta que pide contacto. */
+    /** Obligatorio en servidor cuando la versión presentada pide contacto. */
     contacto?: ContactoCalificacion | null;
+    comentario?: { pregunta_id: string; texto: string } | null;
   },
 ): Promise<EnvioCalificacion> {
   const { data } = await publico.post<EnvioCalificacion>(

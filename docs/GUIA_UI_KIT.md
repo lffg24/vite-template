@@ -39,6 +39,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Volver a la pantalla superior | `BotonVolver` antes de `PageHeader`, sin margen negativo | `shared/ui/BotonVolver.tsx` |
 | Un botón | `Button` (variantes `rel`, `relOutline`) | `components/ui/button.tsx` |
 | La acción principal de móvil | `BotonAccion` + `BarraAccionesMovil` | `shared/ui/BotonAccion.tsx` |
+| Texto multilínea con límite Unicode y contador accesible | `CampoTexto` | `shared/ui/CampoTexto.tsx` |
 | Un dato de una línea | `Campo` + `Input` | `shared/ui/Campo.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
 | Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |

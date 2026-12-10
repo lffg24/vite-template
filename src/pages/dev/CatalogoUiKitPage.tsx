@@ -80,6 +80,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { DialogoConfirmacion, type TonoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
+import { CampoTexto } from "@/shared/ui/CampoTexto";
 import { EntradaClave } from "@/shared/ui/EntradaClave";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { Esqueleto, EsqueletoTexto } from "@/shared/ui/Esqueleto";
@@ -549,6 +550,10 @@ export default function CatalogoUiKitPage() {
                   <Input defaultValue="maria@" />
                 </Campo>
               </div>
+            </Pieza>
+            <Pieza nombre="CampoTexto" archivo="shared/ui/CampoTexto.tsx"
+              cuando="Texto multilínea con ayuda, contador Unicode y límite accesible.">
+              <MuestraCampoTexto />
             </Pieza>
             <Pieza
               nombre="Desplegable · DatePicker · EntradaClave"
@@ -1342,4 +1347,9 @@ export default function CatalogoUiKitPage() {
       </div>
     </div>
   );
+}
+
+function MuestraCampoTexto() {
+  const [texto, setTexto] = useState("");
+  return <CampoTexto id="kit-texto-libre" etiqueta="Comentario opcional" valor={texto} alCambiar={setTexto} maxCaracteres={1000} ayuda="Texto con contador y límite accesible." />;
 }

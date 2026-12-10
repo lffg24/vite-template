@@ -29,12 +29,13 @@ export default function CalificacionPublicaPage() {
   const { token = "" } = useParams<{ token: string }>();
   const [fase, setFase] = useState<Fase>("cargando");
   const [formulario, setFormulario] = useState<FormularioCalificacion | null>(null);
+  const [comentario, setComentario] = useState("");
   const [indice, setIndice] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [errorPregunta, setErrorPregunta] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState(false);
   // El paso de contacto va DESPUÉS de la última pregunta: la calificación es
-  // lo que se vino a dar, y los datos personales son un añadido voluntario.
+  // lo que se vino a dar. Si la versión pide contacto, este paso es requerido.
   const [enContacto, setEnContacto] = useState(false);
   const [datos, setDatos] = useState(SIN_DATOS);
   // Arranca en falso y sin premarcar: el consentimiento se otorga, no se
@@ -90,6 +91,7 @@ export default function CalificacionPublicaPage() {
       setFormulario(datos);
       setIndice(0);
       setRespuestas({});
+      setComentario("");
       setEnContacto(false);
       setDatos(SIN_DATOS);
       setConsiente(false);
@@ -109,11 +111,13 @@ export default function CalificacionPublicaPage() {
   }, [cargar]);
 
   const pregunta = formulario?.preguntas[indice];
-  const total = formulario?.preguntas.length ?? 0;
+  const total = (formulario?.preguntas.length ?? 0) + (formulario?.pregunta_texto ? 1 : 0);
+  const enTexto = Boolean(formulario?.pregunta_texto && indice === formulario.preguntas.length);
 
   async function continuar() {
-    if (!formulario || !pregunta || fase === "enviando") return;
-    if (pregunta.obligatorio && respuestas[pregunta.id] === undefined) {
+    if (!formulario || (!pregunta && !enTexto) || fase === "enviando") return;
+    if (enTexto && Array.from(comentario).length > formulario.pregunta_texto!.max_caracteres) return;
+    if (pregunta?.obligatorio && respuestas[pregunta.id] === undefined) {
       setErrorPregunta(true);
       return;
     }
@@ -147,8 +151,8 @@ export default function CalificacionPublicaPage() {
     }, 420);
   }
 
-  /** Envía la calificación. `contacto` a `null` es el camino anónimo, y está
-   *  disponible siempre: negar los datos no puede costar la calificación. */
+  /** Envía según la configuración publicada: solo una versión sin contacto
+   *  admite datos a null. El comentario sigue siendo opcional en ambas. */
   async function enviar(contacto: ContactoCalificacion | null) {
     if (!formulario || fase === "enviando") return;
     const valores = formulario.preguntas
@@ -165,7 +169,7 @@ export default function CalificacionPublicaPage() {
     // El contacto NO entra en la huella: la clave identifica un intento de
     // calificación, y meterlo aquí haría que reenviar con el correo corregido
     // creara un envío nuevo, contando dos veces la misma opinión.
-    const huella = JSON.stringify([formulario.presentacion, valores]);
+    const huella = JSON.stringify([formulario.presentacion, valores, comentario]);
     if (intento.current?.huella !== huella) intento.current = { huella, clave: crypto.randomUUID() };
     setErrorEnvio(false);
     setErrorContacto("");
@@ -175,6 +179,7 @@ export default function CalificacionPublicaPage() {
         presentacion: formulario.presentacion,
         idempotency_key: intento.current.clave,
         respuestas: valores,
+        comentario: formulario.pregunta_texto ? { pregunta_id: formulario.pregunta_texto.id, texto: comentario } : null,
         contacto,
       });
       setFase("confirmada");
@@ -186,7 +191,7 @@ export default function CalificacionPublicaPage() {
         setFase("caducada");
       } else if (fallo.status === 404) {
         setFase("no_disponible");
-      } else if (fallo.motivo === "contacto_invalido" || fallo.motivo === "respuesta_invalida") {
+      } else if ((fallo.motivo === "contacto_invalido" || fallo.motivo === "comentario_invalido") || fallo.motivo === "respuesta_invalida") {
         // Rechazos que la persona puede corregir: se queda donde está, con el
         // mensaje del servidor y sus datos intactos.
         setErrorContacto(fallo.mensaje || "Revisa los datos antes de enviar.");
@@ -332,8 +337,8 @@ export default function CalificacionPublicaPage() {
     );
   }
 
-  if (!formulario || !pregunta) return null;
-  return <VistaPreguntasCalificacion formulario={formulario} indice={indice} respuestas={respuestas}
+  if (!formulario || (!pregunta && !enTexto)) return null;
+  return <VistaPreguntasCalificacion comentario={comentario} alCambiarComentario={setComentario} formulario={formulario} indice={indice} respuestas={respuestas}
     seleccionarRespuesta={seleccionarRespuesta} continuar={continuar} anterior={() => { cancelarAvanceAutomatico(); setIndice(indice - 1); setErrorPregunta(false); }}
     errorPregunta={errorPregunta} errorEnvio={errorEnvio} errorContacto={errorContacto} enviando={fase === "enviando"}
     transicionPregunta={transicionPregunta} tituloPregunta={tituloPregunta}
