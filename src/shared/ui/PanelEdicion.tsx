@@ -25,6 +25,7 @@ export function PanelEdicion({
   textoGuardar = "Guardar",
   ancho,
   guardarYOtro,
+  faltan,
   children,
 }: {
   abierto: boolean;
@@ -42,6 +43,11 @@ export function PanelEdicion({
    * Opt-in: un segundo botón que guarda y deja el panel abierto para el
    * siguiente registro (`alGuardado` NO se llama; lo hace `alOtro`).
    */
+  /**
+   * Opt-in: qué falta para poder guardar. Con el botón deshabilitado, la
+   * persona no tiene otra forma de saberlo; se dice junto a los botones.
+   */
+  faltan?: string[];
   guardarYOtro?: { texto: string; alGuardar: () => Promise<unknown>; alOtro: () => void };
   children: ReactNode;
 }) {
@@ -77,6 +83,11 @@ export function PanelEdicion({
       alEnviar={(e) => void enviar(e)}
       acciones={
         <>
+          {!completo && faltan?.length ? (
+            <p role="status" className="min-w-0 text-sm text-rel-muted sm:mr-auto sm:self-center">
+              <span className="font-semibold text-rel-dark">Falta para guardar:</span> {faltan.join(", ")}.
+            </p>
+          ) : null}
           <Button type="button" variant="relGhost" disabled={guardando} onClick={alCerrar}>
             Cancelar
           </Button>

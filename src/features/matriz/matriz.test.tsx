@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as estructuraServicio from "@/services/estructuraService";
 import * as servicio from "@/services/matrizService";
 
 import { DEFINICION, METODO } from "./ejemplo";
@@ -25,7 +26,15 @@ vi.mock("@/services/matrizService", () => ({
   registrarValor: vi.fn(),
 }));
 
+vi.mock("@/services/estructuraService", () => ({
+  guardarProceso: vi.fn(),
+  guardarCentro: vi.fn(),
+  guardarMaestra: vi.fn(),
+  listarValores: vi.fn(),
+}));
+
 const mock = vi.mocked(servicio);
+const estructura = vi.mocked(estructuraServicio);
 
 const portada = (extra: Partial<servicio.PortadaMatriz> = {}): servicio.PortadaMatriz => ({
   definicion: DEFINICION,
@@ -184,13 +193,13 @@ describe("matriz valorada", () => {
     expect(mock.guardarFila.mock.calls[0][3].cargos).toEqual([8]);
   });
 
-  it("la tabla muestra los cargos elegidos y, si no hay, el grupo escrito", async () => {
+  it("la tabla muestra los cargos elegidos y, si no hay, «Sin indicar»", async () => {
     const base = portada();
     mock.obtenerPortada.mockResolvedValue({ ...base, referencias: { ...base.referencias, cargos: [{ id: 7, nombre: "Operario" }] } });
     mock.obtenerMatriz.mockResolvedValue({ ...detalle(), filas: [{ ...fila, cargos: [7] }, { ...fila, id: "f2", linaje_id: "l2", cargos: [], datos: { ...fila.datos, descripcion: "Otro", grupo: "Visitantes" } }] });
     abrir();
     expect(await screen.findByText("Operario")).toBeTruthy();
-    expect(screen.getByText("Visitantes")).toBeTruthy();
+    expect(screen.getByText("Sin indicar")).toBeTruthy();
   });
   describe("registro por contexto", () => {
     const conCatalogos = () => {
@@ -224,6 +233,32 @@ describe("matriz valorada", () => {
       expect((await screen.findByRole("combobox", { name: /Actividad/ })).textContent).toContain("Soldar tuberías");
     });
 
+    it("un proceso que no existe se registra desde el mismo modal y queda elegido", async () => {
+      conCatalogos();
+      estructura.listarValores.mockResolvedValue([{ id: "t1", codigo: "MISIONAL", etiqueta: "Misional", orden: 1, vigente_desde: "2026-01-01", vigente_hasta: null, propio: false, vigente: true }]);
+      estructura.guardarProceso.mockResolvedValue({ id: "p9", nombre: "Mantenimiento" } as never);
+      abrir();
+      fireEvent.click(await screen.findByRole("button", { name: /Nueva fila/ }));
+      fireEvent.click(await screen.findByRole("combobox", { name: /^Proceso/ }));
+      fireEvent.change(screen.getByPlaceholderText("Buscar…"), { target: { value: "Mantenimiento" } });
+      fireEvent.click(screen.getByRole("option", { name: /Registrar nuevo: proceso: «Mantenimiento»/ }));
+      await screen.findByDisplayValue("Mantenimiento");
+      fireEvent.click(await screen.findByRole("button", { name: "Registrar y elegir" }));
+      await waitFor(() => expect(estructura.guardarProceso).toHaveBeenCalledWith(null, expect.objectContaining({ nombre: "Mantenimiento", tipo_valor_id: "t1", padre_id: null })));
+      // Se vuelve a pedir la portada para que la lista incluya el proceso nuevo.
+      await waitFor(() => expect(mock.obtenerPortada.mock.calls.length).toBeGreaterThan(1));
+    });
+
+    it("con el botón deshabilitado dice qué falta", async () => {
+      conCatalogos();
+      abrir();
+      fireEvent.click(await screen.findByRole("button", { name: /Nueva fila/ }));
+      await screen.findByText(/Falta para guardar:/);
+      const texto = document.body.textContent ?? "";
+      expect(texto).toContain("Falta para guardar:");
+      expect(texto).toMatch(/Falta para guardar:.*Proceso.*Actividad/);
+    });
+
     it("guardar y agregar otro conserva el contexto y vacía el peligro", async () => {
       conCatalogos();
       mock.guardarFila.mockResolvedValue(undefined);
@@ -233,8 +268,10 @@ describe("matriz valorada", () => {
       fireEvent.click(screen.getByRole("option", { name: "Prensar" }));
       fireEvent.change(screen.getByLabelText(/Clasificación/), { target: { value: "Físico" } });
       fireEvent.change(screen.getByLabelText(/^Tipo/), { target: { value: "Ruido" } });
-      fireEvent.change(screen.getByLabelText("Centro de trabajo", { exact: false }), { target: { value: "c1" } });
-      fireEvent.change(screen.getByLabelText(/^Proceso/), { target: { value: "p1" } });
+      fireEvent.click(screen.getByRole("combobox", { name: /Centro de trabajo/ }));
+      fireEvent.click(screen.getByRole("option", { name: "Planta" }));
+      fireEvent.click(screen.getByRole("combobox", { name: /^Proceso/ }));
+      fireEvent.click(screen.getByRole("option", { name: "Producción" }));
       fireEvent.click(screen.getByRole("combobox", { name: /Qué puede pasar/ }));
       fireEvent.change(screen.getByPlaceholderText("Buscar…"), { target: { value: "Ruido continuo" } });
       mock.registrarValor.mockResolvedValue({ valor: "Ruido continuo" });

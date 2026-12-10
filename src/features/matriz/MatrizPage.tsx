@@ -281,7 +281,7 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
       valor: (f) => nombresDeCargos(f),
       celda: (f) => {
         const nombres = nombresDeCargos(f);
-        return <span className="text-sm">{nombres || <span className="text-rel-muted">{String(f.datos.grupo ?? "") || "Sin indicar"}</span>}</span>;
+        return <span className="text-sm">{nombres || <span className="text-rel-muted">Sin indicar</span>}</span>;
       },
     },
     {
@@ -592,6 +592,7 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
           fila={enEdicion ?? null}
           alCerrar={() => { setPanel(""); setAbierta(""); }}
           alCambiar={cargarDetalle}
+          alReferencias={cargarPortada}
         />
       ) : enEdicion ? (
         <PanelFilaConsulta

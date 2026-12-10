@@ -35,6 +35,7 @@ import { Pill } from "@/shared/ui/Pill";
 import { Seleccion } from "@/shared/ui/Seleccion";
 import { SeleccionVarios } from "@/shared/ui/SeleccionVarios";
 
+import { RegistroRapido, type TipoRegistro } from "./RegistroRapido";
 import { tonoDelNivel } from "./niveles";
 import { valorar, type Entradas, type Metodo, type Resultado } from "./valoracion";
 
@@ -108,20 +109,21 @@ const vacia = (portada: PortadaMatriz, centro: string | null): CuerpoFila => ({
 
 const vacioElegido = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
 
-const completo = (definicion: DefinicionMatriz, portada: PortadaMatriz, f: CuerpoFila) => {
+/** Qué falta para guardar, con el nombre que la persona ve en pantalla. */
+const faltantes = (definicion: DefinicionMatriz, portada: PortadaMatriz, f: CuerpoFila): string[] => {
   const { agrupacion } = portada.configuracion;
-  return Boolean(
-    f.centro_trabajo_id &&
-      (agrupacion === "area" || f.proceso_id) &&
-      (agrupacion === "proceso" || f.area_id) &&
-      definicion.campos.every((c) => !c.obligatorio || !vacioElegido(f.datos[c.codigo])) &&
-      f.controles.every((x) => x.descripcion.trim()),
-  );
+  return [
+    !f.centro_trabajo_id && "Centro de trabajo",
+    agrupacion !== "area" && !f.proceso_id && "Proceso",
+    agrupacion !== "proceso" && !f.area_id && "Área",
+    ...definicion.campos.filter((c) => c.obligatorio && vacioElegido(f.datos[c.codigo])).map((c) => c.etiqueta.replace(/^¿|\?$/g, "")),
+    ...f.controles.map((x, i) => !x.descripcion.trim() && `Qué se va a hacer en el control ${i + 1}`),
+  ].filter((x): x is string => Boolean(x));
 };
 
 /** Las listas de la empresa que no traen el valor ya guardado (texto de antes) lo incluyen. */
 const conActuales = (lista: string[], actuales: string[]) => [...lista, ...actuales.filter((v) => !lista.includes(v))];
-const comoLista = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" && v ? [v] : []);
+const comoLista = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" && v ? [v] : typeof v === "number" ? [String(v)] : []);
 
 const Grupo = ({ titulo, apoyo, children }: { titulo: string; apoyo?: string; children: ReactNode }) => (
   <Caja papel="panel" aire="ajustado" className="space-y-3">
@@ -144,6 +146,7 @@ export function PanelFilaEditable({
   fila,
   alCerrar,
   alCambiar,
+  alReferencias,
 }: {
   base: string;
   matrizId: string;
@@ -153,6 +156,8 @@ export function PanelFilaEditable({
   fila: FilaMatriz | null;
   alCerrar: () => void;
   alCambiar: () => Promise<unknown>;
+  /** Tras registrar un centro, proceso, área o cargo nuevo: vuelve a pedir las listas. */
+  alReferencias?: () => Promise<unknown>;
 }) {
   const { definicion, referencias, configuracion } = portada;
   const [f, setF] = useState<CuerpoFila>(() =>
@@ -175,6 +180,7 @@ export function PanelFilaEditable({
   const [catalogos, setCatalogos] = useState<CatalogosMatriz>({});
   const [alta, setAlta] = useState<AltaNueva | null>(null);
   const [errorAlta, setErrorAlta] = useState("");
+  const [registro, setRegistro] = useState<{ tipo: TipoRegistro; valor: string; alCreado: (id: string | number) => void } | null>(null);
   // Cambia al guardar y seguir: vuelve el panel arriba con los datos del contexto.
   const [vuelta, setVuelta] = useState(0);
 
@@ -271,14 +277,28 @@ export function PanelFilaEditable({
     );
   };
 
-  const lugar = (id: string, etiqueta: string, valor: string, opciones: { id: string | number; nombre: string }[], alElegir: (v: string) => void, bloqueado = false) => (
-    <Campo id={id} etiqueta={etiqueta} obligatorio ayuda={opciones.length ? undefined : "Primero créalo en Estructura."}>
-      <Desplegable id={id} value={valor} disabled={bloqueado} onChange={(e) => alElegir(e.target.value)}>
-        <option value="">Elige</option>
-        {opciones.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
-      </Desplegable>
+  // Lo que vive en Estructura se elige igual que el resto, y si no está se registra aquí mismo.
+  const nuevoDe = (tipo: TipoRegistro, etiqueta: string, alCreado: (id: string | number) => void) => ({
+    etiqueta: `Registrar nuevo: ${etiqueta.toLowerCase()}`,
+    alElegir: (b: string) => setRegistro({ tipo, valor: b, alCreado }),
+  });
+  const lugar = (id: string, etiqueta: string, valor: string, opciones: { id: string | number; nombre: string }[], alElegir: (v: string) => void, tipo: TipoRegistro, bloqueado = false) => (
+    <Campo id={id} etiqueta={etiqueta} obligatorio>
+      <Seleccion
+        id={id}
+        opciones={opciones.map((o) => ({ valor: String(o.id), etiqueta: o.nombre }))}
+        valor={valor}
+        alCambiar={alElegir}
+        deshabilitada={bloqueado}
+        placeholder="Busca o elige"
+        registrarNuevo={bloqueado ? undefined : nuevoDe(tipo, etiqueta, (nuevo) => alElegir(String(nuevo)))}
+      />
     </Campo>
   );
+  const creado = (despues: (id: string | number) => void) => async (id: string | number) => {
+    await alReferencias?.();
+    despues(id);
+  };
 
   const retirar = async () => {
     setErrorRetiro("");
@@ -296,6 +316,7 @@ export function PanelFilaEditable({
   const grupos = [...new Set(definicion.campos.map((c) => c.grupo ?? "Otros datos"))];
   const primero = grupos[0];
 
+  const faltan = faltantes(definicion, portada, f);
   const guardar = () => guardarFila(base, matrizId, fila?.id ?? null, f).then(alCambiar);
   // Dónde y qué se hace (primer bloque) se queda: el siguiente peligro suele ser de la misma tarea.
   const contexto = () => {
@@ -312,7 +333,8 @@ export function PanelFilaEditable({
       ancho="amplio"
       titulo={fila ? "Editar peligro" : "Registrar un peligro"}
       descripcion="Cada dato se elige de la lista de la empresa; si no está, se registra ahí mismo. Se guarda en el borrador; la versión vigente no cambia hasta publicar."
-      completo={completo(definicion, portada, f)}
+      completo={faltan.length === 0}
+      faltan={faltan}
       alCerrar={alCerrar}
       alGuardar={guardar}
       alGuardado={alCerrar}
@@ -325,9 +347,9 @@ export function PanelFilaEditable({
           <Grupo key={g} titulo={g} apoyo={g === primero ? "Se conserva al usar «Guardar y agregar otro»." : undefined}>
             {g === primero ? (
               <>
-                {lugar("centro", "Centro de trabajo", f.centro_trabajo_id, referencias.centros, (v) => setF((x) => ({ ...x, centro_trabajo_id: v })), centroDeLaMatriz !== null)}
-                {configuracion.agrupacion !== "area" ? lugar("proceso", "Proceso", f.proceso_id ?? "", referencias.procesos, (v) => setF((x) => ({ ...x, proceso_id: v || null }))) : null}
-                {configuracion.agrupacion !== "proceso" ? lugar("area", "Área", String(f.area_id ?? ""), referencias.areas, (v) => setF((x) => ({ ...x, area_id: v ? Number(v) : null }))) : null}
+                {lugar("centro", "Centro de trabajo", f.centro_trabajo_id, referencias.centros, (v) => setF((x) => ({ ...x, centro_trabajo_id: v })), "centro", centroDeLaMatriz !== null)}
+                {configuracion.agrupacion !== "area" ? lugar("proceso", "Proceso", f.proceso_id ?? "", referencias.procesos, (v) => setF((x) => ({ ...x, proceso_id: v || null })), "proceso") : null}
+                {configuracion.agrupacion !== "proceso" ? lugar("area", "Área", String(f.area_id ?? ""), referencias.areas, (v) => setF((x) => ({ ...x, area_id: v ? Number(v) : null })), "area") : null}
               </>
             ) : null}
             {definicion.campos.filter((c) => (c.grupo ?? "Otros datos") === g).map(campo)}
@@ -336,19 +358,16 @@ export function PanelFilaEditable({
 
         <Grupo titulo="Personas expuestas">
           <div className="sm:col-span-2">
-            {referencias.cargos.length ? (
-              <Campo id="cargos-expuestos" etiqueta="Cargos expuestos" ayuda="Salen de los cargos de la empresa.">
-                <SeleccionVarios
-                  id="cargos-expuestos"
-                  etiqueta="Cargos expuestos"
-                  opciones={referencias.cargos.map((c) => c.nombre)}
-                  valores={f.cargos.map((id) => referencias.cargos.find((c) => c.id === id)?.nombre ?? "").filter(Boolean)}
-                  alCambiar={(nombres) => setF((x) => ({ ...x, cargos: nombres.map((n) => referencias.cargos.find((c) => c.nombre === n)!.id) }))}
-                />
-              </Campo>
-            ) : (
-              <Aviso tono="info" titulo="Cargos de la empresa">Para elegirlos aquí, créalos en Estructura, pestaña Cargos.</Aviso>
-            )}
+            <Campo id="cargos-expuestos" etiqueta="Cargos expuestos" ayuda="Salen de los cargos de la empresa; si falta uno, se registra aquí.">
+              <SeleccionVarios
+                id="cargos-expuestos"
+                etiqueta="Cargos expuestos"
+                opciones={referencias.cargos.map((c) => c.nombre)}
+                valores={f.cargos.map((id) => referencias.cargos.find((c) => c.id === id)?.nombre ?? "").filter(Boolean)}
+                alCambiar={(nombres) => setF((x) => ({ ...x, cargos: nombres.map((n) => referencias.cargos.find((c) => c.nombre === n)!.id) }))}
+                registrarNuevo={nuevoDe("cargo", "cargo", (id) => setF((x) => ({ ...x, cargos: [...x.cargos, Number(id)] })))}
+              />
+            </Campo>
           </div>
         </Grupo>
 
@@ -362,14 +381,20 @@ export function PanelFilaEditable({
             <p className="text-xs text-rel-muted">Del más al menos eficaz. Se eligen de la biblioteca de la empresa.</p>
           </div>
           {f.controles.map((control, i) => (
-            <Caja key={control.id ?? `nuevo-${i}`} papel="fila" aire="ajustado" className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Desplegable aria-label={`Tipo del control ${i + 1}`} value={control.jerarquia} onChange={(e) => ponerControl(i, { jerarquia: e.target.value })}>
-                {definicion.jerarquia.map((t) => <option key={t}>{t}</option>)}
-              </Desplegable>
-              <Input aria-label={`Descripción del control ${i + 1}`} placeholder="Qué se va a hacer" maxLength={500} value={control.descripcion} onChange={(e) => ponerControl(i, { descripcion: e.target.value })} />
-              <Input aria-label={`Responsable del control ${i + 1}`} placeholder="Responsable" maxLength={160} value={control.responsable} onChange={(e) => ponerControl(i, { responsable: e.target.value })} />
-              <DatePicker id={`fecha-control-${i}`} label={`Fecha del control ${i + 1}`} value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
-              <Button type="button" variant="relGhost" size="sm" aria-label={`Quitar el control ${i + 1}`} onClick={() => setF((x) => ({ ...x, controles: x.controles.filter((_, n) => n !== i) }))}>
+            <Caja key={control.id ?? `nuevo-${i}`} papel="fila" aire="ajustado" className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <Campo id={`tipo-control-${i}`} etiqueta="Tipo de control">
+                <Desplegable id={`tipo-control-${i}`} aria-label={`Tipo del control ${i + 1}`} value={control.jerarquia} onChange={(e) => ponerControl(i, { jerarquia: e.target.value })}>
+                  {definicion.jerarquia.map((t) => <option key={t}>{t}</option>)}
+                </Desplegable>
+              </Campo>
+              <Campo id={`desc-control-${i}`} etiqueta="Qué se va a hacer" obligatorio>
+                <Input id={`desc-control-${i}`} aria-label={`Descripción del control ${i + 1}`} maxLength={500} value={control.descripcion} onChange={(e) => ponerControl(i, { descripcion: e.target.value })} />
+              </Campo>
+              <Campo id={`resp-control-${i}`} etiqueta="Responsable">
+                <Input id={`resp-control-${i}`} aria-label={`Responsable del control ${i + 1}`} maxLength={160} value={control.responsable} onChange={(e) => ponerControl(i, { responsable: e.target.value })} />
+              </Campo>
+              <DatePicker id={`fecha-control-${i}`} label="Fecha prevista" value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
+              <Button type="button" variant="relGhost" aria-label={`Quitar el control ${i + 1}`} onClick={() => setF((x) => ({ ...x, controles: x.controles.filter((_, n) => n !== i) }))}>
                 <Trash2 aria-hidden="true" />
                 Quitar
               </Button>
@@ -424,6 +449,15 @@ export function PanelFilaEditable({
         </section>
       ) : null}
     </PanelEdicion>
+
+    {registro ? (
+      <RegistroRapido
+        tipo={registro.tipo}
+        nombreInicial={registro.valor}
+        alCerrar={() => setRegistro(null)}
+        alCreado={creado(registro.alCreado)}
+      />
+    ) : null}
 
     <DialogoCasa
       abierto={Boolean(alta)}
