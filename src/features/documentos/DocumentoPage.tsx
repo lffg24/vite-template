@@ -11,7 +11,11 @@ import {
   datosAutomaticos,
   guardarBorrador,
   obtenerDocumento,
+  obtenerFlujo,
+  obtenerPermisosDocumentos,
   type DocumentoDetalle,
+  type FlujoDocumento as FlujoDeDocumento,
+  type PermisosDocumentos,
 } from "@/services/documentosService";
 import { Aviso } from "@/shared/ui/Aviso";
 import { BotonVolver } from "@/shared/ui/BotonVolver";
@@ -22,6 +26,7 @@ import type { DatoAutomatico } from "@/shared/ui/EditorDocumento";
 import { ESTADO_DOCUMENTO, EncabezadoDocumento } from "@/shared/ui/EncabezadoDocumento";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { EsqueletoDetalle } from "@/shared/ui/EsqueletoPantalla";
+import { FlujoDocumento } from "./FlujoDocumento";
 import { Pestanas } from "@/shared/ui/Pestanas";
 import { SeccionesDocumento, type SeccionDocumento } from "@/shared/ui/SeccionesDocumento";
 
@@ -38,7 +43,7 @@ const MENSAJE: Record<EstadoGuardado, string> = {
 
 export default function DocumentoPage({ base }: { base: string }) {
   const { documentoId = "" } = useParams();
-  const [cargado, setCargado] = useState<{ doc: DocumentoDetalle; datos: DatoAutomatico[]; elabora: boolean; vez: number } | null>(null);
+  const [cargado, setCargado] = useState<{ doc: DocumentoDetalle; datos: DatoAutomatico[]; elabora: boolean; flujo: FlujoDeDocumento | null; permisos: PermisosDocumentos; vez: number } | null>(null);
   const [error, setError] = useState("");
   const [vez, setVez] = useState(0);
 
@@ -47,7 +52,12 @@ export default function DocumentoPage({ base }: { base: string }) {
     setError("");
     setCargado(null);
     Promise.all([
-      obtenerDocumento(documentoId),
+      obtenerDocumento(documentoId).then(async (doc) => ({
+        doc,
+        // El flujo y los permisos solo adornan: si fallan, el documento se lee igual.
+        flujo: await obtenerFlujo(doc.id, doc.actual.numero).catch(() => null),
+        permisos: await obtenerPermisosDocumentos().catch(() => null),
+      })),
       // Solo quien elabora puede pedirlos: si el servidor lo niega, la pantalla
       // queda de lectura. Cualquier otro fallo se muestra como tal.
       datosAutomaticos().then(
@@ -58,7 +68,16 @@ export default function DocumentoPage({ base }: { base: string }) {
         },
       ),
     ])
-      .then(([doc, permisos]) => vigente && setCargado({ doc, ...permisos, vez }))
+      .then(([base, acceso]) =>
+        vigente &&
+        setCargado({
+          doc: base.doc,
+          flujo: base.flujo,
+          permisos: base.permisos ?? { elaborar: acceso.elabora, revisar: false, aprobar: false, configurar: false },
+          ...acceso,
+          vez,
+        }),
+      )
       .catch((e: Error) => vigente && setError(e.message));
     return () => {
       vigente = false;
@@ -82,6 +101,8 @@ export default function DocumentoPage({ base }: { base: string }) {
       doc={cargado.doc}
       datos={cargado.datos}
       elabora={cargado.elabora}
+      flujo={cargado.flujo}
+      permisos={cargado.permisos}
       recargar={() => setVez((n) => n + 1)}
     />
   );
@@ -92,12 +113,16 @@ function Documento({
   doc,
   datos,
   elabora,
+  flujo,
+  permisos,
   recargar,
 }: {
   base: string;
   doc: DocumentoDetalle;
   datos: DatoAutomatico[];
   elabora: boolean;
+  flujo: FlujoDeDocumento | null;
+  permisos: PermisosDocumentos;
   recargar: () => void;
 }) {
   const editable = elabora && doc.actual.estado === "borrador";
@@ -221,10 +246,22 @@ function Documento({
         </Caja>
       ) : null}
 
-      {editable ? (
-        <Aviso tono="info" titulo="Este documento todavía es un borrador">
-          La revisión, la aprobación y la firma llegan en la siguiente entrega. Hasta entonces no queda vigente.
-        </Aviso>
+      {flujo ? (
+        <FlujoDocumento
+          doc={{ id: doc.id, codigo: doc.codigo, titulo: titulo || doc.actual.titulo, numero: doc.actual.numero }}
+          flujo={flujo}
+          permisos={permisos}
+          antesDeEnviar={async () => {
+            if (!auto.hayPendientes()) return true;
+            const bien = await auto.guardarAhora();
+            if (bien) descartar.current = true;
+            return bien;
+          }}
+          alCambiar={() => {
+            descartar.current = true;
+            recargar();
+          }}
+        />
       ) : null}
 
       <Pestanas<Pestana>

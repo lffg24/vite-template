@@ -9,12 +9,15 @@ import { toast } from "@/hooks/use-toast";
 import { useConsulta } from "@/hooks/useConsulta";
 import {
   guardarEsquema,
+  guardarFlujo,
   guardarPlantilla,
+  listarFlujos,
   guardarSigla,
   listarSiglas,
   obtenerEsquema,
   obtenerPlantilla,
   type EsquemaCodigo,
+  type FlujoDelTipo,
   type NombrePieza,
   type SeccionPlantilla,
   type Sigla,
@@ -30,7 +33,7 @@ import { FilaOrdenable, ListaOrdenable } from "@/shared/ui/ListaOrdenable";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pestanas } from "@/shared/ui/Pestanas";
 
-type Pestana = "codigo" | "siglas" | "plantillas";
+type Pestana = "codigo" | "siglas" | "plantillas" | "aprobacion";
 
 const PIEZAS: Record<NombrePieza, { nombre: string; muestra: string }> = {
   sistema: { nombre: "Sistema", muestra: "SST" },
@@ -56,9 +59,10 @@ export default function CodificacionPage({ base }: { base: string }) {
           { id: "codigo", nombre: "Código" },
           { id: "siglas", nombre: "Siglas" },
           { id: "plantillas", nombre: "Plantillas" },
+          { id: "aprobacion", nombre: "Aprobación" },
         ]}
       >
-        <div className="pt-4">{pestana === "codigo" ? <Codigo /> : pestana === "siglas" ? <Siglas /> : <Plantillas />}</div>
+        <div className="pt-4">{pestana === "codigo" ? <Codigo /> : pestana === "siglas" ? <Siglas /> : pestana === "aprobacion" ? <Aprobacion /> : <Plantillas />}</div>
       </Pestanas>
     </div>
   );
@@ -208,6 +212,91 @@ function FilaSigla({ sigla, alGuardado }: { sigla: Sigla; alGuardado: (todas: Si
           </Button>
         ) : null}
       </form>
+    </li>
+  );
+}
+
+function Aprobacion() {
+  const flujos = useConsulta(listarFlujos);
+  if (!flujos.datos) return <ErrorDeCarga mensaje={flujos.error?.message ?? ""} reintentar={flujos.refrescar} />;
+  return (
+    <div className="space-y-4">
+      <Aviso tono="info" titulo="Cada tipo de documento decide cómo se aprueba">
+        Define si pasa por revisión, si la aprobación la da alguien de la empresa o una entidad externa, y si se firma. Lo ya enviado conserva el flujo con que se envió.
+      </Aviso>
+      <ul className="grid gap-3 lg:grid-cols-2">
+        {flujos.datos.map((f) => (
+          <FilaFlujo key={f.tipo_valor_id} flujo={f} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FilaFlujo({ flujo }: { flujo: FlujoDelTipo }) {
+  const [valor, setValor] = useState(flujo);
+  const [guardando, setGuardando] = useState(false);
+  const [guardado, setGuardado] = useState(flujo);
+  const hayCambio =
+    valor.requiere_revision !== guardado.requiere_revision || valor.aprobacion !== guardado.aprobacion ||
+    valor.requiere_firma !== guardado.requiere_firma || valor.separar_funciones !== guardado.separar_funciones;
+
+  const guardar = async () => {
+    setGuardando(true);
+    try {
+      const nuevo = await guardarFlujo(valor.tipo_valor_id, {
+        requiere_revision: valor.requiere_revision,
+        aprobacion: valor.aprobacion,
+        requiere_firma: valor.requiere_firma,
+        separar_funciones: valor.separar_funciones,
+      });
+      setGuardado(nuevo);
+      setValor(nuevo);
+      toast({ title: `Flujo de «${flujo.etiqueta}» guardado` });
+    } catch (e) {
+      avisarFallo(e);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <li>
+      <Caja papel="panel" className="space-y-3">
+        <h2 className="text-base font-bold text-rel-dark">{flujo.etiqueta}</h2>
+        <Casilla
+          etiqueta="Pasa por revisión antes de aprobarse"
+          marcada={valor.requiere_revision}
+          alCambiar={(m) => setValor({ ...valor, requiere_revision: m })}
+        />
+        <Campo id={`aprob-${flujo.tipo_valor_id}`} etiqueta="Quién aprueba">
+          <Desplegable
+            id={`aprob-${flujo.tipo_valor_id}`}
+            value={valor.aprobacion}
+            onChange={(e) => setValor({ ...valor, aprobacion: e.target.value as FlujoDelTipo["aprobacion"] })}
+          >
+            <option value="interna">Alguien de la empresa (con el permiso de aprobar)</option>
+            <option value="externa">Una entidad externa (se registra la constancia)</option>
+          </Desplegable>
+        </Campo>
+        <Casilla
+          etiqueta="Necesita firma electrónica"
+          descripcion="Quien revisa o aprueba confirma con un código que llega a su correo."
+          marcada={valor.requiere_firma}
+          alCambiar={(m) => setValor({ ...valor, requiere_firma: m })}
+        />
+        <Casilla
+          etiqueta="Quien lo envía no puede revisarlo ni aprobarlo"
+          marcada={valor.separar_funciones}
+          alCambiar={(m) => setValor({ ...valor, separar_funciones: m })}
+        />
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs text-rel-muted">{valor.propio || guardado.propio ? "Ajustado por la empresa." : "Valor de fábrica."}</p>
+          <Button type="button" variant="relOutline" disabled={!hayCambio || guardando} onClick={() => void guardar()}>
+            {guardando ? "Guardando…" : "Guardar"}
+          </Button>
+        </div>
+      </Caja>
     </li>
   );
 }
