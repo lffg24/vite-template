@@ -393,7 +393,9 @@ export function PanelFilaEditable({
               <Campo id={`resp-control-${i}`} etiqueta="Responsable">
                 <Input id={`resp-control-${i}`} aria-label={`Responsable del control ${i + 1}`} maxLength={160} value={control.responsable} onChange={(e) => ponerControl(i, { responsable: e.target.value })} />
               </Campo>
-              <DatePicker id={`fecha-control-${i}`} label="Fecha prevista" value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
+              <Campo id={`fecha-control-${i}`} etiqueta="Fecha prevista">
+                <DatePicker id={`fecha-control-${i}`} label="Fecha prevista" hideLabel value={control.fecha ?? ""} onChange={(v) => ponerControl(i, { fecha: v || null })} />
+              </Campo>
               <Button type="button" variant="relGhost" aria-label={`Quitar el control ${i + 1}`} onClick={() => setF((x) => ({ ...x, controles: x.controles.filter((_, n) => n !== i) }))}>
                 <Trash2 aria-hidden="true" />
                 Quitar
