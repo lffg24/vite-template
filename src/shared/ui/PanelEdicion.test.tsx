@@ -16,6 +16,15 @@ describe("PanelEdicion", () => {
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 
+  it("con `faltan`, dice qué falta mientras el botón está deshabilitado y lo calla al completar", () => {
+    const { rerender } = render(
+      <PanelEdicion abierto alCerrar={() => {}} titulo="Nuevo" alGuardar={async () => {}} alGuardado={() => {}} completo={false} faltan={["Proceso", "Actividad"]}>campos</PanelEdicion>,
+    );
+    expect(screen.getByRole("status").textContent).toContain("Falta para guardar: Proceso, Actividad.");
+    rerender(<PanelEdicion abierto alCerrar={() => {}} titulo="Nuevo" alGuardar={async () => {}} alGuardado={() => {}} completo faltan={[]}>campos</PanelEdicion>);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("guarda una sola vez aunque se insista y bloquea el cierre mientras tanto", async () => {
     let terminar: () => void = () => {};
     const alGuardar = vi.fn(() => new Promise<void>((listo) => (terminar = listo)));
