@@ -64,8 +64,58 @@ export const guardarEsquema = (datos: EsquemaCodigo) =>
   pedir(api.put<EsquemaCodigo & { propio: boolean }>(`${BASE}/codificacion`, datos), "No pudimos guardar la codificación.");
 
 /** Qué puede hacer quien mira: el servidor decide; la pantalla solo evita ofrecer lo que va a negar. */
+export type PermisosDocumentos = { elaborar: boolean; revisar: boolean; aprobar: boolean; configurar: boolean };
+
 export const obtenerPermisosDocumentos = () =>
-  pedir(api.get<{ elaborar: boolean }>(`${BASE}/permisos`), "No pudimos consultar los permisos.");
+  pedir(api.get<PermisosDocumentos>(`${BASE}/permisos`), "No pudimos consultar los permisos.");
+
+export type FlujoTipo = {
+  requiere_revision: boolean;
+  aprobacion: "interna" | "externa";
+  requiere_firma: boolean;
+  separar_funciones: boolean;
+};
+export type FlujoDelTipo = FlujoTipo & { tipo_valor_id: string; codigo: string; etiqueta: string; propio: boolean };
+export type PasoFlujo = {
+  paso: "elaboro" | "reviso" | "aprobo";
+  rol: string;
+  hecho: boolean;
+  nombre: string | null;
+  cargo: string | null;
+  metodo: "registro" | "codigo_correo" | null;
+  en: string | null;
+};
+export type FlujoDocumento = {
+  estado: EstadoDocumento;
+  configuracion: FlujoTipo;
+  /** El paso que espera una decisión ahora, si lo hay. */
+  turno: "reviso" | "aprobo" | null;
+  ultima_devolucion: { nombre: string; motivo: string; en: string } | null;
+  pasos: PasoFlujo[];
+};
+export type ConstanciaExterna = { entidad: string; nombre: string; referencia: string };
+
+export const listarFlujos = () => pedir(api.get<FlujoDelTipo[]>(`${BASE}/flujos`), "No pudimos cargar los flujos.");
+
+export const guardarFlujo = (tipoId: string, datos: FlujoTipo) =>
+  pedir(api.put<FlujoDelTipo>(`${BASE}/flujos/${tipoId}`, datos), "No pudimos guardar el flujo.");
+
+export const obtenerFlujo = (id: string, numero: number) =>
+  pedir(api.get<FlujoDocumento>(`${BASE}/${id}/flujo`, { params: { numero } }), "No pudimos cargar el flujo del documento.");
+
+export const enviarDocumento = (id: string) =>
+  pedir(api.post<FlujoDocumento>(`${BASE}/${id}/enviar`), "No pudimos enviar el documento.");
+
+export const pedirCodigoFirma = (id: string) =>
+  pedir(api.post<{ enviado_a: string; minutos: number }>(`${BASE}/${id}/firma/codigo`), "No pudimos enviar el código.");
+
+export const decidirDocumento = (
+  id: string,
+  datos: { accion: "aprobar" | "devolver"; codigo?: string; motivo?: string; externa?: ConstanciaExterna },
+) => pedir(api.post<FlujoDocumento>(`${BASE}/${id}/decidir`, datos), "No pudimos registrar la decisión.");
+
+export const crearNuevaVersion = (id: string, cambios: string) =>
+  pedir(api.post<{ numero: number }>(`${BASE}/${id}/nueva-version`, { cambios }), "No pudimos crear la versión.");
 
 export const listarSiglas = () => pedir(api.get<Sigla[]>(`${BASE}/siglas`), "No pudimos cargar los sistemas y tipos.");
 

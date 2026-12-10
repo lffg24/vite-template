@@ -67,7 +67,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Pedir al API conservando el motivo del servidor | `pedir` | `lib/pedir.ts` |
 | Cargar al abrir una pantalla, con error y reintento | `useConsulta` | `hooks/useConsulta.ts` |
 | Quién elaboró, revisó y aprobó | `FlujoFirmas` | `shared/ui/FlujoFirmas.tsx` |
-| Firmar con acuerdo y código de un solo uso | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
+| Firmar con acuerdo y código de un solo uso (opt-in: `sinCodigo` para tipos que no se firman, `children` + `listoExtra` para datos adicionales, `aviso` tras pedir el código) | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Cuánto (porcentaje) | `BarraProgreso` / `AnilloProgreso` | `shared/ui/Progreso.tsx` |

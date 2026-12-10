@@ -9,7 +9,7 @@
 // firma y confirma con un código. La pieza no valida el código; eso lo hace el
 // servidor y llega por `error`.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,12 @@ export function PanelFirma({
   alPedirCodigo,
   alFirmar,
   error,
+  aviso,
+  sinCodigo,
+  verbo,
+  listoExtra = true,
+  ocupado,
+  children,
 }: {
   abierto: boolean;
   alCerrar: () => void;
@@ -38,11 +44,21 @@ export function PanelFirma({
   alPedirCodigo: () => void;
   alFirmar: (codigo: string) => void;
   error?: string;
+  /** Qué pasó al pedir el código: «Enviamos el código a ab***@correo.com». */
+  aviso?: string;
+  /** Tipos que no se firman: se omiten el acuerdo y el código, y solo se confirma. */
+  sinCodigo?: boolean;
+  /** Texto del botón final; por omisión «Firmar versión N». */
+  verbo?: string;
+  /** Datos que la persona debe dar además (p. ej. la constancia de una aprobación externa). */
+  listoExtra?: boolean;
+  ocupado?: boolean;
+  children?: ReactNode;
 }) {
   const [acepta, setAcepta] = useState(false);
   const [pedido, setPedido] = useState(false);
   const [codigo, setCodigo] = useState("");
-  const listo = acepta && pedido && codigo.length === 6;
+  const listo = (sinCodigo || (acepta && pedido && codigo.length === 6)) && listoExtra && !ocupado;
 
   return (
     <PanelLateral
@@ -52,12 +68,14 @@ export function PanelFirma({
       titulo={documento.titulo}
       alEnviar={(evento) => {
         evento.preventDefault();
-        if (listo) alFirmar(codigo);
+        if (listo) alFirmar(sinCodigo ? "" : codigo);
       }}
       acciones={
         <>
           <Button type="button" variant="relGhost" onClick={alCerrar}>Cancelar</Button>
-          <Button type="submit" variant="rel" disabled={!listo}>Firmar versión {documento.version}</Button>
+          <Button type="submit" variant="rel" disabled={!listo}>
+            {ocupado ? "Registrando…" : (verbo ?? `Firmar versión ${documento.version}`)}
+          </Button>
         </>
       }
     >
@@ -68,26 +86,32 @@ export function PanelFirma({
             firmó, cuándo y la huella de este contenido exacto.
           </p>
         </Caja>
-        <div className="max-h-40 overflow-y-auto rounded-rel-card border border-rel-border p-3 text-sm text-rel-muted" tabIndex={0} role="region" aria-label="Acuerdo de firma electrónica">
-          {acuerdo}
-        </div>
-        <Casilla marcada={acepta} alCambiar={setAcepta} etiqueta="Acepto el acuerdo de firma electrónica" />
-        <Button type="button" variant="relOutline" disabled={!acepta} onClick={() => { setPedido(true); alPedirCodigo(); }}>
-          {pedido ? "Enviar otro código" : "Enviarme el código"}
-        </Button>
-        {pedido ? (
-          <Campo id="codigo-firma" etiqueta="Código de 6 dígitos" obligatorio ayuda="Llega a tu correo y sirve una sola vez." error={error}>
-            <Input
-              id="codigo-firma"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-              className="tracking-[0.5em]"
-            />
-          </Campo>
-        ) : null}
+        {children}
+        {sinCodigo ? null : (
+          <>
+            <div className="max-h-40 overflow-y-auto rounded-rel-card border border-rel-border p-3 text-sm text-rel-muted" tabIndex={0} role="region" aria-label="Acuerdo de firma electrónica">
+              {acuerdo}
+            </div>
+            <Casilla marcada={acepta} alCambiar={setAcepta} etiqueta="Acepto el acuerdo de firma electrónica" />
+            <Button type="button" variant="relOutline" disabled={!acepta} onClick={() => { setPedido(true); alPedirCodigo(); }}>
+              {pedido ? "Enviar otro código" : "Enviarme el código"}
+            </Button>
+            {aviso ? <p className="text-sm text-rel-muted" role="status">{aviso}</p> : null}
+            {pedido ? (
+              <Campo id="codigo-firma" etiqueta="Código de 6 dígitos" obligatorio ayuda="Llega a tu correo y sirve una sola vez." error={error}>
+                <Input
+                  id="codigo-firma"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={codigo}
+                  onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+                  className="tracking-[0.5em]"
+                />
+              </Campo>
+            ) : null}
+          </>
+        )}
       </div>
     </PanelLateral>
   );

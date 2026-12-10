@@ -23,4 +23,25 @@ describe("PanelFirma", () => {
     fireEvent.click(firmar);
     expect(alFirmar).toHaveBeenCalledWith("123456");
   });
+
+  it("sin código solo se confirma, y espera los datos adicionales", () => {
+    const alFirmar = vi.fn();
+    const { rerender } = render(
+      <PanelFirma abierto alCerrar={() => {}} documento={{ codigo: "SST-IN-001", titulo: "Instructivo", version: "1" }} rol="Aprobó"
+        acuerdo="Acuerdo" sinCodigo verbo="Aprobar versión 1" listoExtra={false} alPedirCodigo={() => {}} alFirmar={alFirmar}>
+        <p>Constancia</p>
+      </PanelFirma>,
+    );
+    expect(screen.queryByRole("button", { name: "Enviarme el código" })).not.toBeInTheDocument();
+    expect(screen.getByText("Constancia")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aprobar versión 1" })).toBeDisabled();
+    rerender(
+      <PanelFirma abierto alCerrar={() => {}} documento={{ codigo: "SST-IN-001", titulo: "Instructivo", version: "1" }} rol="Aprobó"
+        acuerdo="Acuerdo" sinCodigo verbo="Aprobar versión 1" listoExtra alPedirCodigo={() => {}} alFirmar={alFirmar}>
+        <p>Constancia</p>
+      </PanelFirma>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Aprobar versión 1" }));
+    expect(alFirmar).toHaveBeenCalledWith("");
+  });
 });
