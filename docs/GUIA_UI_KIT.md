@@ -39,7 +39,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | La acción principal de móvil | `BotonAccion` + `BarraAccionesMovil` | `shared/ui/BotonAccion.tsx` |
 | Un dato de una línea | `Campo` + `Input` | `shared/ui/Campo.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
-| Elegir entre muchas, con búsqueda | `Seleccion` | `shared/ui/Seleccion.tsx` |
+| Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |
+| Elegir VARIOS de una lista larga, como fichas | `SeleccionVarios` | `shared/ui/SeleccionVarios.tsx` |
 | Avisar sin cortar el trabajo (flotante, arriba a la derecha) | `toast()` | `hooks/use-toast` + `components/ui/toaster.tsx` |
 | Lista + tablero + detalle de tareas | `VistaTareas` (y sus piezas) | `shared/ui/tablero/` |
 | Una decisión que exige datos al mover | `DialogoTransicion` | `shared/ui/tablero/` |

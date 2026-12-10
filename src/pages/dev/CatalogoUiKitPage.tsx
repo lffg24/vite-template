@@ -56,6 +56,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Seleccion } from "@/shared/ui/Seleccion";
+import { SeleccionVarios } from "@/shared/ui/SeleccionVarios";
 import {
   EsqueletoAterrizaje,
   EsqueletoCurso,
@@ -299,6 +300,32 @@ function EjemploSecciones() {
 }
 
 /** Alta de ejemplo: guarda en falso para ver el estado y el cierre. */
+function EjemploSeleccionVarios() {
+  const [lista, setLista] = useState(["Guardas de seguridad", "Pausas activas", "Ninguno específico"]);
+  const [elegidos, setElegidos] = useState<string[]>([]);
+  return (
+    <div className="max-w-md">
+      <Campo id="k-varios" etiqueta="Controles existentes en la fuente">
+        <SeleccionVarios
+          id="k-varios"
+          etiqueta="Controles existentes en la fuente"
+          opciones={lista}
+          valores={elegidos}
+          alCambiar={setElegidos}
+          registrarNuevo={{
+            etiqueta: "Registrar nuevo control",
+            alElegir: (b) => {
+              const v = b || "Control nuevo";
+              setLista((l) => (l.includes(v) ? l : [...l, v]));
+              setElegidos((e) => [...e, v]);
+            },
+          }}
+        />
+      </Campo>
+    </div>
+  );
+}
+
 function EjemploPanelEdicion() {
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
@@ -544,6 +571,13 @@ export default function CatalogoUiKitPage() {
                   <Seleccion opciones={ENTIDADES} valor={entidad} alCambiar={setEntidad} placeholder="Busca una entidad" />
                 </Campo>
               </div>
+            </Pieza>
+            <Pieza
+              nombre="SeleccionVarios (varios valores de una lista, con «Registrar nuevo»)"
+              archivo="shared/ui/SeleccionVarios.tsx"
+              cuando="Un campo que admite varios valores de una lista larga (controles, cargos, efectos). Lo elegido queda como fichas que se quitan. Con «registrarNuevo», la primera fila de la lista crea el valor que falta sin salir de la pantalla; `Seleccion` ofrece lo mismo para un solo valor."
+            >
+              <EjemploSeleccionVarios />
             </Pieza>
             <Pieza
               nombre="Casilla"
