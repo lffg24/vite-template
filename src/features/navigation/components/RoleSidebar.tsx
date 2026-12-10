@@ -14,6 +14,8 @@ type Props = {
   loading?: boolean; error?: string | null; onRetry?: () => void;
   /** Selector de empresa del módulo. Recibe si el menú está contraído. Opcional: el psicosocial no lo usa. */
   renderContexto?: (compact: boolean) => ReactNode;
+  /** Se muestra en la barra superior del móvil (empresa activa). */
+  barraMovil?: ReactNode;
 };
 const activeRoute = (current: string, target: string) => current === target || current.startsWith(`${target}/`);
 
@@ -28,7 +30,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
   brandSubtitle, avatarText, userTitle, userSubtitle, navLabel,
   footerTitle = `© ${new Date().getFullYear()} REL Consilium SAS`,
   footerLink = "https://relconsilium.com/", footerLinkLabel = "relconsilium.com",
-  loading = false, error = null, onRetry, renderContexto }: Props) {
+  loading = false, error = null, onRetry, renderContexto, barraMovil }: Props) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(storageKey) === "1");
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -150,7 +152,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
   </div>;
 
   return <>
-    <div className="flex w-full items-center gap-3 bg-rel-dark px-4 py-3 text-white sm:hidden"><Sheet open={mobileOpen} onOpenChange={setMobileOpen}><SheetTrigger asChild><button type="button" aria-label="Abrir menú" className="rounded-rel-control p-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky"><Menu className="h-6 w-6" aria-hidden="true" /></button></SheetTrigger><SheetContent side="left" className="w-[min(88vw,340px)] border-0 bg-rel-dark p-0 text-white"><SheetTitle className="sr-only">Menú de Abril360</SheetTitle>{renderContent(false, true)}</SheetContent></Sheet><Marca sobre="oscuro" className="h-7" /></div>
+    <div className="flex w-full items-center gap-3 bg-rel-dark px-4 py-3 text-white sm:hidden"><Sheet open={mobileOpen} onOpenChange={setMobileOpen}><SheetTrigger asChild><button type="button" aria-label="Abrir menú" className="rounded-rel-control p-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky"><Menu className="h-6 w-6" aria-hidden="true" /></button></SheetTrigger><SheetContent side="left" className="w-[min(88vw,340px)] border-0 bg-rel-dark p-0 text-white"><SheetTitle className="sr-only">Menú de Abril360</SheetTitle>{renderContent(false, true)}</SheetContent></Sheet><Marca sobre="oscuro" className="h-7" />{barraMovil}</div>
     <aside
       className="hidden h-screen shrink-0 overflow-hidden bg-rel-dark text-white shadow-rel-floating transition-[width] duration-context ease-rel-out sm:sticky sm:top-0 sm:block"
       style={{ width: compact ? 84 : 292 }}

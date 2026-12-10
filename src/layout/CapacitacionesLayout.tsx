@@ -6,6 +6,7 @@ import { ProveedorCapacitaciones, useCapacitaciones } from "@/features/capacitac
 import { Caja } from "@/shared/ui/Caja";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
 import { AvisoContexto } from "@/features/contexto/AvisoContexto";
+import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
 import { ProveedorContexto, useContexto } from "@/features/contexto/ProveedorContexto";
 import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 function iniciales(nombre: string): string {
@@ -57,6 +58,7 @@ function Shell() {
         userSubtitle="Gestión de capacitaciones"
         navLabel="Navegación de Capacitaciones"
         renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
+        barraMovil={<EmpresaActivaEtiqueta />}
       />
 
       <main className="flex min-w-0 flex-1 flex-col p-6">

@@ -20,6 +20,7 @@ vi.mock("@/features/contexto/ProveedorContexto", () => ({
   useContexto: () => ({ epoch: 0 }),
 }));
 vi.mock("@/features/contexto/AvisoContexto", () => ({ AvisoContexto: () => null }));
+vi.mock("@/features/contexto/EmpresaActivaEtiqueta", () => ({ EmpresaActivaEtiqueta: () => null }));
 vi.mock("@/features/contexto/SelectorContexto", () => ({ SelectorContexto: () => null }));
 
 function mostrar(ruta: string) {
