@@ -57,7 +57,7 @@ export function VistaAgrupada<T>({
               {[...contextos.entries()].map(([contexto, lista]) => (
                 <section key={contexto} aria-label={contexto} className="space-y-2">
                   <h3 className="text-sm font-bold text-rel-dark">{contexto}</h3>
-                  <TablaDatos filas={lista} columnas={columnas} claveFila={claveFila} etiquetaTabla={`${etiquetaTabla}: ${contexto}`} etiquetaElemento="peligros" vacio="Sin peligros." />
+                  <TablaDatos filas={lista} columnas={columnas} claveFila={claveFila} etiquetaTabla={`${etiquetaTabla}: ${contexto}`} etiquetaElemento="peligros" vacio="Sin peligros." pieSoloSiExcede />
                 </section>
               ))}
             </div>
