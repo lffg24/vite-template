@@ -24,6 +24,7 @@ export function PanelEdicion({
   completo,
   textoGuardar = "Guardar",
   ancho,
+  guardarYOtro,
   children,
 }: {
   abierto: boolean;
@@ -37,24 +38,33 @@ export function PanelEdicion({
   /** Qué hace el botón, si «Guardar» no lo dice: «Crear borrador». */
   textoGuardar?: string;
   ancho?: ComponentProps<typeof PanelLateral>["ancho"];
+  /**
+   * Opt-in: un segundo botón que guarda y deja el panel abierto para el
+   * siguiente registro (`alGuardado` NO se llama; lo hace `alOtro`).
+   */
+  guardarYOtro?: { texto: string; alGuardar: () => Promise<unknown>; alOtro: () => void };
   children: ReactNode;
 }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault();
+  const ejecutar = async (guardar: () => Promise<unknown>, despues: () => void) => {
     if (!completo || guardando) return;
     setGuardando(true);
     setError("");
     try {
-      await alGuardar();
-      alGuardado();
+      await guardar();
+      despues();
     } catch (fallo) {
       setError((fallo as Error).message);
     } finally {
       setGuardando(false);
     }
+  };
+
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    return ejecutar(alGuardar, alGuardado);
   };
 
   return (
@@ -70,6 +80,16 @@ export function PanelEdicion({
           <Button type="button" variant="relGhost" disabled={guardando} onClick={alCerrar}>
             Cancelar
           </Button>
+          {guardarYOtro ? (
+            <Button
+              type="button"
+              variant="relOutline"
+              disabled={!completo || guardando}
+              onClick={() => void ejecutar(guardarYOtro.alGuardar, guardarYOtro.alOtro)}
+            >
+              {guardarYOtro.texto}
+            </Button>
+          ) : null}
           <Button type="submit" variant="rel" disabled={!completo || guardando}>
             {guardando ? "Guardando…" : textoGuardar}
           </Button>

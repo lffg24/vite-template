@@ -8,11 +8,13 @@ import type { Metodo, Resultado } from "@/features/matriz/valoracion";
 export type CampoMatriz = {
   codigo: string;
   etiqueta: string;
-  clase: "texto" | "si_no" | "entero" | "lista" | "lista_dependiente";
+  clase: "texto" | "si_no" | "entero" | "lista" | "lista_dependiente" | "catalogo" | "catalogo_multiple";
   obligatorio: boolean;
   opciones: string[];
   depende_de: string | null;
   opciones_por_valor: Record<string, string[]>;
+  /** Bloque del formato al que pertenece; la pantalla agrupa por él. */
+  grupo: string | null;
 };
 
 export type DefinicionMatriz = {
@@ -74,7 +76,7 @@ export type ControlFila = {
   ejecucion?: Ejecucion | null;
 };
 
-export type DatosFila = Record<string, string | number | boolean | null>;
+export type DatosFila = Record<string, string | number | boolean | string[] | null>;
 
 export type CuerpoFila = {
   centro_trabajo_id: string;
@@ -123,6 +125,16 @@ export const obtenerPortada = (base: string) =>
 
 export const guardarConfiguracion = (base: string, datos: ConfiguracionMatriz) =>
   pedir(api.put<void>(`${base}/configuracion`, datos), "No pudimos guardar la configuración.");
+
+/** Las listas de la empresa para las columnas que se eligen en vez de escribirse. */
+export type CatalogosMatriz = Record<string, string[]>;
+
+export const obtenerCatalogos = (base: string) =>
+  pedir(api.get<CatalogosMatriz>(`${base}/catalogos`), "No pudimos cargar las listas.");
+
+/** Registra un valor nuevo en la lista de la empresa; devuelve cómo quedó guardado. */
+export const registrarValor = (base: string, campo: string, valor: string) =>
+  pedir(api.post<{ valor: string }>(`${base}/catalogos`, { campo, valor }), "No pudimos registrar el valor.");
 
 export const crearMatriz = (base: string, centro_trabajo_id: string | null) =>
   pedir(api.post<{ id: string }>(`${base}/matrices`, { centro_trabajo_id }), "No pudimos crear la matriz.");

@@ -100,7 +100,6 @@ const CatalogoUiKitPage = lazy(() => import("@/pages/dev/CatalogoUiKitPage"));
 const MaquetaSgsstLayout = lazy(() => import("@/pages/maquetas/sgsst/MaquetaSgsstLayout"));
 const MapaPhvaPage = lazy(() => import("@/pages/maquetas/sgsst/MapaPhvaPage"));
 const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
-const RegistroPeligroPage = lazy(() => import("@/pages/maquetas/sgsst/RegistroPeligroPage"));
 const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
 const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
@@ -162,7 +161,6 @@ const enrutador = createBrowserRouter(
               <Route index element={<Navigate to="mapa" replace />} />
               <Route path="mapa" element={<MapaPhvaPage />} />
               <Route path="peligros" element={<PeligrosPage />} />
-              <Route path="peligros-registro" element={<RegistroPeligroPage />} />
               <Route path="inicio" element={<InicioSgsstPage />} />
               <Route path="estandares" element={<EstandaresSgsstPage />} />
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
