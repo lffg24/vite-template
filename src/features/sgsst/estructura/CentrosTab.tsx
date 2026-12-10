@@ -17,10 +17,12 @@ import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
 import { OpcionesDeValor, useValoresCatalogo } from "./comunes";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 const VACIO: DatosCentro = { codigo: "", nombre: "", tipo_valor_id: "", clase_riesgo_valor_id: "", municipio_id: null, direccion: null };
 
 export function CentrosTab() {
+  const puede = usePuedeGestionarEstructura();
   const [buscar, setBuscar] = useState("");
   const [soloActivos, setSoloActivos] = useState(true);
   const lista = useListadoCursor<Centro>(
@@ -87,10 +89,12 @@ export function CentrosTab() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-rel-muted">Sedes, plantas u obras donde trabaja la gente, con su clase de riesgo.</p>
-        <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, datos: VACIO })}>
-          <Plus aria-hidden="true" />
-          Nuevo centro
-        </Button>
+        {puede ? (
+          <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, datos: VACIO })}>
+            <Plus aria-hidden="true" />
+            Nuevo centro
+          </Button>
+        ) : null}
       </div>
       <ErrorDeCarga mensaje={lista.error || tipos.error || riesgos.error} reintentar={() => { lista.recargar(); tipos.recargar(); riesgos.recargar(); }} />
       <TablaDatos

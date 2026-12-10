@@ -1,4 +1,5 @@
 // Configuración de la empresa que usan los módulos: centros, procesos, áreas, cargos y listas.
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Network } from "lucide-react";
 
@@ -7,6 +8,8 @@ import { CatalogosTab } from "@/features/sgsst/estructura/CatalogosTab";
 import { MaestraTab } from "@/features/sgsst/estructura/MaestraTab";
 import { CentrosTab } from "@/features/sgsst/estructura/CentrosTab";
 import { ProcesosTab } from "@/features/sgsst/estructura/ProcesosTab";
+import { ProveedorPermisoEstructura } from "@/features/sgsst/estructura/permiso";
+import { obtenerPermisosEstructura } from "@/services/estructuraService";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pestanas } from "@/shared/ui/Pestanas";
 
@@ -24,6 +27,11 @@ type Id = (typeof PESTANAS)[number]["id"];
 
 export default function EstructuraPage() {
   const [params, setParams] = useSearchParams();
+  // Sin respuesta se ofrece todo: el servidor es quien decide.
+  const [puedeGestionar, setPuedeGestionar] = useState(true);
+  useEffect(() => {
+    void obtenerPermisosEstructura().then((p) => setPuedeGestionar(p.gestionar)).catch(() => undefined);
+  }, []);
   const activa = PESTANAS.find((p) => p.id === params.get("vista")) ?? PESTANAS[0];
 
   return (
@@ -42,7 +50,9 @@ export default function EstructuraPage() {
         pestanas={PESTANAS.map(({ id, nombre }) => ({ id, nombre }))}
       >
         <div className="pt-4">
-          <activa.Contenido />
+          <ProveedorPermisoEstructura value={puedeGestionar}>
+            <activa.Contenido />
+          </ProveedorPermisoEstructura>
         </div>
       </Pestanas>
     </div>

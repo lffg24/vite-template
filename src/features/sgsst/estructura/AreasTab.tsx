@@ -14,12 +14,14 @@ import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { Pill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 type Opcion = { id: string; texto: string };
 
 const sinUbicar = <span className="text-rel-muted">Sin ubicar</span>;
 
 export function AreasTab() {
+  const puede = usePuedeGestionarEstructura();
   const lista = useListadoCursor<AreaUbicada, number>((cursor) => listarAreas(cursor), "areas");
   const [edicion, setEdicion] = useState<{ area: AreaUbicada; centro: string; proceso: string } | null>(null);
   const [destinos, setDestinos] = useState<{ centros: Opcion[]; procesos: Opcion[]; hayMas: boolean; error: string }>({
@@ -73,10 +75,12 @@ export function AreasTab() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-rel-muted">Las áreas son las mismas de toda la empresa. Aquí se indica en qué centro y proceso está cada una.</p>
-        <Button type="button" variant="rel" onClick={() => setNueva({ nombre: "", detalle: "" })}>
-          <Plus aria-hidden="true" />
-          Nueva área
-        </Button>
+        {puede ? (
+          <Button type="button" variant="rel" onClick={() => setNueva({ nombre: "", detalle: "" })}>
+            <Plus aria-hidden="true" />
+            Nueva área
+          </Button>
+        ) : null}
       </div>
       <ErrorDeCarga mensaje={lista.error} reintentar={lista.recargar} />
       <TablaDatos

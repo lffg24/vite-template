@@ -63,6 +63,10 @@ export const obtenerEsquema = () =>
 export const guardarEsquema = (datos: EsquemaCodigo) =>
   pedir(api.put<EsquemaCodigo & { propio: boolean }>(`${BASE}/codificacion`, datos), "No pudimos guardar la codificación.");
 
+/** Qué puede hacer quien mira: el servidor decide; la pantalla solo evita ofrecer lo que va a negar. */
+export const obtenerPermisosDocumentos = () =>
+  pedir(api.get<{ elaborar: boolean }>(`${BASE}/permisos`), "No pudimos consultar los permisos.");
+
 export const listarSiglas = () => pedir(api.get<Sigla[]>(`${BASE}/siglas`), "No pudimos cargar los sistemas y tipos.");
 
 export const guardarSigla = (valorId: string, sigla: string | null) =>

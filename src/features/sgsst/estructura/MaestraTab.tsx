@@ -1,5 +1,5 @@
 // Lista de una maestra de la plataforma (cargos o áreas) con alta, edición y baja lógica.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -9,11 +9,13 @@ import { useListadoCursor } from "@/hooks/useListadoCursor";
 import { cambiarEstadoMaestra, guardarMaestra, listarMaestra, type Maestra, type TipoMaestra } from "@/services/estructuraService";
 import { BuscadorListado } from "@/shared/ui/BuscadorListado";
 import { Campo } from "@/shared/ui/Campo";
+import { Seleccion } from "@/shared/ui/Seleccion";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 const TEXTOS: Record<TipoMaestra, { singular: string; nuevo: string; plural: string; detalle: string; ayuda: string; intro: string; vacio: string }> = {
   cargos: {
@@ -37,6 +39,7 @@ const TEXTOS: Record<TipoMaestra, { singular: string; nuevo: string; plural: str
 };
 
 export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
+  const puede = usePuedeGestionarEstructura();
   const t = TEXTOS[tipo];
   const [buscar, setBuscar] = useState("");
   const [soloActivos, setSoloActivos] = useState(true);
@@ -44,7 +47,13 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
     (cursor) => listarMaestra(tipo, { buscar, activo: soloActivos ? true : null, cursor }),
     `${tipo}|${buscar}|${soloActivos}`,
   );
-  const [edicion, setEdicion] = useState<{ id: number | null; nombre: string; detalle: string } | null>(null);
+  const [edicion, setEdicion] = useState<{ id: number | null; nombre: string; detalle: string; area_id: number | null } | null>(null);
+  // Las áreas se ofrecen al editar un cargo: así cada cargo queda ligado a su área.
+  const [areas, setAreas] = useState<Maestra[]>([]);
+  useEffect(() => {
+    if (tipo !== "cargos") return;
+    void listarMaestra("areas", { activo: true }).then((p) => setAreas(p.items)).catch(() => setAreas([]));
+  }, [tipo]);
   const [aCambiar, setACambiar] = useState<Maestra | null>(null);
   const [cambiando, setCambiando] = useState(false);
 
@@ -62,10 +71,10 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
     }
   };
 
-  const editar = (m: Maestra) => setEdicion({ id: m.id, nombre: m.nombre, detalle: m.detalle ?? "" });
+  const editar = (m: Maestra) => setEdicion({ id: m.id, nombre: m.nombre, detalle: m.detalle ?? "", area_id: m.area_id ?? null });
 
   const columnas: ColumnaTabla<Maestra>[] = [
-    { clave: "nombre", titulo: t.singular, movil: "titular", celda: (m) => <CeldaPrincipal titulo={m.nombre} apoyo={tipo === "cargos" ? undefined : (m.detalle ?? undefined)} alAbrir={() => editar(m)} /> },
+    { clave: "nombre", titulo: t.singular, movil: "titular", celda: (m) => <CeldaPrincipal titulo={m.nombre} apoyo={tipo === "cargos" ? (areas.find((a) => a.id === m.area_id)?.nombre ?? undefined) : (m.detalle ?? undefined)} alAbrir={() => editar(m)} /> },
     { clave: "estado", titulo: "Estado", celda: (m) => <Pill tono={m.activo ? "exito" : "neutro"}>{m.activo ? "Activo" : "Inactivo"}</Pill> },
     {
       clave: "acciones",
@@ -87,10 +96,12 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {t.intro ? <p className="text-sm text-rel-muted">{t.intro}</p> : <span />}
-        <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, nombre: "", detalle: "" })}>
-          <Plus aria-hidden="true" />
-          {t.nuevo}
-        </Button>
+        {puede ? (
+          <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, nombre: "", detalle: "", area_id: null })}>
+            <Plus aria-hidden="true" />
+            {t.nuevo}
+          </Button>
+        ) : null}
       </div>
       <ErrorDeCarga mensaje={lista.error} reintentar={lista.recargar} />
       <TablaDatos
@@ -111,7 +122,7 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
           titulo={edicion.id ? `Editar ${t.singular.toLowerCase()}` : t.nuevo}
           alCerrar={() => setEdicion(null)}
           completo={Boolean(edicion.nombre.trim())}
-          alGuardar={() => guardarMaestra(tipo, edicion.id, { nombre: edicion.nombre, detalle: edicion.detalle.trim() || null })}
+          alGuardar={() => guardarMaestra(tipo, edicion.id, { nombre: edicion.nombre, detalle: edicion.detalle.trim() || null, area_id: tipo === "cargos" ? edicion.area_id : undefined })}
           alGuardado={() => {
             setEdicion(null);
             lista.recargar();
@@ -121,6 +132,17 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
           <Campo id="maestra-nombre" etiqueta="Nombre" obligatorio>
             <Input id="maestra-nombre" value={edicion.nombre} maxLength={160} onChange={(e) => setEdicion({ ...edicion, nombre: e.target.value })} />
           </Campo>
+          {tipo === "cargos" ? (
+            <Campo id="maestra-area" etiqueta="Área" ayuda="Opcional. Sirve para saber a qué parte de la empresa pertenece el cargo.">
+              <Seleccion
+                id="maestra-area"
+                opciones={areas.map((a) => ({ valor: String(a.id), etiqueta: a.nombre }))}
+                valor={edicion.area_id === null ? "" : String(edicion.area_id)}
+                alCambiar={(v) => setEdicion({ ...edicion, area_id: v ? Number(v) : null })}
+                placeholder="Sin área"
+              />
+            </Campo>
+          ) : null}
           {/* El nivel de un cargo lo usa Psicosocial: no se pide aquí, pero se conserva tal cual al editar. */}
           {tipo === "cargos" ? null : (
             <Campo id="maestra-detalle" etiqueta={t.detalle} ayuda={t.ayuda}>

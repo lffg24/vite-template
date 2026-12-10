@@ -9,6 +9,7 @@ import DocumentosPage from "./DocumentosPage";
 
 vi.mock("@/services/documentosService", () => ({
   listarSiglas: vi.fn(),
+  obtenerPermisosDocumentos: vi.fn(),
   listarDocumentos: vi.fn(),
   obtenerEsquema: vi.fn(),
   obtenerPlantilla: vi.fn(),
@@ -66,6 +67,7 @@ describe("control documental", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // La empresa renombró la sigla y hay otros antes: se preselecciona por el código.
+    mock.obtenerPermisosDocumentos.mockResolvedValue({ elaborar: true });
     mock.listarSiglas.mockResolvedValue([
       sigla("cal", "sistema", "Calidad", "CAL"), sigla("sis", "sistema", "Seguridad y salud", "SST"),
       sigla("po", "tipo", "Política", "PO"), sigla("pr", "tipo", "Procedimiento", "PR", "PRO"),
@@ -94,6 +96,13 @@ describe("control documental", () => {
       titulo: "Inspecciones", sistema_valor_id: "sis", tipo_valor_id: "pr",
       proceso_id: null, centro_trabajo_id: null, codigo: null, version_inicial: null,
     });
+  });
+
+  it("a quien solo consulta no se le ofrece crear documentos", async () => {
+    mock.obtenerPermisosDocumentos.mockResolvedValue({ elaborar: false });
+    abrir("/docs");
+    await waitFor(() => expect(mock.obtenerPermisosDocumentos).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Nuevo documento/ })).not.toBeInTheDocument());
   });
 
   it("abrir un documento no lo guarda", async () => {

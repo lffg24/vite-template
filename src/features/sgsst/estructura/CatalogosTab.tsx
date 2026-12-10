@@ -14,6 +14,7 @@ import { Pill } from "@/shared/ui/Pill";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
 import { useValoresCatalogo } from "./comunes";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 const CATALOGOS = [
   { codigo: "tipo_centro_trabajo", nombre: "Tipos de centro de trabajo", admitePropios: true },
@@ -42,6 +43,7 @@ function EstadoDeValor({ valor }: { valor: ValorCatalogo }) {
 }
 
 export function CatalogosTab() {
+  const puede = usePuedeGestionarEstructura();
   const [codigo, setCodigo] = useState(CATALOGOS[0].codigo);
   const catalogo = CATALOGOS.find((c) => c.codigo === codigo)!;
   const { valores, error, recargar } = useValoresCatalogo(codigo, true);
@@ -86,10 +88,12 @@ export function CatalogosTab() {
           ))}
         </Desplegable>
         {catalogo.admitePropios ? (
-          <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, codigo: "", etiqueta: "" })}>
-            <Plus aria-hidden="true" />
-            Agregar valor
-          </Button>
+          puede ? (
+            <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, codigo: "", etiqueta: "" })}>
+              <Plus aria-hidden="true" />
+              Agregar valor
+            </Button>
+          ) : null
         ) : (
           <p className="text-sm text-rel-muted">Las define la norma: no se agregan valores.</p>
         )}

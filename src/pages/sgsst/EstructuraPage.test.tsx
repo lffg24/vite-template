@@ -20,6 +20,7 @@ vi.mock("@/services/estructuraService", () => ({
   listarMaestra: vi.fn(),
   guardarMaestra: vi.fn(),
   cambiarEstadoMaestra: vi.fn(),
+  obtenerPermisosEstructura: vi.fn(),
 }));
 
 const mock = vi.mocked(servicio);
@@ -43,6 +44,7 @@ describe("EstructuraPage", () => {
     mock.listarCentros.mockResolvedValue({ items: [], siguiente_cursor: null });
     mock.listarAreas.mockResolvedValue({ items: [], siguiente_cursor: null });
     mock.listarMaestra.mockResolvedValue({ items: [], siguiente_cursor: null });
+    mock.obtenerPermisosEstructura.mockResolvedValue({ gestionar: true });
   });
 
   it("los cargos son una pestaña de la estructura y se crean desde ahí", async () => {
@@ -52,7 +54,7 @@ describe("EstructuraPage", () => {
     const panel = await screen.findByRole("dialog");
     fireEvent.change(within(panel).getByRole("textbox", { name: /Nombre/ }), { target: { value: "Operario" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Guardar" }));
-    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("cargos", null, { nombre: "Operario", detalle: null }));
+    await waitFor(() => expect(mock.guardarMaestra).toHaveBeenCalledWith("cargos", null, { nombre: "Operario", detalle: null, area_id: null }));
     expect(mock.listarMaestra).toHaveBeenCalledWith("cargos", expect.anything());
   });
 
@@ -109,5 +111,13 @@ describe("EstructuraPage", () => {
     abrir("/sgsst/configuracion/estructura?vista=listas");
     fireEvent.click(await screen.findByRole("button", { name: "Retirar" }));
     await waitFor(() => expect(mock.editarValor).toHaveBeenCalledWith("p1", { vigente_hasta: "2999-01-01" }));
+  });
+
+  it("a quien solo consulta no se le ofrecen los botones de crear", async () => {
+    mock.obtenerPermisosEstructura.mockResolvedValue({ gestionar: false });
+    abrir("/sgsst/configuracion/estructura?vista=cargos");
+    await screen.findByRole("tab", { name: "Cargos" });
+    await waitFor(() => expect(mock.obtenerPermisosEstructura).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Nuevo cargo" })).not.toBeInTheDocument());
   });
 });
