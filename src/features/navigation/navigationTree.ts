@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpen, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, ClipboardList,
-  CreditCard, FileBadge, FileText, Gauge, Grid3x3, KeyRound, Layers3, Link2,
+  CreditCard, FileBadge, FileText, Gauge, Grid3x3, Image, KeyRound, Layers3, Link2,
   Map, Send, ShieldAlert, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +68,9 @@ const groups: NavigationGroup[] = [
   ] },
   { label: "Gestión personal", icon: ClipboardList, landing: "/gestion/personal", children: [
     { label: "Mis espacios", to: "/gestion/personal", icon: ClipboardList },
+  ] },
+  { label: "Empresa", icon: Building2, landing: "/empresa/marca", children: [
+    { label: "Marca de la empresa", to: "/empresa/marca", icon: Image },
   ] },
   { label: "Licitaciones", icon: BriefcaseBusiness, landing: "/licitaciones", children: [
     { label: "Oportunidades", to: "/licitaciones", icon: BriefcaseBusiness },

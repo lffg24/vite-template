@@ -7,6 +7,8 @@ export interface EmpresaContexto {
   es_propia: boolean;
   /** Módulos contratados vigentes. Informativo: el acceso lo decide el servidor. */
   modulos: string[];
+  /** Rutas del API; ausentes si la empresa no ha cargado ese logo. */
+  logos?: { principal: string | null; sobre_oscuro: string | null };
 }
 
 export interface ListaContextos {

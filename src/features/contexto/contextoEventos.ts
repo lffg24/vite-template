@@ -36,6 +36,7 @@ const PREFIJOS_CON_ASERCION = [
   "/sgsst",
   "/documentos",
   "/estructura",
+  "/empresa/marca",
 ];
 
 export function debeAfirmarContexto(url: string | undefined): boolean {

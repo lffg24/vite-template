@@ -25,7 +25,7 @@
 // Los iconos son decorativos.
 
 import { useEffect, useState } from "react";
-import { Building2, Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -34,11 +34,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
+import { LogoEmpresa, elegirLogo, type LogosEmpresa } from "./LogoEmpresa";
+
 export interface OpcionEmpresa {
   id: string;
   nombre: string;
   esPropia: boolean;
   modulos: string[];
+  /** Direcciones completas de los logos, si la empresa los tiene. */
+  logos?: LogosEmpresa;
 }
 
 const NOMBRE_MODULO: Record<string, string> = {
@@ -60,7 +64,7 @@ function iniciales(nombre: string): string {
 }
 
 export interface SelectorEmpresaProps {
-  activa: { id: string; nombre: string };
+  activa: { id: string; nombre: string; logos?: LogosEmpresa };
   opciones: OpcionEmpresa[];
   /** Ids de empresas usadas hace poco; se muestran primero cuando no se busca. */
   recientes?: string[];
@@ -161,9 +165,13 @@ export function SelectorEmpresa({
         compacto ? "justify-center p-1" : "justify-start gap-3 px-3 py-2"
       )}
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-rel-control bg-rel-sky font-bold text-rel-dark" aria-hidden="true">
-        {cambiando ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : iniciales(activa.nombre)}
-      </span>
+      {!cambiando && elegirLogo(activa.logos, "principal", "oscuro") ? (
+        <LogoEmpresa nombre={activa.nombre} logos={activa.logos} fondo="oscuro" tamano="sm" decorativo />
+      ) : (
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-rel-control bg-rel-sky font-bold text-rel-dark" aria-hidden="true">
+          {cambiando ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : iniciales(activa.nombre)}
+        </span>
+      )}
       {!compacto && (
         <>
           <span className="min-w-0 flex-1">
@@ -225,7 +233,7 @@ function FilaEmpresa({
       onSelect={() => alElegir(opcion.id)}
       className="min-h-11 gap-3 rounded-rel-control px-2"
     >
-      <Building2 className="h-4 w-4 shrink-0 text-rel-muted" aria-hidden="true" />
+      <LogoEmpresa nombre={opcion.nombre} logos={opcion.logos} tamano="sm" decorativo />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{opcion.nombre}</span>
         <span className="block truncate text-xs text-rel-muted">{detalle}</span>
