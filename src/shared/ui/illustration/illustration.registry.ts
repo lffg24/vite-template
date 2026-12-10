@@ -51,6 +51,8 @@ import psicoWebInstrumentoCompletado from "@/assets/ilustraciones/psico-web/inst
 import psicoWebInstructivo from "@/assets/ilustraciones/psico-web/instructivo.webp";
 import psicoWebRecorrido from "@/assets/ilustraciones/psico-web/recorrido.webp";
 import psicoWebResumen from "@/assets/ilustraciones/psico-web/resumen.webp";
+import cxEncuestas from "@/assets/ilustraciones/cx/encuesta-satisfaccion.webp";
+import cxCampanas from "@/assets/ilustraciones/cx/campanas-distribucion.webp";
 import recuperacionAcceso from "@/assets/password-recovery-sent.png";
 
 // Ilustraciones 2026-09-17: evaluación, evidencia, auditoría y soporte.
@@ -120,6 +122,8 @@ import sgsstRevisionCumplimientoSrc from "@/assets/ilustraciones/sgsst/revision.
  * rutas privadas de cada pantalla.
  */
 export const illustrationRegistry = {
+  cxSurveyDesign: { src: cxEncuestas, variant: "editorial", aspectRatio: "1 / 1" },
+  cxCampaignDistribution: { src: cxCampanas, variant: "editorial", aspectRatio: "1 / 1" },
   courseLessonBuilder: {
     src: lecciones,
     variant: "product",

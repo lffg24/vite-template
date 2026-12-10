@@ -131,23 +131,23 @@ describe("calificación pública", () => {
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
 
-      expect(await screen.findByRole("heading", { name: /quieres que te contactemos/i })).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: /completa tus datos de contacto/i })).toBeTruthy();
       expect(screen.getByRole("checkbox")).not.toBeChecked();
       expect(enviarCalificacion).not.toHaveBeenCalled();
       // El teléfono se ofrece porque esta versión lo pidió.
       expect(screen.getByLabelText(/teléfono/i)).toBeTruthy();
     });
 
-    it("permite enviar la calificación sin dejar datos", async () => {
+    it("no ofrece saltar el contacto cuando la versión lo exige", async () => {
       montar();
       await screen.findByText(/¿Cómo fue la atención/);
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
-      await screen.findByRole("heading", { name: /quieres que te contactemos/i });
-      fireEvent.click(screen.getByRole("button", { name: /enviar sin dejar mis datos/i }));
-
-      await screen.findByRole("heading", { name: /gracias por tu calificación/i });
-      expect(vi.mocked(enviarCalificacion).mock.calls[0][1].contacto).toBeNull();
+      await screen.findByRole("heading", { name: /completa tus datos de contacto/i });
+      expect(screen.queryByRole("button", { name: /sin dejar mis datos/i })).toBeNull();
+      expect(enviarCalificacion).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: /volver a mis respuestas/i }));
+      expect(screen.getByRole("radio", { name: "10 de 10" })).toBeChecked();
     });
 
     it("no envía datos sin la autorización marcada", async () => {
@@ -155,7 +155,7 @@ describe("calificación pública", () => {
       await screen.findByText(/¿Cómo fue la atención/);
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
-      await screen.findByRole("heading", { name: /quieres que te contactemos/i });
+      await screen.findByRole("heading", { name: /completa tus datos de contacto/i });
       fireEvent.change(screen.getByLabelText(/^nombre/i), { target: { value: "Ana Ríos" } });
       fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: "ana@example.com" } });
       fireEvent.click(screen.getByRole("button", { name: /enviar con mis datos/i }));
@@ -169,7 +169,7 @@ describe("calificación pública", () => {
       await screen.findByText(/¿Cómo fue la atención/);
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
-      await screen.findByRole("heading", { name: /quieres que te contactemos/i });
+      await screen.findByRole("heading", { name: /completa tus datos de contacto/i });
       fireEvent.click(screen.getByRole("checkbox"));
       fireEvent.click(screen.getByRole("button", { name: /enviar con mis datos/i }));
 
@@ -182,7 +182,7 @@ describe("calificación pública", () => {
       await screen.findByText(/¿Cómo fue la atención/);
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
-      await screen.findByRole("heading", { name: /quieres que te contactemos/i });
+      await screen.findByRole("heading", { name: /completa tus datos de contacto/i });
       fireEvent.change(screen.getByLabelText(/^nombre/i), { target: { value: "  Ana Ríos  " } });
       fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: "ana@example.com" } });
       fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: "3001234567" } });
@@ -208,7 +208,7 @@ describe("calificación pública", () => {
       await screen.findByText(/¿Cómo fue la atención/);
       await responderTodo();
       fireEvent.click(screen.getByRole("button", { name: /continuar/i }));
-      await screen.findByRole("heading", { name: /quieres que te contactemos/i });
+      await screen.findByRole("heading", { name: /completa tus datos de contacto/i });
       expect(screen.queryByLabelText(/teléfono/i)).toBeNull();
     });
   });

@@ -4,9 +4,25 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SeccionPlegable } from "./SeccionPlegable";
+import { GrupoSeccionesPlegables, SeccionPlegable } from "./SeccionPlegable";
 
 describe("SeccionPlegable", () => {
+  it("abre una sola sección del grupo y conserva el formulario de la que cierra", () => {
+    render(<GrupoSeccionesPlegables inicial="uno">
+      <SeccionPlegable idGrupo="uno" titulo="Primera"><input aria-label="Borrador" defaultValue="" /></SeccionPlegable>
+      <SeccionPlegable idGrupo="dos" titulo="Segunda"><p>Otro editor</p></SeccionPlegable>
+    </GrupoSeccionesPlegables>);
+    const campo = screen.getByLabelText("Borrador");
+    fireEvent.change(campo, { target: { value: "Trabajo en curso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Segunda" }));
+    expect(screen.getByRole("button", { name: "Primera" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Segunda" })).toHaveAttribute("aria-expanded", "true");
+    expect(campo.closest("[inert]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Primera" }));
+    expect(screen.getByLabelText("Borrador")).toBe(campo);
+    expect(campo).toHaveValue("Trabajo en curso");
+    expect(screen.getByRole("button", { name: "Segunda" })).toHaveAttribute("aria-expanded", "false");
+  });
   it("plegada sigue montada: el formulario a medio llenar no se pierde", () => {
     render(
       <SeccionPlegable titulo="Datos" abiertaPorDefecto>

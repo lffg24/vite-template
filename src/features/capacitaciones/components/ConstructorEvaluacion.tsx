@@ -22,6 +22,9 @@
 //     por eso no se pueden editar aquí: un «Verdaero» mal tecleado quedaría
 //     congelado para siempre en una versión publicada.
 
+import { useState } from "react";
+import { GrupoSeccionesPlegables, SeccionPlegable } from "@/shared/ui/SeccionPlegable";
+import { useClavesEditoriales } from "@/shared/ui/useClavesEditoriales";
 import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -98,10 +101,12 @@ export function ConstructorEvaluacion({
   valor: EvaluacionLeccion;
   alCambiar: (v: EvaluacionLeccion) => void;
 }) {
+  const { claveDe, conservarClave } = useClavesEditoriales<PreguntaLeccion>();
+  const [abierta, setAbierta] = useState<string | null>(() => valor.preguntas[0] ? claveDe(valor.preguntas[0]) : null);
   function cambiarPregunta(i: number, cambio: Partial<PreguntaLeccion>) {
     alCambiar({
       ...valor,
-      preguntas: valor.preguntas.map((p, j) => (j === i ? { ...p, ...cambio } : p)),
+      preguntas: valor.preguntas.map((p, j) => (j === i ? conservarClave(p, { ...p, ...cambio }) : p)),
     });
   }
 
@@ -185,6 +190,7 @@ export function ConstructorEvaluacion({
         </div>
       </div>
 
+      <GrupoSeccionesPlegables valor={abierta} alCambiar={setAbierta}>
       <div className="space-y-4">
         {valor.preguntas.map((pregunta, i) => {
           const opciones = opcionesDe(pregunta);
@@ -192,31 +198,12 @@ export function ConstructorEvaluacion({
           const multiple = pregunta.tipo === "OPCION_MULTIPLE";
 
           return (
-            <fieldset
-              key={i}
-              className="space-y-4 rounded-rel-card border border-rel-border p-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <legend className="px-1 text-sm font-semibold text-rel-dark">
-                  Pregunta {i + 1}
-                </legend>
-                <Button
-                  type="button"
-                  variant="relGhost"
-                  size="sm"
-                  className="text-rel-danger hover:bg-rel-danger-subtle"
-                  onClick={() =>
-                    alCambiar({
-                      ...valor,
-                      preguntas: valor.preguntas.filter((_, j) => j !== i),
-                    })
-                  }
-                >
-                  <Trash2 aria-hidden="true" />
-                  <span className="sr-only">Eliminar la pregunta {i + 1}</span>
-                </Button>
-              </div>
-
+            <SeccionPlegable key={claveDe(pregunta)} idGrupo={claveDe(pregunta)} titulo={`Pregunta ${i + 1}`} descripcion={pregunta.enunciado || "Redacta el enunciado"} accion={
+              <Button type="button" variant="relGhost" size="sm" className="text-rel-danger hover:bg-rel-danger-subtle" onClick={() => alCambiar({ ...valor, preguntas: valor.preguntas.filter((_, j) => j !== i) })}>
+                <Trash2 aria-hidden="true" /><span className="sr-only">Eliminar la pregunta {i + 1}</span>
+              </Button>
+            }>
+            <div className="space-y-4">
               {/* Tipo: los tres a la vista, no dentro de un desplegable. Son
                   tres y la elección cambia la forma del resto del formulario;
                   esconderlos obligaría a abrir para recordar qué hay.
@@ -371,7 +358,8 @@ export function ConstructorEvaluacion({
                   }
                 />
               </div>
-            </fieldset>
+            </div>
+            </SeccionPlegable>
           );
         })}
 
@@ -387,14 +375,17 @@ export function ConstructorEvaluacion({
           variant="relOutline"
           size="sm"
           disabled={valor.preguntas.length >= PREGUNTAS_MAX}
-          onClick={() =>
-            alCambiar({ ...valor, preguntas: [...valor.preguntas, preguntaVacia()] })
-          }
+          onClick={() => {
+            const nueva = preguntaVacia();
+            alCambiar({ ...valor, preguntas: [...valor.preguntas, nueva] });
+            setAbierta(claveDe(nueva));
+          }}
         >
           <Plus aria-hidden="true" />
           Agregar pregunta
         </Button>
       </div>
+      </GrupoSeccionesPlegables>
     </div>
   );
 }

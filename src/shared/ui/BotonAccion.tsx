@@ -59,6 +59,7 @@ export function BarraAccionesMovil({
   useLayoutEffect(() => {
     const barra = barraRef.current;
     if (!barra) return;
+    const ventana = barra.ownerDocument.defaultView ?? window;
 
     const medir = () => {
       const alto = Math.ceil(barra.getBoundingClientRect().height);
@@ -72,23 +73,30 @@ export function BarraAccionesMovil({
       // iOS Safari puede desplazar el visual viewport respecto al layout
       // viewport al contraer sus barras o al hacer zoom. La compensación
       // mantiene la acción junto al borde que la persona realmente ve.
-      const desfase = Math.max(0, window.visualViewport?.offsetTop ?? 0);
+      const desfase = Math.max(0, ventana.visualViewport?.offsetTop ?? 0);
       barra.style.bottom = `${-desfase}px`;
       medir();
     };
 
     ajustarAlViewportVisible();
-    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(medir);
+    let frame = 0;
+    const pedirMedida = () => {
+      ventana.cancelAnimationFrame(frame);
+      frame = ventana.requestAnimationFrame(medir);
+    };
+    const Observador = (ventana as Window & typeof globalThis).ResizeObserver;
+    const observador = typeof Observador === "undefined" ? null : new Observador(pedirMedida);
     observador?.observe(barra);
-    window.addEventListener("resize", ajustarAlViewportVisible);
-    window.visualViewport?.addEventListener("resize", ajustarAlViewportVisible);
-    window.visualViewport?.addEventListener("scroll", ajustarAlViewportVisible);
+    ventana.addEventListener("resize", ajustarAlViewportVisible);
+    ventana.visualViewport?.addEventListener("resize", ajustarAlViewportVisible);
+    ventana.visualViewport?.addEventListener("scroll", ajustarAlViewportVisible);
 
     return () => {
       observador?.disconnect();
-      window.removeEventListener("resize", ajustarAlViewportVisible);
-      window.visualViewport?.removeEventListener("resize", ajustarAlViewportVisible);
-      window.visualViewport?.removeEventListener("scroll", ajustarAlViewportVisible);
+      ventana.cancelAnimationFrame(frame);
+      ventana.removeEventListener("resize", ajustarAlViewportVisible);
+      ventana.visualViewport?.removeEventListener("resize", ajustarAlViewportVisible);
+      ventana.visualViewport?.removeEventListener("scroll", ajustarAlViewportVisible);
       registrarAltura?.(null);
     };
   }, [registrarAltura]);

@@ -25,6 +25,9 @@
 // Aquí se MUESTRA, no se inventa. Ninguna muestra define un estilo propio: si
 // algo hace falta que no está en el kit, el hueco es el hallazgo.
 
+import { CargaModulo } from "@/shared/ui/CargaModulo";
+import { VistaPreviaDispositivo } from "@/shared/ui/VistaPreviaDispositivo";
+import { GrupoSeccionesPlegables } from "@/shared/ui/SeccionPlegable";
 import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { ScoreRail } from "@/shared/ui/ScoreRail";
 import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
@@ -132,6 +135,8 @@ import {
 const SECCIONES = [
   { id: "fundamentos", nombre: "Fundamentos" },
   { id: "acciones", nombre: "Acciones" },
+  { id: "carga-modulo", nombre: "Carga de módulos" },
+  { id: "edicion-compacta", nombre: "Edición y preview" },
   { id: "focus", nombre: "Focus Experience" },
   { id: "formularios", nombre: "Formularios" },
   { id: "estado", nombre: "Estado y avisos" },
@@ -1092,6 +1097,15 @@ export default function CatalogoUiKitPage() {
             </Pieza>
           </Seccion>
 
+          <Seccion id="carga-modulo" titulo="Carga de módulos" descripcion="Espera global con identidad, actividad y movimiento reducido. Sin porcentajes ni duración inventados.">
+            <Pieza nombre="CargaModulo" archivo="shared/ui/CargaModulo.tsx" cuando="Suspense de rutas; la carga de datos conserva sus esqueletos específicos."><CargaModulo compacta /></Pieza>
+          </Seccion>
+          <Seccion id="edicion-compacta" titulo="Edición compacta y preview" descripcion="Apertura exclusiva sin perder formularios y viewport real para simular componentes compartidos.">
+            <Pieza nombre="GrupoSeccionesPlegables" archivo="shared/ui/SeccionPlegable.tsx" cuando="Una pregunta abierta a la vez, conservando el borrador y el foco de teclado.">
+              <GrupoSeccionesPlegables inicial="uno"><div className="space-y-3"><SeccionPlegable idGrupo="uno" titulo="Pregunta uno"><p>Editor de la primera pregunta.</p></SeccionPlegable><SeccionPlegable idGrupo="dos" titulo="Pregunta dos"><p>Al abrir esta se cierra la primera.</p></SeccionPlegable></div></GrupoSeccionesPlegables>
+            </Pieza>
+            <Pieza nombre="VistaPreviaDispositivo" archivo="shared/ui/VistaPreviaDispositivo.tsx" cuando="Renderizar componentes reales dentro de 390 px, con su propio scroll y media queries."><VistaPreviaDispositivo alto={260}><CargaModulo compacta /></VistaPreviaDispositivo></Pieza>
+          </Seccion>
           <Seccion id="focus" titulo="Focus Experience · piloto" descripcion="Escalas neutrales por ancho del contenedor, progreso de respuestas y motion con movimiento reducido. Dos bandas requieren validación de usabilidad antes de adopción general.">
             <Pieza nombre="ScoreRail" archivo="shared/ui/ScoreRail.tsx" cuando="Escala numérica controlada; sin preselección ni clasificación de la opinión.">
               <FocusQuestion><h3 id="focus-demo" className="mb-4 font-rel-heading text-xl font-semibold">¿Qué tan probable es que recomiendes el servicio?</h3>

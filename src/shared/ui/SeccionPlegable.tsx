@@ -18,10 +18,20 @@
 // servidor: qué tiene uno plegado es comodidad de su pantalla, no un dato del
 // producto.
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
+const GrupoPlegable = createContext<{ activa: string | null; cambiar: (id: string | null) => void } | null>(null);
+
+/** Agrupa secciones con apertura exclusiva; los valores del formulario siguen montados. */
+export function GrupoSeccionesPlegables({ children, inicial = null, valor, alCambiar }: {
+  children: ReactNode; inicial?: string | null; valor?: string | null; alCambiar?: (id: string | null) => void;
+}) {
+  const [interna, setInterna] = useState(inicial);
+  return <GrupoPlegable.Provider value={{ activa: valor === undefined ? interna : valor, cambiar: id => { setInterna(id); alCambiar?.(id); } }}>{children}</GrupoPlegable.Provider>;
+}
 
 function leerMemoria(clave: string | undefined, defecto: boolean): boolean {
   if (!clave) return defecto;
@@ -47,6 +57,7 @@ export function SeccionPlegable({
   className,
   abierta: abiertaControlada,
   alAlternar,
+  idGrupo,
 }: {
   titulo: string;
   /** Línea de apoyo bajo el título. Se ve también plegada. */
@@ -70,16 +81,21 @@ export function SeccionPlegable({
    */
   abierta?: boolean;
   alAlternar?: (abierta: boolean) => void;
+  /** Identidad editorial dentro de un grupo de apertura exclusiva. */
+  idGrupo?: string;
 }) {
+  const grupo = useContext(GrupoPlegable);
   const idContenido = useId();
   const [abiertaInterna, setAbiertaInterna] = useState(() =>
     leerMemoria(claveMemoria, abiertaPorDefecto)
   );
-  const abierta = abiertaControlada ?? abiertaInterna;
+  const agrupada = grupo !== null && idGrupo !== undefined;
+  const abierta = abiertaControlada ?? (agrupada ? grupo.activa === idGrupo : abiertaInterna);
 
   function alternar() {
     const siguiente = !abierta;
     setAbiertaInterna(siguiente);
+    if (agrupada) grupo.cambiar(siguiente ? idGrupo : null);
     alAlternar?.(siguiente);
   }
 
@@ -145,6 +161,7 @@ export function SeccionPlegable({
       <div
         id={idContenido}
         aria-hidden={abierta ? undefined : true}
+        inert={!abierta}
         className={cn(
           "grid transition-[grid-template-rows] duration-enter ease-rel-out motion-reduce:transition-none",
           abierta ? "grid-rows-[1fr]" : "grid-rows-[0fr]"

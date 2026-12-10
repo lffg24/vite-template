@@ -1,3 +1,4 @@
+import { CargaModulo } from "@/shared/ui/CargaModulo";
 // src/App.tsx
 import { lazy, Suspense } from "react";
 import {
@@ -117,13 +118,13 @@ const SuperAdminAuditoriaPage = lazy(() => import("@/pages/superadmin/SuperAdmin
 const SuperAdminPlaceholderPage = lazy(() => import("@/pages/superadmin/SuperAdminPlaceholderPage"));
 const LicitacionesLayout = lazy(() => import("@/layout/LicitacionesLayout"));
 const LicitacionesPage = lazy(() => import("@/pages/licitaciones/LicitacionesPage"));
+const GestionLayout = lazy(() => import("@/layout/GestionLayout"));
+const GestionProyectosPage = lazy(() => import("@/pages/gestion/GestionProyectosPage"));
+const GestionPersonalPage = lazy(() => import("@/pages/gestion/GestionPersonalPage"));
+const GestionProyectoPage = lazy(() => import("@/pages/gestion/GestionProyectoPage"));
 
 function RouteFallback() {
-  return (
-    <div className="grid min-h-screen place-items-center bg-surface-subtle px-4 text-sm font-semibold text-muted-foreground">
-      Cargando módulo...
-    </div>
-  );
+  return <CargaModulo />;
 }
 
 /**
@@ -242,6 +243,18 @@ const enrutador = createBrowserRouter(
           >
             <Route path="/licitaciones" element={<LicitacionesLayout />}>
               <Route index element={<LicitacionesPage />} />
+            </Route>
+          </Route>
+
+          {/* La API verifica contrato, bandera, permisos y membresía de
+              proyecto; esta ruta solo exige sesión para respetar el RBAC
+              con alcance que el JWT global no representa. */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/gestion" element={<GestionLayout />}>
+              <Route index element={<Navigate to="/gestion/proyectos" replace />} />
+              <Route path="proyectos" element={<GestionProyectosPage />} />
+              <Route path="personal" element={<GestionPersonalPage />} />
+              <Route path="espacios/:espacioId/proyectos/:proyectoId" element={<GestionProyectoPage />} />
             </Route>
           </Route>
 

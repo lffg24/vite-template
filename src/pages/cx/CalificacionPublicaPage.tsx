@@ -1,9 +1,8 @@
+import { VistaPreguntasCalificacion } from "@/features/cx/VistaPreguntasCalificacion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ClipboardCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 import { useParams } from "react-router-dom";
 
-import { ScoreRail } from "@/shared/ui/ScoreRail";
-import { FocusProgress, FocusQuestion } from "@/shared/ui/FocusExperience";
 import { BarraAccionesMovil } from "@/shared/ui/BotonAccion";
 import { BotonPrincipal, BotonSecundario, Panel, ParticipanteLayout } from "@/features/participacion/ParticipanteLayout";
 import { Cargando } from "@/features/participacion/Estados";
@@ -19,25 +18,11 @@ import {
   errorCalificacion,
   type ContactoCalificacion,
   type FormularioCalificacion,
-  type PreguntaCalificacion,
 } from "@/services/cxPublicoService";
 
 type Fase = "cargando" | "lista" | "enviando" | "confirmada" | "no_disponible" | "error" | "caducada";
 
 const SIN_DATOS = { nombre: "", correo: "", telefono: "" };
-
-function escala(tipo: PreguntaCalificacion["tipo"]): number[] {
-  if (tipo.startsWith("NPS_")) return Array.from({ length: 11 }, (_, indice) => indice);
-  if (tipo === "CES") return [1, 2, 3, 4, 5, 6, 7];
-  return [1, 2, 3, 4, 5];
-}
-
-function ayudaEscala(tipo: PreguntaCalificacion["tipo"]): [string, string] {
-  if (tipo.startsWith("NPS_")) return ["Nada probable", "Muy probable"];
-  if (tipo === "CES") return ["Muy difícil", "Muy fácil"];
-  if (tipo === "FACTOR") return ["Valor mínimo", "Valor máximo"];
-  return ["Muy insatisfecho", "Muy satisfecho"];
-}
 
 export default function CalificacionPublicaPage() {
   const { token = "" } = useParams<{ token: string }>();
@@ -257,7 +242,7 @@ export default function CalificacionPublicaPage() {
     <ParticipanteLayout ancho="compacto">
       <div className="flex flex-1 items-center justify-center py-10 text-center">
         <Panel className="w-full max-w-xl py-10 sm:py-14">
-          <ClipboardCheck className="mx-auto h-12 w-12 text-rel-primary" aria-hidden="true" />
+          <Illustration name={fase === "no_disponible" ? "link-fallido" : "alerta"} size="lg" className="mx-auto" />
           <h1 className="mt-5 font-rel-heading text-2xl font-black text-rel-dark">
             {fase === "no_disponible" ? "Esta calificación no está disponible" : fase === "caducada" ? "Actualiza el formulario" : "No pudimos abrir el formulario"}
           </h1>
@@ -271,16 +256,16 @@ export default function CalificacionPublicaPage() {
   );
 
   // Paso de contacto. Va aparte y no dentro del recorrido de preguntas: no es
-  // una pregunta más, es una decisión distinta y con dos salidas válidas.
+  // una pregunta más: recoge los datos y la autorización que exige la versión.
   if (enContacto && formulario?.contacto) {
     const { pide_telefono: pideTelefono, autorizacion } = formulario.contacto;
     return (
       <ParticipanteLayout ancho="compacto" progreso={1} progresoEtiqueta="Avance de la calificación">
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-5">
           <div className="mb-6 sm:mb-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-rel-primary">Último paso, opcional</p>
-            <h1 className="mt-2 font-rel-heading text-2xl font-black text-rel-dark sm:text-3xl">¿Quieres que te contactemos?</h1>
-            <p className="mt-2 text-sm leading-relaxed text-rel-muted">Tu calificación ya está lista para enviarse. Dejar tus datos es voluntario: puedes enviarla sin ellos y seguirá contando igual.</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-rel-primary">Último paso</p>
+            <h1 className="mt-2 font-rel-heading text-2xl font-black text-rel-dark sm:text-3xl">Completa tus datos de contacto</h1>
+            <p className="mt-2 text-sm leading-relaxed text-rel-muted">Para enviar esta calificación, la empresa solicita tu nombre, correo y autorización para tratar estos datos.</p>
           </div>
 
           <Panel className="p-5 sm:p-8">
@@ -330,7 +315,6 @@ export default function CalificacionPublicaPage() {
                 {fase === "enviando" ? "Enviando…" : "Enviar con mis datos"}
                 {fase !== "enviando" && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
               </BotonPrincipal>
-              <BotonSecundario onClick={() => void enviar(null)} disabled={fase === "enviando"}>Enviar sin dejar mis datos</BotonSecundario>
               <Button type="button" variant="relGhost" onClick={() => { setEnContacto(false); setErrorContacto(""); }} disabled={fase === "enviando"}
                 className="self-center">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />Volver a mis respuestas
@@ -343,61 +327,10 @@ export default function CalificacionPublicaPage() {
   }
 
   if (!formulario || !pregunta) return null;
-  const valores = escala(pregunta.tipo);
-  const [minimo, maximo] = ayudaEscala(pregunta.tipo);
-
-  return (
-    <ParticipanteLayout ancho="compacto">
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-5">
-        <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-rel-primary">Tu opinión cuenta</p>
-            <h1 className="mt-2 break-words font-rel-heading text-base font-semibold text-rel-dark sm:text-xl">{formulario.titulo}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-rel-muted">Responde según tu experiencia.</p>
-          </div>
-          <IllustrationSurface tone="neutral" className="hidden h-28 w-28 shrink-0 border-0 lg:block">
-            <Illustration name="feedbackRating" size="full" className="h-full" priority />
-          </IllustrationSurface>
-        </div>
-
-        <Panel className={`p-5 transition-[opacity,translate] duration-rel-panel motion-reduce:transition-none motion-reduce:translate-x-0 sm:p-8 ${transicionPregunta ? "translate-x-2 opacity-0" : "translate-x-0 opacity-100"}`}>
-          <FocusProgress actual={indice} total={total} respondidas={Object.keys(respuestas).length} />
-          <FocusQuestion key={pregunta.id}>
-          <fieldset className="min-w-0" aria-describedby={`ayuda-${pregunta.id}${errorPregunta ? ` error-${pregunta.id}` : ""}`}>
-            <legend id={`titulo-${pregunta.id}`} ref={tituloPregunta} tabIndex={-1} className="rounded-sm font-rel-heading text-xl font-bold leading-snug text-rel-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-rel-primary sm:text-2xl">
-              {pregunta.enunciado}{pregunta.obligatorio && <span className="ml-1 text-rel-danger" aria-label="obligatoria">*</span>}
-            </legend>
-            <p id={`ayuda-${pregunta.id}`} className="mt-2 text-sm text-rel-muted">Selecciona un número de la escala.</p>
-            <div className="mt-6">
-              <ScoreRail nombre={`pregunta-${pregunta.id}`} valores={valores}
-                valor={respuestas[pregunta.id] ?? null} alCambiar={seleccionarRespuesta}
-                minimo={minimo} maximo={maximo} labelledBy={`titulo-${pregunta.id}`}
-                describedBy={`ayuda-${pregunta.id}${errorPregunta ? ` error-${pregunta.id}` : ""}`}
-                obligatorio={pregunta.obligatorio} invalido={errorPregunta}
-                deshabilitado={fase === "enviando" || transicionPregunta}
-                presentacion={import.meta.env.DEV || import.meta.env.VITE_FOCUS_EXPERIENCE === "1" ? "auto" : "tarjetas"}
-                onKeyDown={(evento) => { seleccionConFlechas.current = evento.key.startsWith("Arrow"); }}
-                onKeyUp={() => { seleccionConFlechas.current = false; }}
-                onPointerDown={() => { seleccionConFlechas.current = false; }} />
-            </div>
-            {errorPregunta && <p id={`error-${pregunta.id}`} className="mt-4 text-sm font-semibold text-rel-danger" role="alert">Selecciona una respuesta para continuar.</p>}
-          </fieldset>
-          </FocusQuestion>
-        </Panel>
-
-        {errorEnvio && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">No pudimos guardar tu calificación. Inténtalo otra vez; tus respuestas siguen aquí.</Caja>}
-        {errorContacto && <Caja como="p" tono="peligro" className="mt-4 text-sm text-rel-danger" role="alert">{errorContacto}</Caja>}
-
-        <BarraAccionesMovil className="lg:mt-6">
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            {indice > 0 && <BotonSecundario className="sm:w-auto" onClick={() => { setIndice(indice - 1); setErrorPregunta(false); }} disabled={fase === "enviando"}><ArrowLeft className="h-5 w-5" aria-hidden="true" />Anterior</BotonSecundario>}
-            <BotonPrincipal className="sm:flex-1" onClick={() => void continuar()} disabled={fase === "enviando"}>
-              {fase === "enviando" ? "Guardando…" : indice < total - 1 ? "Siguiente" : formulario.contacto ? "Continuar" : "Enviar calificación"}
-              {fase !== "enviando" && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
-            </BotonPrincipal>
-          </div>
-        </BarraAccionesMovil>
-      </div>
-    </ParticipanteLayout>
-  );
+  return <VistaPreguntasCalificacion formulario={formulario} indice={indice} respuestas={respuestas}
+    seleccionarRespuesta={seleccionarRespuesta} continuar={continuar} anterior={() => { cancelarAvanceAutomatico(); setIndice(indice - 1); setErrorPregunta(false); }}
+    errorPregunta={errorPregunta} errorEnvio={errorEnvio} errorContacto={errorContacto} enviando={fase === "enviando"}
+    transicionPregunta={transicionPregunta} tituloPregunta={tituloPregunta}
+    onKeyDown={evento => { seleccionConFlechas.current = evento.key.startsWith("Arrow"); }}
+    onKeyUp={() => { seleccionConFlechas.current = false; }} onPointerDown={() => { seleccionConFlechas.current = false; }} />;
 }

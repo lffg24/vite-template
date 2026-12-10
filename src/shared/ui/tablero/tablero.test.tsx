@@ -72,6 +72,15 @@ describe("VistaTareas", () => {
     expect(screen.getByText("Detalle de Revisar pliegos")).toBeInTheDocument();
     expect(screen.getByText("Alcaldía")).toBeInTheDocument();
   });
+
+  it("notifica cuando se abre y cierra el detalle para cargar actividad", () => {
+    const cambio = vi.fn();
+    render(<VistaTareas columnas={COLUMNAS} tareas={TAREAS} alCambiarTareaAbierta={cambio} detalle={() => ({})} />);
+    fireEvent.click(screen.getByRole("button", { name: "Revisar pliegos" }));
+    expect(cambio).toHaveBeenLastCalledWith("1");
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(cambio).toHaveBeenLastCalledWith(null);
+  });
 });
 
 describe("DialogoTransicion", () => {
