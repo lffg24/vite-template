@@ -15,6 +15,7 @@ import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 const TEXTOS: Record<TipoMaestra, { singular: string; nuevo: string; plural: string; detalle: string; ayuda: string; intro: string; vacio: string }> = {
   cargos: {
@@ -38,6 +39,7 @@ const TEXTOS: Record<TipoMaestra, { singular: string; nuevo: string; plural: str
 };
 
 export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
+  const puede = usePuedeGestionarEstructura();
   const t = TEXTOS[tipo];
   const [buscar, setBuscar] = useState("");
   const [soloActivos, setSoloActivos] = useState(true);
@@ -94,10 +96,12 @@ export function MaestraTab({ tipo }: { tipo: TipoMaestra }) {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {t.intro ? <p className="text-sm text-rel-muted">{t.intro}</p> : <span />}
-        <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, nombre: "", detalle: "", area_id: null })}>
-          <Plus aria-hidden="true" />
-          {t.nuevo}
-        </Button>
+        {puede ? (
+          <Button type="button" variant="rel" onClick={() => setEdicion({ id: null, nombre: "", detalle: "", area_id: null })}>
+            <Plus aria-hidden="true" />
+            {t.nuevo}
+          </Button>
+        ) : null}
       </div>
       <ErrorDeCarga mensaje={lista.error} reintentar={lista.recargar} />
       <TablaDatos

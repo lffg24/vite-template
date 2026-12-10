@@ -17,8 +17,10 @@ import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 
 import { OpcionesDeValor, useValoresCatalogo } from "./comunes";
+import { usePuedeGestionarEstructura } from "./permiso";
 
 export function ProcesosTab() {
+  const puede = usePuedeGestionarEstructura();
   const [buscar, setBuscar] = useState("");
   const [soloActivos, setSoloActivos] = useState(true);
   const [camino, setCamino] = useState<Proceso[]>([]);
@@ -86,10 +88,12 @@ export function ProcesosTab() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-rel-muted">El mapa de procesos de la empresa, con sus subprocesos.</p>
-        <Button type="button" variant="rel" onClick={nuevo}>
-          <Plus aria-hidden="true" />
-          {padre ? "Nuevo subproceso" : "Nuevo proceso"}
-        </Button>
+        {puede ? (
+          <Button type="button" variant="rel" onClick={nuevo}>
+            <Plus aria-hidden="true" />
+            {padre ? "Nuevo subproceso" : "Nuevo proceso"}
+          </Button>
+        ) : null}
       </div>
       {camino.length ? (
         <nav aria-label="Nivel del mapa de procesos" className="flex flex-wrap items-center gap-1">

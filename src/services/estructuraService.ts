@@ -137,3 +137,7 @@ export function guardarMaestra(tipo: TipoMaestra, id: number | null, datos: { no
 
 export const cambiarEstadoMaestra = (tipo: TipoMaestra, id: number, activo: boolean) =>
   pedir(api.patch<Maestra>(`${BASE}/maestras/${tipo}/${id}/estado`, { activo }), "No pudimos cambiar el estado.");
+
+/** Qué puede hacer quien mira: el servidor decide; la pantalla solo evita ofrecer lo que va a negar. */
+export const obtenerPermisosEstructura = () =>
+  pedir(api.get<{ gestionar: boolean }>(`${BASE}/permisos`), "No pudimos consultar los permisos.");
