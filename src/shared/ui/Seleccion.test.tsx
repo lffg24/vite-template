@@ -32,3 +32,21 @@ it("con pocas opciones no muestra el campo de búsqueda", () => {
   fireEvent.click(boton);
   expect(screen.queryByPlaceholderText("Buscar…")).toBeNull();
 });
+
+it("con registrarNuevo, la primera fila sigue visible aunque nada coincida y entrega lo escrito", () => {
+  const alElegir = vi.fn();
+  render(
+    <Seleccion
+      aria-label="Zona"
+      opciones={MUCHAS.slice(0, 3)}
+      valor=""
+      alCambiar={() => {}}
+      registrarNuevo={{ etiqueta: "Registrar nueva zona", alElegir }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("combobox", { name: "Zona" }));
+  fireEvent.change(screen.getByPlaceholderText("Buscar…"), { target: { value: "Bodega fría" } });
+  const nueva = screen.getByRole("option", { name: /Registrar nueva zona: «Bodega fría»/ });
+  fireEvent.click(nueva);
+  expect(alElegir).toHaveBeenCalledWith("Bodega fría");
+});

@@ -100,6 +100,7 @@ const CatalogoUiKitPage = lazy(() => import("@/pages/dev/CatalogoUiKitPage"));
 const MaquetaSgsstLayout = lazy(() => import("@/pages/maquetas/sgsst/MaquetaSgsstLayout"));
 const MapaPhvaPage = lazy(() => import("@/pages/maquetas/sgsst/MapaPhvaPage"));
 const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
+const RegistroPeligroPage = lazy(() => import("@/pages/maquetas/sgsst/RegistroPeligroPage"));
 const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
 const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
@@ -157,6 +158,7 @@ const enrutador = createBrowserRouter(
               <Route index element={<Navigate to="mapa" replace />} />
               <Route path="mapa" element={<MapaPhvaPage />} />
               <Route path="peligros" element={<PeligrosPage />} />
+              <Route path="peligros-registro" element={<RegistroPeligroPage />} />
               <Route path="inicio" element={<InicioSgsstPage />} />
               <Route path="estandares" element={<EstandaresSgsstPage />} />
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
@@ -265,7 +267,7 @@ const enrutador = createBrowserRouter(
             </Route>
             <Route path="/sgsst" element={<SgsstLayout />}>
               <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
-              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" />} />
+              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
