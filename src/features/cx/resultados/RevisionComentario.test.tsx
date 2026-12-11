@@ -1,46 +1,44 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { RevisionComentario } from "./RevisionComentario";
-import { obtenerRevisionComentario, guardarRevisionComentario } from "@/services/cxComentariosService";
+import { obtenerAnalisisComentario, type DetalleAnalisisIa } from "@/services/cxComentariosService";
 
-vi.mock("@/services/cxComentariosService", async importar => ({
-  ...await importar<typeof import("@/services/cxComentariosService")>(), obtenerRevisionComentario: vi.fn(), guardarRevisionComentario: vi.fn(),
-}));
-beforeEach(() => {
-  vi.clearAllMocks();
-  vi.mocked(obtenerRevisionComentario).mockResolvedValue({ revision_esperada: 0, tono: "NO_CONCLUYENTE", aspectos: [],
-    intenciones: [], sugerencia_explicita: null, puede_revisar: true, metodo: "REVISION_HUMANA" });
+vi.mock("@/services/cxComentariosService", async importar => ({ ...await importar<typeof import("@/services/cxComentariosService")>(), obtenerAnalisisComentario: vi.fn() }));
+const datos: DetalleAnalisisIa = { metodo: "GEMINI", estado: "COMPLETADO", motivo: null, modelo: "gemini-3.1-flash-lite", politica: "cx-es-v1", modo: "FREE_SYNTHETIC", sintetico: true, analizado_en: "2026-12-11T12:00:00Z",
+  resultado: { tono: "MIXTO", evidencia_tono: "Atención amable y espera larga", aspectos: [{ tema: "Espera", tono: "NEGATIVO", evidencia: "espera larga" }], intenciones: ["SUGERENCIA"], sugerencia_explicita: "Otra caja", oportunidades: [{ propuesta: "Evaluar otra caja", evidencia: "Otra caja" }] } };
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(obtenerAnalisisComentario).mockResolvedValue(datos); });
+
+it("presenta inferencias y citas sin formularios de clasificación", async () => {
+  render(<RevisionComentario id="c1" />);
+  expect(await screen.findByText("Tono general · Mixto")).toBeVisible();
+  expect(screen.getByText("Espera")).toBeVisible();
+  expect(screen.getByText("Evaluar otra caja")).toBeVisible();
+  expect(screen.getByText(/Propuestas generadas por IA/)).toBeVisible();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Guardar revisión" })).not.toBeInTheDocument();
+  expect(obtenerAnalisisComentario).toHaveBeenCalledWith("c1");
 });
 
-it("guarda evidencia con revisión esperada y confirma solo tras éxito", async () => {
-  vi.mocked(guardarRevisionComentario).mockResolvedValue();
-  const guardado = vi.fn();
-  render(<RevisionComentario id="c1" alGuardar={guardado} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Agregar aspecto" }));
-  fireEvent.change(screen.getByLabelText("Tema 1"), { target: { value: "Atención" } });
-  fireEvent.change(screen.getByLabelText("Evidencia del aspecto 1"), { target: { value: "Muy amable" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar revisión" }));
-  expect(await screen.findByText("Revisión guardada")).toBeInTheDocument();
-  expect(guardarRevisionComentario).toHaveBeenCalledWith("c1", expect.objectContaining({ revision_esperada: 0,
-    aspectos: [{ tema: "Atención", tono: "NO_CONCLUYENTE", evidencia: "Muy amable" }] }));
-  expect(guardado).toHaveBeenCalledOnce();
+it("mantiene el texto real fuera del piloto gratuito y actualizar solo consulta", async () => {
+  vi.mocked(obtenerAnalisisComentario).mockResolvedValue({ ...datos, sintetico: false, metodo: "PENDIENTE", estado: "PENDIENTE", resultado: null });
+  render(<RevisionComentario id="c1" />);
+  expect(await screen.findByText(/El piloto gratuito procesa únicamente/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Actualizar estado" }));
+  await waitFor(() => expect(obtenerAnalisisComentario).toHaveBeenCalledTimes(2));
+  expect(screen.queryByText("Evaluar otra caja")).not.toBeInTheDocument();
 });
 
-it("no anuncia éxito ni descarta edición tras conflicto", async () => {
-  vi.mocked(guardarRevisionComentario).mockRejectedValue({ response: { status: 409, data: { detail: "Otra persona revisó este comentario" } } });
-  const guardado = vi.fn();
-  render(<RevisionComentario id="c1" alGuardar={guardado} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Guardar revisión" }));
-  expect(await screen.findByText("Otra persona revisó este comentario")).toBeInTheDocument();
-  expect(screen.queryByText("Revisión guardada")).toBeNull();
-  expect(guardado).not.toHaveBeenCalled();
+it.each(["ERROR", "AGOTADO", "VENCIDO"] as const)("muestra %s sin inventar resultados", async estado => {
+  vi.mocked(obtenerAnalisisComentario).mockResolvedValue({ ...datos, estado, metodo: "PENDIENTE", resultado: null });
+  render(<RevisionComentario id="c1" />);
+  await screen.findByRole("button", { name: "Actualizar estado" });
+  expect(screen.queryByText("Tono general · Mixto")).not.toBeInTheDocument();
 });
 
-it("el permiso de lectura no habilita el de clasificación", async () => {
-  vi.mocked(obtenerRevisionComentario).mockResolvedValue({ revision_esperada: 1, tono: "MIXTO", aspectos: [],
-    intenciones: [], sugerencia_explicita: null, puede_revisar: false, metodo: "REVISION_HUMANA" });
-  render(<RevisionComentario id="c1" alGuardar={vi.fn()} />);
-  expect(await screen.findByText("Solo lectura")).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Guardar revisión" })).toBeNull();
-  expect(screen.getByLabelText("Tono general")).toBeDisabled();
+it("no deja un análisis anterior al cambiar de comentario", async () => {
+  const { rerender } = render(<RevisionComentario id="c1" />);
+  await screen.findByText("Evaluar otra caja");
+  vi.mocked(obtenerAnalisisComentario).mockImplementation(() => new Promise(() => {}));
+  rerender(<RevisionComentario id="c2" />);
+  expect(screen.queryByText("Evaluar otra caja")).not.toBeInTheDocument();
 });
