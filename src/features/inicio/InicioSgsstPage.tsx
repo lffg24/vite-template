@@ -47,7 +47,7 @@ export default function InicioSgsstPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader ambiente="esquina"
         variant="dark-illustrated"
         illustration="planificacion"
         antetitulo="Seguridad y salud"

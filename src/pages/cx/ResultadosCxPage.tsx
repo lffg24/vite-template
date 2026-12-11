@@ -162,7 +162,7 @@ export default function ResultadosCxPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-screen-2xl min-w-0 grid-cols-1 gap-5">
-      <PageHeader
+      <PageHeader ambiente="puntos"
         antetitulo="Experiencia del cliente"
         titulo="Resultados CX"
         icono={BarChart3}

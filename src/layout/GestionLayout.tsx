@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import { useEffectiveNavigation } from "@/features/navigation/useEffectiveNavigation";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
+import { Ambiente } from "@/shared/ui/ambiente";
 
 export default function GestionLayout() {
   const { user } = useAuth();
@@ -13,7 +14,7 @@ export default function GestionLayout() {
 
   return (
     <div className="rel-scope flex min-h-screen flex-col bg-rel-canvas font-rel-body text-rel-dark sm:flex-row">
-      <a href="#contenido-gestion" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-rel-dark">
+      <a href="#contenido-gestion" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-rel-accent-foreground">
         Saltar al contenido
       </a>
       <RoleSidebar
@@ -32,7 +33,9 @@ export default function GestionLayout() {
         footerLink=""
         footerLinkLabel=""
       />
-      <main id="contenido-gestion" className="min-w-0 flex-1 p-4 sm:p-6">
+      <main id="contenido-gestion" className="relative isolate min-w-0 flex-1 p-4 sm:p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="puntos" intensidad="sutil" />
         <TransicionDePagina><Outlet /></TransicionDePagina>
       </main>
     </div>

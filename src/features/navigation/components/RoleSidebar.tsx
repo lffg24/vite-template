@@ -79,7 +79,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
       {!mobile && <button type="button" onClick={() => { setCollapsed(!compact); setHovered(false); setFocused(false); }} aria-label={compact ? "Expandir menú" : "Contraer menú"} className="grid h-8 w-8 shrink-0 place-items-center rounded-rel-card border border-white/10 bg-white/5 text-white/85 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-rel-sky">{compact ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>}
     </div>
     <div className={`mb-4 flex items-center rounded-rel-panel border border-white/10 bg-white/5 ${compact ? "justify-center p-2" : "gap-3 p-3"}`}>
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rel-accent font-bold text-rel-dark`}>{avatarText}</span>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rel-accent font-bold text-rel-accent-foreground`}>{avatarText}</span>
       {!compact && <span className="min-w-0"><span className="block truncate font-semibold">{userTitle}</span><span className="block truncate text-xs text-white/70">{userSubtitle}</span></span>}
     </div>
     {renderContexto && <div className="mb-4">{renderContexto(compact)}</div>}
@@ -91,7 +91,7 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
         if ("to" in entry) {
           const Icon = entry.icon;
           const active = activeRoute(location.pathname, entry.to);
-          return <NavLink key={entry.to} to={entry.to} viewTransition title={compact ? entry.label : undefined} aria-label={compact ? entry.label : undefined} onClick={() => navigateFromSidebar(mobile)} className={`flex w-full items-center rounded-rel-card text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${compact ? "justify-center px-0 py-3" : "gap-3 px-3 py-2.5"} ${active ? "bg-rel-accent text-rel-dark" : "text-white/85 hover:bg-white/10"}`}><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{!compact && <span>{entry.label}</span>}</NavLink>;
+          return <NavLink key={entry.to} to={entry.to} viewTransition title={compact ? entry.label : undefined} aria-label={compact ? entry.label : undefined} onClick={() => navigateFromSidebar(mobile)} className={`flex w-full items-center rounded-rel-card text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-sky ${compact ? "justify-center px-0 py-3" : "gap-3 px-3 py-2.5"} ${active ? "bg-rel-accent text-rel-accent-foreground" : "text-white/85 hover:bg-white/10"}`}><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{!compact && <span>{entry.label}</span>}</NavLink>;
         }
         const Icon = entry.icon;
         const active = entry.children.some(child => activeRoute(location.pathname, child.to));

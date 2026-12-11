@@ -103,7 +103,7 @@ export default function GestionProyectosPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader ambiente="puntos"
         antetitulo="Gestión de proyectos"
         titulo="Proyectos y tareas"
         descripcion="Organiza el trabajo del equipo con proyectos, flujos y seguimiento claro."
