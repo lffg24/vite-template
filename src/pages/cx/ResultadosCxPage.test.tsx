@@ -7,6 +7,8 @@ import { calcularHallazgos } from "@/features/cx/resultados/hallazgos";
 import type { ResumenResultadosCx } from "@/types/cxResultados";
 
 import ResultadosCxPage from "./ResultadosCxPage";
+import { listarRespuestasCx } from "@/services/cxRespuestasService";
+vi.mock("@/services/cxRespuestasService", () => ({ listarRespuestasCx: vi.fn(), obtenerRespuestaCx: vi.fn(), revelarContactoCx: vi.fn(), leerComentarioRespuestaCx: vi.fn() }));
 
 const { obtenerResultadosCx } = vi.hoisted(() => ({ obtenerResultadosCx: vi.fn() }));
 vi.mock("@/services/cxResultadosService", () => ({ obtenerResultadosCx }));
@@ -58,6 +60,18 @@ describe("ResultadosCxPage", () => {
     expect(screen.queryByText(/Media de factores/)).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Resumen/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getAllByRole("button", { name: "Ver la evidencia" })).toHaveLength(3);
+  });
+
+  it("Actualizar vuelve a consultar las respuestas recibidas", async () => {
+    const fila = { id: "uno", encuesta_id: "q", campana_id: "c", encuesta: "Encuesta inicial", campana: "Campaña", version: 1,
+      enviado_en: "2026-12-11T13:00:00Z", tiene_contacto: false, tiene_comentario: false };
+    vi.mocked(listarRespuestasCx).mockResolvedValueOnce({ items: [fila], siguiente_cursor: null })
+      .mockResolvedValue({ items: [fila, { ...fila, id: "dos", encuesta: "Respuesta nueva" }], siguiente_cursor: null });
+    montar("/cx/resultados?vista=respuestas");
+    expect(await screen.findByText("Encuesta inicial")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(await screen.findByText("Respuesta nueva")).toBeVisible();
+    expect(listarRespuestasCx).toHaveBeenCalledTimes(2);
   });
 
   it("lleva del resumen a los factores del grupo que se pulsa", async () => {

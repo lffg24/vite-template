@@ -125,6 +125,10 @@ export default function ConstructorEncuestaCxPage() {
   const principalValido = items.length > 0 && items[0].tipo !== "FACTOR" && items[0].obligatorio;
   const publicable = (!preguntaTexto || Boolean(preguntaTexto.enunciado.trim())) && !sucio && principalValido && items.every((i) => i.enunciado.trim() && (i.tipo !== "FACTOR" || i.factor_id)) && !ocupado;
   const ultima = encuesta.versiones[0];
+  const vistaPublicada = items.length === 0 && !sucio ? ultima : undefined;
+  const itemsVistaPrevia = vistaPublicada?.items ?? items;
+  const textoVistaPrevia = vistaPublicada ? vistaPublicada.pregunta_texto : preguntaTexto;
+  const contactoVistaPrevia = vistaPublicada ? vistaPublicada.contacto : contacto;
 
   return <div className="space-y-5">
     {volver}
@@ -173,7 +177,10 @@ export default function ConstructorEncuestaCxPage() {
         <Panel><div className="flex flex-col gap-3 sm:flex-row"><Button type="submit" variant="rel" disabled={ocupado || !sucio} className="w-full sm:w-auto">{ocupado ? "Guardando…" : "Guardar borrador"}</Button><Button type="button" variant="relOutline" disabled={!publicable} onClick={() => setConfirmar(true)} className="w-full sm:w-auto">Publicar versión</Button></div><p className="mt-3 text-sm text-rel-muted">{items.length === 0 && ultima ? `La versión ${ultima.numero} publicada es inmutable; editar crea la versión ${ultima.numero + 1}.` : sucio ? "Guarda los cambios antes de publicar." : !principalValido ? "Añade un indicador principal obligatorio para publicar." : "La publicación fija las preguntas y su escala. Una edición posterior crea otra versión."}</p></Panel>
       </form>
       </GrupoSeccionesPlegables>
-      <div className="min-w-0 space-y-5"><Panel titulo="Vista previa móvil"><VistaPreviaCalificacion preguntaTexto={preguntaTexto ? { ...preguntaTexto, id: "vista-previa-texto", max_caracteres: 1000, retencion_dias: 0 } : null} contactoHabilitado={contacto !== null} titulo={titulo} preguntas={items.map((item, indice) => ({ ...item, id: claveDe(item), orden: indice + 1 }))} /></Panel><Panel titulo="Historial publicado">{encuesta.versiones.length ? <ul className="space-y-3">{encuesta.versiones.map((v) => <li key={v.id} className="flex items-center justify-between gap-2 border-b border-rel-border pb-3"><span>Versión {v.numero}<small className="block text-rel-muted">{v.items.length} preguntas · {nombres[v.items[0].tipo]}</small><small className="block text-rel-muted">{v.pregunta_texto ? "Incluye comentario opcional · " : ""}{v.contacto ? `Pide contacto${v.contacto.pide_telefono ? " y teléfono" : ""}` : "Anónima"}</small></span><Badge variant="relSuccess">Publicada</Badge></li>)}</ul> : <EstadoVacio escena="ninguna" titulo="Sin versiones publicadas" descripcion="La primera publicación fija las preguntas y su escala; el enlace de campaña solo muestra versiones publicadas." />}</Panel></div>
+      <div className="min-w-0 space-y-5"><Panel titulo="Vista previa móvil">
+        <p className="mb-3 text-sm text-rel-muted">{vistaPublicada ? `Versión ${vistaPublicada.numero} publicada · simulación sin registrar respuestas` : "Borrador local · simulación sin registrar respuestas"}</p>
+        <VistaPreviaCalificacion preguntaTexto={textoVistaPrevia ? { ...textoVistaPrevia, id: "vista-previa-texto", max_caracteres: 1000, retencion_dias: 0 } : null} contactoHabilitado={contactoVistaPrevia !== null} titulo={titulo} preguntas={itemsVistaPrevia.map((item, indice) => ({ ...item, id: claveDe(item), orden: indice + 1 }))} />
+      </Panel><Panel titulo="Historial publicado">{encuesta.versiones.length ? <ul className="space-y-3">{encuesta.versiones.map((v) => <li key={v.id} className="flex items-center justify-between gap-2 border-b border-rel-border pb-3"><span>Versión {v.numero}<small className="block text-rel-muted">{v.items.length} preguntas · {nombres[v.items[0].tipo]}</small><small className="block text-rel-muted">{v.pregunta_texto ? "Incluye comentario opcional · " : ""}{v.contacto ? `Pide contacto${v.contacto.pide_telefono ? " y teléfono" : ""}` : "Anónima"}</small></span><Badge variant="relSuccess">Publicada</Badge></li>)}</ul> : <EstadoVacio escena="ninguna" titulo="Sin versiones publicadas" descripcion="La primera publicación fija las preguntas y su escala; el enlace de campaña solo muestra versiones publicadas." />}</Panel></div>
     </div>
     <DialogoConfirmacion
       abierto={confirmar}
