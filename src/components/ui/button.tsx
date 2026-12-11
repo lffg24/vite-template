@@ -20,14 +20,16 @@ import { cn } from "@/lib/utils"
    cualquier recalculo de layout entra animado y produce ese arrastre elastico
    que delata una interfaz mal ajustada. */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent font-heading text-sm font-semibold tracking-[0.01em] transition-[background-color,border-color,color,box-shadow,scale] duration-rel-micro ease-rel-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent font-heading text-sm font-semibold tracking-[0.01em] transition-[background-color,border-color,color,box-shadow,scale,translate] duration-rel-micro ease-rel-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
+        // Relleno: turquesa profundo con texto BLANCO (4,6:1). Ver el bloque
+        // «La marca, y sus dos papeles» de index.css y `.boton-relleno`.
         default:
-          "bg-primary text-primary-foreground shadow-card hover:bg-primary-hover active:bg-primary-active",
+          "boton-relleno bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-card hover:bg-destructive/90",
+          "boton-relleno bg-destructive text-destructive-foreground [--boton-tono:var(--destructive)] hover:bg-destructive/90",
         outline:
           "border-border bg-surface text-foreground shadow-xs hover:border-primary/30 hover:bg-surface-subtle hover:text-foreground",
         secondary:
@@ -43,14 +45,14 @@ const buttonVariants = cva(
         // y `--ring` son hoy el mismo token, asi que la base lo resuelve para
         // todas. Repetirlo aqui solo garantizaba que las dos familias se
         // separasen en cuanto una de las dos cambiara.
-        rel: "bg-rel-accent text-rel-dark shadow-rel-card hover:bg-rel-accent/90",
+        rel: "boton-relleno bg-rel-accent text-rel-accent-foreground hover:bg-primary-hover active:bg-primary-active",
         relOutline:
           "border border-rel-border-strong bg-rel-surface text-rel-dark shadow-xs hover:border-rel-primary/40 hover:bg-rel-surface-subtle",
         relGhost: "text-rel-dark hover:bg-rel-surface-subtle",
         // Destructiva: rojo semantico, NUNCA el azul corporativo (§16). Esta si
         // conserva anillo propio, porque el foco debe avisar del peligro.
         relDanger:
-          "bg-rel-danger text-rel-danger-foreground shadow-rel-card hover:bg-rel-danger/90 focus-visible:ring-rel-danger",
+          "boton-relleno bg-rel-danger text-rel-danger-foreground [--boton-tono:var(--danger)] hover:bg-rel-danger/90 focus-visible:ring-rel-danger",
       },
       // El alto sigue al del control, porque un boton y un campo comparten
       // fila constantemente --buscador y boton Buscar, campo y Guardar-- y

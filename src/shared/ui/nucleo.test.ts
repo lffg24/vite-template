@@ -439,24 +439,24 @@ describe("el núcleo es uno solo", () => {
   ];
 
   /**
-   * Texto sobre el turquesa o el verde de éxito: tinta de la casa, nunca blanco.
+   * Texto sobre el verde de éxito o la menta suave: tinta de la casa, nunca blanco.
    *
-   * Blanco sobre el turquesa de marca da 2,5:1 y sobre el verde de éxito 3,2:1;
-   * la tinta (`primary-foreground`, `success-foreground`) da 6,6:1. Lo detectó
-   * una auditoría de contraste sobre el catálogo: los chips de filtro
-   * seleccionados y los pasos de la ruta de aprendizaje llevaban `text-white`.
-   * Psicosocial no cuenta: no se migra.
+   * Blanco sobre el verde de éxito da 3,2:1 y sobre la menta `bg-accent` casi
+   * 1:1; la tinta (`success-foreground`, `accent-foreground`) pasa de sobra.
+   * El relleno de MARCA (`bg-primary`, `bg-rel-accent`) es otra cosa desde el
+   * 2026-12-11: es el turquesa profundo y lleva blanco; lo vigila el guardia
+   * siguiente. Psicosocial no cuenta: no se migra.
    */
-  it("el texto sobre turquesa o verde de éxito usa la tinta, no el blanco", () => {
-    const sobreTurquesa =
-      /bg-(?:rel-)?(?:primary|success|accent)(?![-/\w])[^"']*text-white(?![-/\w])|text-white(?![-/\w])[^"']*bg-(?:rel-)?(?:primary|success|accent)(?![-/\w])/;
+  it("el texto sobre el verde de éxito o la menta suave usa la tinta, no el blanco", () => {
+    const sobreClaro =
+      /bg-(?:rel-success|success|accent)(?![-/\w])[^"']*text-white(?![-/\w])|text-white(?![-/\w])[^"']*bg-(?:rel-success|success|accent)(?![-/\w])/;
     const culpables = TODOS.filter((ruta) => {
       const r = comoRuta(ruta);
-      return !esPsicosocial(r) && sobreTurquesa.test(contenido(ruta));
+      return !esPsicosocial(r) && sobreClaro.test(contenido(ruta));
     }).map(comoRuta);
     expect(
       culpables,
-      "Usa `text-rel-primary-foreground` o `text-success-foreground`: el blanco no contrasta con estos fondos."
+      "Usa `text-success-foreground` o `text-accent-foreground`: el blanco no contrasta con estos fondos."
     ).toEqual([]);
   });
 
@@ -1340,56 +1340,37 @@ describe("el núcleo es uno solo", () => {
   });
 
   /**
-   * Nada escribe en blanco sobre el turquesa de la marca.
+   * El relleno de marca lleva texto BLANCO, nunca oscuro.
    *
-   * No es una preferencia: el turquesa de ABRIL es un color CLARO. Blanco
-   * encima da 2,5:1 cuando el mínimo para texto es 4,5:1 — no es «se lee
-   * peor», es que no se lee. El azul de marca encima da 6,6:1.
+   * Hasta el 2026-12-11 la regla era la contraria: el relleno era el turquesa
+   * claro de la casa y llevaba texto azul oscuro (6,6:1). Cumplia la norma pero
+   * se leia «negro sobre verde», y el dueño del producto pidio blanco. Blanco no
+   * cabe sobre el turquesa claro (2,5:1), asi que el relleno paso a un turquesa
+   * profundo (`--primary`, #008573) donde el blanco da 4,6:1 o mas. Ver el
+   * bloque «La marca, y sus dos papeles» de `index.css`.
    *
-   * Hacía falta un guardia y no un comentario porque el error es invisible al
-   * escribirlo: `bg-rel-accent text-white` compila, se ve bonito en la pantalla
-   * del que lo escribe y solo falla para quien tiene poca visión o está al sol.
-   * Antes del 2026-11-17 el relleno era un turquesa oscuro donde el blanco sí
-   * valía, así que el patrón quedó escrito en cinco sitios; al unificar la
-   * marca en el turquesa de la casa, esos cinco habrían pasado a 2,5:1 de
-   * golpe y sin aviso.
+   * Hacia falta un guardia porque el error es invisible al escribirlo:
+   * `bg-rel-accent text-rel-dark` compila, y sobre el relleno profundo da 3,6:1.
+   * Para la pareja correcta existen `text-primary-foreground`,
+   * `text-rel-primary-foreground` y `text-rel-accent-foreground`.
+   *
+   * El turquesa CLARO (`bg-rel-turquoise`, `bg-brand-turquoise`) es otra cosa:
+   * decorativo, sin texto encima, y no lo toca este guardia.
    */
-  /**
-   * Las cuatro que ya lo hacían, y dónde están.
-   *
-   * **Las cuatro son de Psicosocial**, y no es casualidad: usan
-   * `bg-primary text-white`, que es el boton primario de la casa tal como
-   * esta declarado hoy —`--primary-foreground` vale blanco en tema claro—.
-   * O sea que el defecto no es de estas cuatro pantallas: es del token, y
-   * estas son donde se ve.
-   *
-   * **Resuelto el 2026-11-17**, a peticion expresa del dueño del producto:
-   * `--primary-foreground` pasa a ser el azul de marca, las cuatro pantallas
-   * dejan de escribir `text-white` a mano, y la lista queda vacia. Vacia es
-   * como tiene que quedarse: cualquier nombre que vuelva a aparecer aqui es
-   * una pantalla nueva incumpliendo, no deuda heredada.
-   */
-  const BLANCO_SOBRE_MARCA_PENDIENTE: string[] = [];
+  it("el relleno de marca no lleva texto oscuro", () => {
+    const FONDO = "(?:bg-rel-accent|bg-primary|bg-rel-primary)(?![-/\\w])";
+    const OSCURO = "text-(?:rel-dark|foreground|brand-dark|slate-\\d+|black)(?![-/\\w])";
+    const textoOscuroSobreMarca = new RegExp(`${FONDO}[^"'\`]*\\b${OSCURO}|\\b${OSCURO}[^"'\`]*${FONDO}`);
 
-  it("nadie escribe en blanco sobre el turquesa de marca", () => {
-    const enBlancoSobreMarca =
-      /(?:bg-rel-accent|bg-primary)(?:\/\d+)?\b[^"'`]*\btext-white\b|\btext-white\b[^"'`]*\b(?:bg-rel-accent|bg-primary)(?:\/\d+)?\b/;
+    const culpables = TODOS.filter(
+      (ruta) => !esPsicosocial(comoRuta(ruta)) && textoOscuroSobreMarca.test(contenido(ruta))
+    ).map(comoRuta);
 
-    const culpables = TODOS.filter((ruta) => enBlancoSobreMarca.test(contenido(ruta))).map(comoRuta);
-
-    const nuevos = culpables.filter((r) => !BLANCO_SOBRE_MARCA_PENDIENTE.includes(r));
     expect(
-      nuevos,
-      "Sobre el turquesa de marca el texto va oscuro (`text-rel-dark`). " +
-        "Blanco encima da 2,5:1 y el mínimo es 4,5:1. Para TEXTO turquesa " +
-        "sobre superficie clara existe `text-rel-accent-ink`."
-    ).toEqual([]);
-
-    const yaArregladas = BLANCO_SOBRE_MARCA_PENDIENTE.filter((r) => !culpables.includes(r));
-    expect(
-      yaArregladas,
-      "Ya no escriben en blanco sobre la marca: bórralas de " +
-        "BLANCO_SOBRE_MARCA_PENDIENTE."
+      culpables,
+      "Sobre el relleno de marca el texto va blanco: `text-primary-foreground` " +
+        "(o `text-rel-accent-foreground`). El oscuro da 3,6:1 y el minimo es 4,5:1. " +
+        "Para TEXTO turquesa sobre superficie clara existe `text-rel-accent-ink`."
     ).toEqual([]);
   });
 
