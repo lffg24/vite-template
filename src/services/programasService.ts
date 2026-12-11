@@ -21,6 +21,8 @@ export type MetricasPrograma = Bloque & {
   por_mes: CortePorMes[];
   por_ciclo: Corte[];
   por_responsable: Corte[];
+  /** Por número de estándar de la Resolución 0312 al que sirve cada actividad. */
+  por_estandar: Corte[];
 };
 
 export type ProgramaResumen = {

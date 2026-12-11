@@ -277,6 +277,11 @@ function Metricas({ programa }: { programa: ProgramaDetalle }) {
         <p className="mb-2 text-xs text-rel-muted">Primero quienes tienen más atrasos.</p>
         <BarrasClasificadas etiqueta="Cumplimiento por responsable" filas={grupo(m.por_responsable)} dominio={[0, 1]} formatear={(v) => `${Math.round(v * 100)} %`} />
       </Caja>
+      <Caja>
+        <h3 className="mb-1 text-base font-semibold text-rel-dark">Por estándar</h3>
+        <p className="mb-2 text-xs text-rel-muted">Qué tan al día va lo que sirve a cada estándar de la Resolución 0312.</p>
+        <BarrasClasificadas etiqueta="Cumplimiento por estándar" filas={grupo(m.por_estandar)} dominio={[0, 1]} formatear={(v) => `${Math.round(v * 100)} %`} />
+      </Caja>
     </div>
   );
 }
