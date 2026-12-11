@@ -95,13 +95,14 @@ export function PanelEdicion({
             <Button
               type="button"
               variant="relOutline"
+              className="h-auto min-h-11 min-w-0 whitespace-normal py-2 text-balance"
               disabled={!completo || guardando}
               onClick={() => void ejecutar(guardarYOtro.alGuardar, guardarYOtro.alOtro)}
             >
               {guardarYOtro.texto}
             </Button>
           ) : null}
-          <Button type="submit" variant="rel" disabled={!completo || guardando}>
+          <Button type="submit" variant="rel" className="shrink-0" disabled={!completo || guardando}>
             {guardando ? "Guardando…" : textoGuardar}
           </Button>
         </>
