@@ -70,8 +70,9 @@ const groups: NavigationGroup[] = [
   { label: "Gestión personal", icon: ClipboardList, landing: "/gestion/personal", children: [
     { label: "Mis espacios", to: "/gestion/personal", icon: ClipboardList },
   ] },
-  { label: "Empresa", icon: Building2, landing: "/empresa/marca", children: [
-    { label: "Marca de la empresa", to: "/empresa/marca", icon: Image },
+  { label: "Empresa", icon: Building2, landing: "/empresa/datos", children: [
+    { label: "Datos", to: "/empresa/datos", icon: FileText },
+    { label: "Marca", to: "/empresa/marca", icon: Image },
   ] },
   { label: "Licitaciones", icon: BriefcaseBusiness, landing: "/licitaciones", children: [
     { label: "Oportunidades", to: "/licitaciones", icon: BriefcaseBusiness },
