@@ -21,15 +21,19 @@ for (const [indice, caso] of casos.entries()) {
     expect(url.pathname).toMatch(/^\/cx\/[A-Za-z0-9_-]{43}$/);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(destino);
-    await expect(page.getByRole("heading", { name: "QA CX v1 · recorrido completo" })).toBeVisible();
-    await page.getByRole("radio", { name: `${caso.valor} de 5`, exact: true }).check();
+    // El primer acceso compila la ruta de Vite; no se ocultan errores HTTP ni
+    // se reintenta un envío. Solo se espera el formulario antes de interactuar.
+    await expect(page.getByRole("heading", { name: "QA CX v1 · recorrido completo" })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("group", { name: /Qué tan satisfecho estás con la atención recibida/ }).getByRole("radio", { name: `${caso.valor} de 5`, exact: true }).click();
     await expect(page.getByText("¿Cómo calificas la amabilidad del personal?", { exact: true })).toBeVisible();
     if (caso.omitirFactor) await page.getByRole("button", { name: "Siguiente", exact: true }).click();
-    else await page.getByRole("radio", { name: `${caso.valor} de 5`, exact: true }).check();
+    else await page.getByRole("group", { name: /Cómo calificas la amabilidad del personal/ }).getByRole("radio", { name: `${caso.valor} de 5`, exact: true }).click();
     await expect(page.getByText(/disponible durante 90 días/)).toBeVisible();
     await page.getByRole("textbox", { name: "Tu comentario (opcional)", exact: true }).fill(caso.comentario);
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Completa tus datos de contacto" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Leer la política de tratamiento de datos/ })).toHaveAttribute("href", "https://www.relconsilium.com/politica-tratamiento-de-datos");
+    await expect(page.getByText("Leer la autorización de esta encuesta", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /sin dejar mis datos/i })).toHaveCount(0);
     await page.getByLabel(/^Nombre/).fill(`Persona sintética QA v1 ${indice + 2}`);
     await page.getByLabel(/^Correo electrónico/).fill(`qa-cx-v1-${indice + 2}@example.com`);
