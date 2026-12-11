@@ -28,6 +28,7 @@ const metricas = {
   por_mes: Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, ...bloque, programadas: 0, hechas: 0, atrasadas: 0, por_hacer: 0, cumplimiento_a_la_fecha: razon(null, 0) })),
   por_ciclo: [{ nombre: "Hacer", ...bloque }],
   por_responsable: [{ nombre: "COPASST", ...bloque }],
+  por_estandar: [{ nombre: "4.2.4", ...bloque }, { nombre: "Sin estándar", ...bloque }],
 };
 const resumen: ProgramaResumen = { id: "p1", clave: "plan", nombre: "Plan de trabajo anual", anio: 2026, objetivo: "Cumplir", meta: null, indicador: null, metricas };
 const detalle: ProgramaDetalle = {
@@ -152,5 +153,11 @@ describe("programas", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Guardar" }));
     await waitFor(() => expect(servicio.editarActividad).toHaveBeenCalledWith(
       "p1", "a1", expect.objectContaining({ vinculo_modulo: "capacitaciones", vinculo_clave: "*" })));
+  });
+
+  it("las métricas muestran el cumplimiento por estándar", async () => {
+    pantalla("/p/p1?vista=metricas");
+    expect(await screen.findByText("Por estándar")).toBeInTheDocument();
+    expect(screen.getAllByText("4.2.4").length).toBeGreaterThan(0);
   });
 });
