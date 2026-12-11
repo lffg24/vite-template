@@ -7,6 +7,7 @@ import type {
 const BASE = "/gestion/espacios";
 const PERSONAL = "/gestion/personal/espacios";
 const LIMITE = 50;
+export type AmbitoGestion = "empresa" | "personal";
 
 export async function listarEspaciosGestion(signal?: AbortSignal) {
   const { data } = await api.get<Pagina<EspacioGestion>>(BASE, {
@@ -58,16 +59,17 @@ export async function crearProyectoGestion(
   return data;
 }
 
-const rutaProyecto = (espacioId: string, proyectoId: string) =>
-  `${BASE}/${espacioId}/proyectos/${proyectoId}`;
+const rutaProyecto = (espacioId: string, proyectoId: string, ambito: AmbitoGestion = "empresa") =>
+  `${ambito === "personal" ? PERSONAL : BASE}/${espacioId}/proyectos/${proyectoId}`;
 
-export async function obtenerProyectoGestion(espacioId: string, proyectoId: string, signal?: AbortSignal) {
-  const { data } = await api.get<ProyectoGestion>(rutaProyecto(espacioId, proyectoId), { signal });
+export async function obtenerProyectoGestion(espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa") {
+  const { data } = await api.get<ProyectoGestion>(rutaProyecto(espacioId, proyectoId, ambito), { signal });
   return data;
 }
 
-export async function obtenerConfiguracionGestion(espacioId: string, signal?: AbortSignal) {
-  const { data } = await api.get<ConfiguracionGestion>(`${BASE}/${espacioId}/configuracion`, { signal });
+export async function obtenerConfiguracionGestion(espacioId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa") {
+  const ruta = ambito === "personal" ? `${PERSONAL}/${espacioId}/configuracion` : `${BASE}/${espacioId}/configuracion`;
+  const { data } = await api.get<ConfiguracionGestion>(ruta, { signal });
   return data;
 }
 
@@ -75,16 +77,18 @@ export async function actualizarConfiguracionGestion(
   espacioId: string,
   versionEsperada: number,
   definicion: ConfiguracionGestion["definicion"],
+  ambito: AmbitoGestion = "empresa",
 ) {
-  const { data } = await api.put<ConfiguracionGestion>(`${BASE}/${espacioId}/configuracion`, {
+  const ruta = ambito === "personal" ? `${PERSONAL}/${espacioId}/configuracion` : `${BASE}/${espacioId}/configuracion`;
+  const { data } = await api.put<ConfiguracionGestion>(ruta, {
     version_esperada: versionEsperada,
     definicion,
   });
   return data;
 }
 
-export async function listarIssuesGestion(espacioId: string, proyectoId: string, signal?: AbortSignal) {
-  const { data } = await api.get<Pagina<IssueGestion>>(`${rutaProyecto(espacioId, proyectoId)}/issues`, {
+export async function listarIssuesGestion(espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa") {
+  const { data } = await api.get<Pagina<IssueGestion>>(`${rutaProyecto(espacioId, proyectoId, ambito)}/issues`, {
     params: { limite: LIMITE }, signal,
   });
   return data;
@@ -101,9 +105,10 @@ export async function crearIssueGestion(
     padre_issue_id?: string;
     campos?: Record<string, unknown>;
   },
+  ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.post<IssueGestion>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues`, payload,
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues`, payload,
   );
   return data;
 }
@@ -119,9 +124,10 @@ export async function editarIssueGestion(
     prioridad: IssueGestion["prioridad"];
     campos: Record<string, unknown>;
   },
+  ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.patch<IssueGestion>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues/${issueId}`, payload,
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}`, payload,
   );
   return data;
 }
@@ -129,9 +135,10 @@ export async function editarIssueGestion(
 export async function transicionarIssueGestion(
   espacioId: string, proyectoId: string, issueId: string,
   payload: { version_esperada: number; estado_destino: string },
+  ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.post<IssueGestion>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues/${issueId}/transiciones`, payload,
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/transiciones`, payload,
   );
   return data;
 }
@@ -167,27 +174,27 @@ export async function quitarMiembroGestion(espacioId: string, proyectoId: string
 }
 
 export async function listarComentariosGestion(
-  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal,
+  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.get<Pagina<ComentarioGestion>>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues/${issueId}/comentarios`,
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/comentarios`,
     { params: { limite: LIMITE }, signal },
   );
   return data;
 }
 
-export async function crearComentarioGestion(espacioId: string, proyectoId: string, issueId: string, contenido: string) {
+export async function crearComentarioGestion(espacioId: string, proyectoId: string, issueId: string, contenido: string, ambito: AmbitoGestion = "empresa") {
   const { data } = await api.post<ComentarioGestion>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues/${issueId}/comentarios`, { contenido },
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/comentarios`, { contenido },
   );
   return data;
 }
 
 export async function listarHistorialGestion(
-  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal,
+  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.get<Pagina<EventoGestion>>(
-    `${rutaProyecto(espacioId, proyectoId)}/issues/${issueId}/historial`,
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/historial`,
     { params: { limite: LIMITE }, signal },
   );
   return data;
