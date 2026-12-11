@@ -1,11 +1,12 @@
 // Crear o editar una actividad del programa: qué es, quién, con qué y en qué meses.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import {
-  crearActividad, editarActividad, type ActividadPrograma, type DatosActividad,
+  crearActividad, editarActividad, listarVinculos, type ActividadPrograma, type DatosActividad, type FuenteVinculable,
 } from "@/services/programasService";
 import { Campo } from "@/shared/ui/Campo";
+import { Desplegable } from "@/shared/ui/Desplegable";
 import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 
@@ -33,11 +34,23 @@ export function FormularioActividad({
     estandar: actividad?.estandar ?? "",
   });
   const [meses, setMeses] = useState<string[]>(Object.keys(actividad?.meses ?? {}));
+  const [fuentes, setFuentes] = useState<FuenteVinculable[]>([]);
+  const [modulo, setModulo] = useState(actividad?.vinculo?.modulo ?? "");
+  const [clave, setClave] = useState(actividad?.vinculo?.clave ?? "");
+  useEffect(() => {
+    listarVinculos().then(setFuentes).catch(() => setFuentes([]));
+  }, []);
+  const fuente = fuentes.find((x) => x.modulo === modulo);
+  // El vínculo que ya tiene se conserva aunque esta persona no pueda consultar la fuente.
+  const actual = actividad?.vinculo && !fuente?.consultado ? actividad.vinculo : null;
   const poner = (k: keyof typeof datos) => (e: { target: { value: string } }) => setDatos((d) => ({ ...d, [k]: e.target.value }));
   const ejecutados = Object.entries(actividad?.meses ?? {}).filter(([, m]) => m.estado === "hecha").map(([n]) => n);
 
-  const cuerpo = (): DatosActividad => ({ ...datos, meses: meses.map(Number) });
-  const faltan = [...(datos.nombre.trim() ? [] : ["Actividad"])];
+  const cuerpo = (): DatosActividad => ({
+    ...datos, meses: meses.map(Number),
+    vinculo_modulo: modulo || null, vinculo_clave: modulo ? clave : null,
+  });
+  const faltan = [...(datos.nombre.trim() ? [] : ["Actividad"]), ...(modulo && !clave ? ["A qué se refiere"] : [])];
 
   return (
     <PanelEdicion
@@ -75,6 +88,31 @@ export function FormularioActividad({
         <Campo id="act-estandar" etiqueta="Estándar al que sirve" ayuda="Número del estándar, por ejemplo 1.2.1.">
           <Input id="act-estandar" value={datos.estandar} maxLength={20} onChange={poner("estandar")} />
         </Campo>
+        <Campo id="act-fuente" etiqueta="Vinculada a" ayuda="Si el trabajo se hace en otro módulo, el plan lo consulta y te sugiere lo que ya pasó. Tú decides si lo marcas como hecho.">
+          <Desplegable
+            id="act-fuente"
+            value={modulo}
+            onChange={(e) => {
+              setModulo(e.target.value);
+              setClave(fuentes.find((x) => x.modulo === e.target.value)?.opciones[0]?.clave ?? "");
+            }}
+          >
+            <option value="">Sin vínculo</option>
+            {actual ? <option value={actual.modulo}>{actual.nombre} (sin consultar)</option> : null}
+            {fuentes.filter((x) => x.consultado).map((x) => (
+              <option key={x.modulo} value={x.modulo}>{x.nombre}</option>
+            ))}
+          </Desplegable>
+        </Campo>
+        {fuente?.consultado ? (
+          <Campo id="act-clave" etiqueta="A qué se refiere" obligatorio>
+            <Desplegable id="act-clave" value={clave} onChange={(e) => setClave(e.target.value)}>
+              {fuente.opciones.map((o) => (
+                <option key={o.clave} value={o.clave}>{o.nombre}</option>
+              ))}
+            </Desplegable>
+          </Campo>
+        ) : null}
         <OpcionesMultiples
           nombre="act-meses"
           leyenda="Meses programados"
