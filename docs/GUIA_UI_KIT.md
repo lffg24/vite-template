@@ -39,6 +39,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Volver a la pantalla superior | `BotonVolver` antes de `PageHeader`, sin margen negativo | `shared/ui/BotonVolver.tsx` |
 | Un botón | `Button` (variantes `rel`, `relOutline`) | `components/ui/button.tsx` |
 | La acción principal de móvil | `BotonAccion` + `BarraAccionesMovil` | `shared/ui/BotonAccion.tsx` |
+| Texto multilínea con límite Unicode y contador accesible | `CampoTexto` | `shared/ui/CampoTexto.tsx` |
 | Un dato de una línea | `Campo` + `Input` | `shared/ui/Campo.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
 | Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |
@@ -218,3 +219,17 @@ Verificación de la adopción en el constructor CX (2026-12-09, base `cdbb58b`):
 Las escenas `cxSurveyDesign` y `cxCampaignDistribution` provienen de la carpeta aprobada `ILUSTRACIONES/CX`. Se distribuyen como WebP de hasta 640 px, sin recortar ni recolorear. El registro central es la única fuente de rutas. Encuestas usa la cabecera institucional compartida; el editor conserva la cabecera operativa y usa una escena solo cuando no hay borrador. Campañas y Resultados usan escenas en vacíos legítimos; los errores conservan sus acciones de recuperación.
 
 Las imágenes son decorativas, con `alt` vacío; ninguna cifra o instrucción depende de leer el dibujo. No se usan las escenas de dashboard con valores simulados junto a resultados reales. En móvil la cabecera ilustrada omite la escena para priorizar título y acción; los vacíos conservan su composición del kit.
+
+### Marca en recorridos públicos (CX y Capacitaciones)
+
+`CabeceraParticipante` recibe `marcaEmpresa` (nombre y URLs ya resueltas) y
+`contexto`. Reserva una ranura estable, elige logo horizontal → principal y usa
+`Marca` como respaldo si falta o falla la imagen. `LogoEmpresa` añade las props
+opcionales `respaldo` y `prioridad`; sus consumidores existentes conservan las
+iniciales y carga diferida. `ParticipanteLayout` adapta el DTO público y muestra
+ABRIL360 en el pie. No obtiene la marca de la sesión del administrador.
+
+Los reportes de comentarios reutilizan `IndicadorKpi`, `Panel`,
+`BarrasClasificadas`, `LineaTemporal`, `Pill`, `TablaDatos`, `PanelLateral`,
+`Campo`, `CampoTexto`, `Desplegable` y `Casilla`. Clasificación humana y evidencia
+no son nuevas primitivas del kit: viven en `features/cx/resultados/`.

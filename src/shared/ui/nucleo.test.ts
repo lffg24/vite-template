@@ -2125,7 +2125,6 @@ describe("el kit se mantiene al día", () => {
 
   const DEUDA_CATALOGO: string[] = [
     "shared/ui/Autorizaciones.tsx",
-    "shared/ui/CabeceraParticipante.tsx",
     "shared/ui/CodigoQr.tsx",
     "shared/ui/Escena.tsx",
     "shared/ui/ListaOrdenable.tsx",
@@ -2148,7 +2147,6 @@ describe("el kit se mantiene al día", () => {
   const DEUDA_GUIA: string[] = [
     "shared/ui/Autorizaciones.tsx",
     "shared/ui/Ayuda.tsx",
-    "shared/ui/CabeceraParticipante.tsx",
     "shared/ui/CodigoQr.tsx",
     "shared/ui/DialogoConfirmacion.tsx",
     "shared/ui/Escena.tsx",
@@ -2167,7 +2165,6 @@ describe("el kit se mantiene al día", () => {
   ];
   const DEUDA_CABECERA: string[] = [
     "shared/ui/BotonAccion.tsx",
-    "shared/ui/CabeceraParticipante.tsx",
     "shared/ui/DatePicker.tsx",
     "shared/ui/illustration/IllustratedFormSheet.tsx",
     "shared/ui/illustration/IllustratedHero.tsx",

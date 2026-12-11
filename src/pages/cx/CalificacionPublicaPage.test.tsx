@@ -60,6 +60,34 @@ beforeEach(() => {
 });
 
 describe("calificación pública", () => {
+  it.each(["", "Atención amable, espera larga"])("permite omitir o escribir el comentario sin convertirlo en puntuación: %s", async texto => {
+    vi.mocked(abrirCalificacion).mockResolvedValue({ ...formulario, preguntas: [formulario.preguntas[0]],
+      pregunta_texto: { id: "texto-1", enunciado: "¿Qué destacarías?", max_caracteres: 1000, retencion_dias: 30 } });
+    montar();
+    fireEvent.click(await screen.findByRole("radio", { name: "5 de 5" }));
+    const campo = await screen.findByRole("textbox", { name: "Tu comentario (opcional)" }, { timeout: 1500 });
+    fireEvent.change(campo, { target: { value: texto } });
+    expect(enviarCalificacion).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Enviar calificación" }));
+    await screen.findByRole("heading", { name: /gracias por tu calificación/i });
+    expect(enviarCalificacion).toHaveBeenCalledWith("qr-estable", expect.objectContaining({
+      respuestas: [{ item_id: "pregunta-1", valor: 5 }], comentario: { pregunta_id: "texto-1", texto },
+    }));
+  });
+
+  it("omitir el comentario no permite saltarse los datos de contacto requeridos", async () => {
+    vi.mocked(abrirCalificacion).mockResolvedValue({ ...conContacto, preguntas: [formulario.preguntas[0]],
+      pregunta_texto: { id: "texto-1", enunciado: "¿Qué destacarías?", max_caracteres: 1000, retencion_dias: 30 } });
+    montar();
+    fireEvent.click(await screen.findByRole("radio", { name: "5 de 5" }));
+    await screen.findByRole("textbox", { name: "Tu comentario (opcional)" }, { timeout: 1500 });
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(await screen.findByRole("heading", { name: "Completa tus datos de contacto" })).toBeInTheDocument();
+    expect(enviarCalificacion).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Enviar con mis datos" }));
+    expect(enviarCalificacion).not.toHaveBeenCalled();
+  });
+
   it("avanza suavemente después de seleccionar con puntero y conserva el botón Anterior", async () => {
     montar();
     await screen.findByText(/¿Cómo fue la atención/);

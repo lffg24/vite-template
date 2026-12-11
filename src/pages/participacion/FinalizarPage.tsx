@@ -1,3 +1,4 @@
+import { marcaDeConsulta } from "@/features/marca/marcaPublica";
 // src/pages/participacion/FinalizarPage.tsx · D-08
 //
 // El momento probatorio: aquí se escribe el registro de asistencia.
@@ -102,7 +103,7 @@ export default function FinalizarPage() {
 
   if (consulta.fase === "cargando") {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <Cargando />
       </ParticipanteLayout>
     );
@@ -110,7 +111,7 @@ export default function FinalizarPage() {
 
   if (consulta.fase === "error" && consulta.error) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <PantallaDeError
           error={consulta.error as ErrorPublico}
           reintentar={consulta.refrescar}
@@ -124,7 +125,7 @@ export default function FinalizarPage() {
 
   if (listo || curso.estado === "COMPLETADA") {
     return (
-      <ParticipanteLayout progreso={1}>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={1}>
         <div className="flex flex-1 flex-col items-center py-4 text-center">
           <Illustration
             name="certificateReadyBadge"
@@ -175,7 +176,7 @@ export default function FinalizarPage() {
 
   if (!curso.puede_finalizar) {
     return (
-      <ParticipanteLayout progreso={curso.obligatorias_completas / Math.max(1, curso.obligatorias_totales)}>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={curso.obligatorias_completas / Math.max(1, curso.obligatorias_totales)}>
         <div className="flex flex-1 flex-col justify-center text-center">
           <h1 className="font-rel-heading text-xl font-bold">Todavía te falta</h1>
           <p className="mt-3 text-base leading-relaxed text-rel-muted">
@@ -193,7 +194,7 @@ export default function FinalizarPage() {
   }
 
   return (
-    <ParticipanteLayout progreso={1} ancho="compacto">
+    <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={1} ancho="compacto">
       <Caja papel="panel" className="my-auto w-full sm:p-8">
       <Illustration
         name="attendanceRegister"

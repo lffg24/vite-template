@@ -16,6 +16,8 @@
 
 import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
 
+import { Marca } from "@/components/brand/Marca";
+import { logosPublicos, type MarcaPublica } from "@/features/marca/marcaPublica";
 import { Caja } from "@/shared/ui/Caja";
 import { cn } from "@/lib/utils";
 import { BotonAccion } from "@/shared/ui/BotonAccion";
@@ -27,12 +29,16 @@ export function ParticipanteLayout({
   progreso,
   progresoEtiqueta = "Avance del curso",
   ancho = "amplio",
+  marcaEmpresa,
+  contexto = "Participante",
 }: {
   children: ReactNode;
   /** 0 a 1. Solo cuando hay un recorrido en marcha; en el aterrizaje no. */
   progreso?: number;
   progresoEtiqueta?: string;
   ancho?: "compacto" | "amplio";
+  marcaEmpresa?: MarcaPublica | null;
+  contexto?: string;
 }) {
   const [alturaBarraAcciones, setAlturaBarraAcciones] = useState(0);
   const registrarAlturaBarra = useCallback((alto: number | null) => {
@@ -62,7 +68,7 @@ export function ParticipanteLayout({
           </div>
         ) : null}
 
-        <CabeceraParticipante />
+        <CabeceraParticipante contexto={contexto} marcaEmpresa={marcaEmpresa ? { nombre: marcaEmpresa.nombre, logos: logosPublicos(marcaEmpresa) } : null} />
 
         <main
           className={`mx-auto flex w-full flex-1 flex-col px-4 py-5 sm:px-6 sm:py-8 lg:px-8 ${
@@ -73,9 +79,10 @@ export function ParticipanteLayout({
         </main>
 
         <footer className="mt-auto border-t border-rel-border/80 bg-rel-surface pb-[var(--altura-barra-acciones)] lg:pb-0">
-          <p className="mx-auto w-full max-w-7xl px-4 py-5 text-center text-xs text-rel-muted sm:px-6 lg:px-8">
-            ABRIL360 · REL Consilium SAS
-          </p>
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-3 px-4 py-5 text-xs text-rel-muted sm:px-6 lg:px-8">
+            <Marca className="h-5 max-w-28" />
+            <p>Tecnología de REL Consilium SAS</p>
+          </div>
         </footer>
       </div>
     </BarraAccionesContext.Provider>

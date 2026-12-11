@@ -1,3 +1,4 @@
+import { Marca } from "@/components/brand/Marca";
 // src/pages/dev/CatalogoUiKitPage.tsx · /ui-kit
 //
 // El catálogo VIVO del UI kit de ABRIL-360. No es una captura ni una maqueta:
@@ -80,6 +81,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { DialogoConfirmacion, type TonoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
+import { CampoTexto } from "@/shared/ui/CampoTexto";
 import { EntradaClave } from "@/shared/ui/EntradaClave";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { Esqueleto, EsqueletoTexto } from "@/shared/ui/Esqueleto";
@@ -93,6 +95,7 @@ import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
+import { CabeceraParticipante } from "@/shared/ui/CabeceraParticipante";
 import { LogoEmpresa } from "@/shared/ui/LogoEmpresa";
 import { SelectorEmpresa } from "@/shared/ui/SelectorEmpresa";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
@@ -550,6 +553,10 @@ export default function CatalogoUiKitPage() {
                 </Campo>
               </div>
             </Pieza>
+            <Pieza nombre="CampoTexto" archivo="shared/ui/CampoTexto.tsx"
+              cuando="Texto multilínea con ayuda, contador Unicode y límite accesible.">
+              <MuestraCampoTexto />
+            </Pieza>
             <Pieza
               nombre="Desplegable · DatePicker · EntradaClave"
               archivo="shared/ui/Desplegable.tsx · DatePicker.tsx · EntradaClave.tsx"
@@ -693,6 +700,10 @@ export default function CatalogoUiKitPage() {
                 />
               </div>
             </Pieza>
+            <Pieza nombre="CabeceraParticipante" archivo="shared/ui/CabeceraParticipante.tsx"
+              cuando="Recorridos públicos de CX y Capacitaciones. Marca horizontal del cliente con respaldo ABRIL360 y contexto sin navegación administrativa.">
+              <CabeceraParticipante contexto="Encuesta" marcaEmpresa={{ nombre: "Empresa sin logo", logos: {} }} />
+            </Pieza>
             <Pieza
               nombre="LogoEmpresa"
               archivo="shared/ui/LogoEmpresa.tsx"
@@ -700,6 +711,7 @@ export default function CatalogoUiKitPage() {
             >
               <div className="flex flex-wrap items-center gap-4">
                 <LogoEmpresa nombre="Aeropuertos del Oriente" tamano="lg" />
+                <LogoEmpresa nombre="Empresa sin logo" respaldo={<Marca className="h-8" />} prioridad />
                 <div className="rounded-rel-control bg-rel-dark p-3">
                   <LogoEmpresa nombre="Frutas del Llano" fondo="oscuro" tamano="lg" />
                 </div>
@@ -1342,4 +1354,9 @@ export default function CatalogoUiKitPage() {
       </div>
     </div>
   );
+}
+
+function MuestraCampoTexto() {
+  const [texto, setTexto] = useState("");
+  return <CampoTexto id="kit-texto-libre" etiqueta="Comentario opcional" valor={texto} alCambiar={setTexto} maxCaracteres={1000} ayuda="Texto con contador y límite accesible." />;
 }
