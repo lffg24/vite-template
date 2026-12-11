@@ -11,6 +11,7 @@ import {
 } from "@/services/examenesService";
 import { Caja } from "@/shared/ui/Caja";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
+import { EsqueletoLista, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
@@ -75,7 +76,7 @@ export function FichaPersona({
         }
       >
         {error ? <ErrorDeCarga mensaje={error} reintentar={cargar} /> : null}
-        {!ficha && !error ? <p role="status" className="text-sm text-rel-muted">Cargando ficha…</p> : null}
+        {!ficha && !error ? <ZonaCargando cargando esqueleto={<EsqueletoLista fichas={3} />} etiqueta="Cargando la ficha"><></></ZonaCargando> : null}
         {ficha ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">

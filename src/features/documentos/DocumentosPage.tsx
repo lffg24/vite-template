@@ -147,6 +147,7 @@ export default function DocumentosPage({ base, sistemaSugerido }: { base: string
         filas={lista.filas}
         columnas={columnas}
         claveFila={(d) => d.id}
+        alActivarFila={(d) => navegar(`${base}/${d.id}`)}
         etiquetaTabla="Listado maestro de documentos"
         etiquetaElemento="documentos"
         control={lista.control}

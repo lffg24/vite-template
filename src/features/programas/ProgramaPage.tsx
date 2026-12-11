@@ -3,7 +3,7 @@
 // Las cifras salen del servidor. Aquí solo se leen y se dibujan.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { AlarmClock, CheckCircle2, ListChecks, Plus, Timer } from "lucide-react";
+import { AlarmClock, CheckCircle2, ListChecks, Pencil, Plus, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,7 @@ import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { Caja } from "@/shared/ui/Caja";
 import { CronogramaAnual, type FilaCronograma } from "@/shared/ui/CronogramaAnual";
 import { Desplegable } from "@/shared/ui/Desplegable";
+import { EsqueletoTabla, EsqueletoTarjetas, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
@@ -26,6 +27,7 @@ import { LineaTemporal } from "@/shared/ui/reporte/LineaTemporal";
 import { TablaDatos } from "@/shared/ui/TablaDatos";
 
 import { FormularioActividad } from "./FormularioActividad";
+import { NuevoProgramaPanel } from "./NuevoProgramaPanel";
 import { MES_CORTO, MESES, pct } from "./formato";
 import { PanelActividad } from "./PanelActividad";
 
@@ -39,6 +41,7 @@ export default function ProgramaPage({ base }: { base: string }) {
   const [permisos, setPermisos] = useState<PermisosProgramas>({ gestionar: true, ejecutar: true });
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [editandoPrograma, setEditandoPrograma] = useState(false);
   const [responsable, setResponsable] = useState("");
   const [ciclo, setCiclo] = useState("");
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export default function ProgramaPage({ base }: { base: string }) {
   const responsables = useMemo(() => [...new Set((programa?.actividades ?? []).map((a) => a.responsable).filter(Boolean))] as string[], [programa]);
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={cargar} />;
-  if (!programa) return <p role="status" className="text-sm text-rel-muted">Cargando programa…</p>;
+  if (!programa) return <ZonaCargando cargando esqueleto={<div className="space-y-5"><EsqueletoTarjetas tarjetas={4} alto="h-16" /><EsqueletoTabla filas={6} columnas={5} /></div>} etiqueta="Cargando el programa"><></></ZonaCargando>;
 
   const m = programa.metricas;
   const hoy = new Date();
@@ -92,13 +95,23 @@ export default function ProgramaPage({ base }: { base: string }) {
         descripcion={programa.objetivo ?? "Cronograma de actividades del año y cómo van."}
         accion={
           permisos.gestionar ? (
-            <Button type="button" variant="rel" onClick={() => setFormulario({ actividad: null })}>
-              <Plus aria-hidden="true" />
-              Nueva actividad
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setEditandoPrograma(true)}>
+                <Pencil aria-hidden="true" />
+                Editar programa
+              </Button>
+              <Button type="button" variant="rel" onClick={() => setFormulario({ actividad: null })}>
+                <Plus aria-hidden="true" />
+                Nueva actividad
+              </Button>
+            </div>
           ) : undefined
         }
       />
+
+      {programa.meta_porcentaje !== null && programa.indicador_codigo ? (
+        <MetaDelPrograma programa={programa} />
+      ) : null}
 
       <section aria-label="Resumen" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <IndicadorKpi
@@ -183,6 +196,17 @@ export default function ProgramaPage({ base }: { base: string }) {
         )}
       </Pestanas>
 
+      {editandoPrograma ? (
+        <NuevoProgramaPanel
+          anio={programa.anio}
+          programa={programa}
+          alCerrar={() => setEditandoPrograma(false)}
+          alCreado={() => {
+            setEditandoPrograma(false);
+            cargar();
+          }}
+        />
+      ) : null}
       {actual ? (
         <PanelActividad
           programaId={programa.id}
@@ -208,6 +232,20 @@ export default function ProgramaPage({ base }: { base: string }) {
         />
       ) : null}
     </div>
+  );
+}
+
+/** La meta del programa contra la cifra con la que se mide. La cifra la calcula el servidor. */
+function MetaDelPrograma({ programa }: { programa: ProgramaDetalle }) {
+  const meta = programa.meta_porcentaje!;
+  const razon = programa.metricas[programa.indicador_codigo as "cumplimiento_a_la_fecha" | "cumplimiento_del_anio" | "puntualidad"];
+  const valor = razon.valor === null ? null : Math.round(razon.valor * 100);
+  return (
+    <Aviso tono={valor === null ? "info" : valor >= meta ? "exito" : "atencion"} titulo={`Meta: ${meta} %`}>
+      {valor === null
+        ? `Aún no hay datos para medir «${programa.indicador_nombre}».`
+        : `${programa.indicador_nombre}: va en ${valor} % (${razon.n} ${razon.n === 1 ? "actividad" : "actividades"}). ${valor >= meta ? "La meta se está cumpliendo." : `Faltan ${meta - valor} puntos para la meta.`}`}
+    </Aviso>
   );
 }
 

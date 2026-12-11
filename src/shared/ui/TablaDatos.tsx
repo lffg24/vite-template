@@ -191,6 +191,7 @@ export function TablaDatos<T>({
   vacio,
   escenaVacio = "ninguna",
   pieSoloSiExcede = false,
+  alActivarFila,
 }: {
   filas: T[];
   columnas: ColumnaTabla<T>[];
@@ -234,6 +235,13 @@ export function TablaDatos<T>({
    * omisión el pie se sigue pintando siempre, que es lo correcto en un listado.
    */
   pieSoloSiExcede?: boolean;
+  /**
+   * Opt-in: toda la fila abre la ficha, no solo su celda principal. Es una comodidad
+   * del ratón y del dedo: el teclado y el lector de pantalla siguen usando la celda
+   * principal, que es el enlace o botón real. Un clic sobre un control de la fila
+   * (enlace, botón, casilla) conserva su propio efecto.
+   */
+  alActivarFila?: (fila: T) => void;
 }) {
   const [ordenPropio, setOrdenPropio] = useState<Orden | null>(
     ordenInicial ? { clave: ordenInicial.clave, direccion: ordenInicial.direccion ?? "asc" } : null
@@ -386,7 +394,8 @@ export function TablaDatos<T>({
             visibles.map((fila) => (
               <article
                 key={claveFila(fila)}
-                className="rounded-xl border border-border bg-surface p-4"
+                className={cn("rounded-xl border border-border bg-surface p-4", alActivarFila && "cursor-pointer")}
+                onClick={alActivarFila ? (e) => alClicEnFila(e, () => alActivarFila(fila)) : undefined}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -518,7 +527,11 @@ export function TablaDatos<T>({
             ))
           ) : (
             visibles.map((fila) => (
-              <TableRow key={claveFila(fila)}>
+              <TableRow
+                key={claveFila(fila)}
+                className={alActivarFila ? "cursor-pointer" : undefined}
+                onClick={alActivarFila ? (e) => alClicEnFila(e, () => alActivarFila(fila)) : undefined}
+              >
                 {columnas.map((c) => (
                   <TableCell key={c.clave} align={c.alineacion === "derecha" ? "right" : "left"}>
                     {c.celda(fila)}
@@ -562,6 +575,15 @@ type CeldaPrincipalProps = {
 
 const CLASES_PRINCIPAL =
   "rounded-md text-left font-bold text-foreground underline-offset-4 transition-colors duration-rel-micro ease-rel-out hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
+
+const CONTROLES = "a,button,input,select,textarea,label,summary,[role='button'],[role='link'],[role='checkbox']";
+
+/** Un clic en la fila vale como abrirla, salvo que haya caído sobre uno de sus controles. */
+function alClicEnFila(e: { target: EventTarget | null }, abrir: () => void) {
+  if ((e.target as HTMLElement | null)?.closest(CONTROLES)) return;
+  if (window.getSelection()?.toString()) return; // quien selecciona texto no quiere abrir
+  abrir();
+}
 
 export function CeldaPrincipal({ a, alAbrir, titulo, apoyo }: CeldaPrincipalProps) {
   return (

@@ -12,6 +12,7 @@ import { obtenerInicioSgsst, type InicioSgsst, type Razon } from "@/services/ini
 import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { EsqueletoLista, EsqueletoTarjetas, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -40,7 +41,7 @@ export default function InicioSgsstPage() {
   }, [intento]);
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={() => setIntento((n) => n + 1)} />;
-  if (!datos) return <p role="status" className="text-sm text-rel-muted">Cargando el inicio…</p>;
+  if (!datos) return <ZonaCargando cargando esqueleto={<div className="space-y-5"><EsqueletoTarjetas tarjetas={4} alto="h-24" /><EsqueletoLista fichas={3} /></div>} etiqueta="Cargando el inicio"><></></ZonaCargando>;
 
   const { mapa, programas, examenes, documentos, siguientes } = datos;
   const ocultas = [mapa, programas, examenes, documentos].some((s) => s === null);

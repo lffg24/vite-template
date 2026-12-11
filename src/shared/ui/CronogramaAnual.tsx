@@ -111,6 +111,7 @@ export function CronogramaAnual({
           etiquetaElemento="actividades"
           tamanoPaginaInicial={50}
           pieSoloSiExcede
+          alActivarFila={(fila) => alAbrir(fila.id)}
         />
       </div>
 

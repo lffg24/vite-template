@@ -8,6 +8,7 @@ import {
   crearRegistroFormacion, eliminarRegistroFormacion, listarRegistrosFormacion, type RegistroManual, type Requisito,
 } from "@/services/formacionService";
 import { Campo } from "@/shared/ui/Campo";
+import { EsqueletoLista, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { DatePicker, isoLocal } from "@/shared/ui/DatePicker";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
@@ -92,7 +93,7 @@ export function RegistroDeFormacion({
         <section aria-label="Lo ya anotado">
           <h3 className="mb-2 text-sm font-bold text-rel-dark">Lo ya anotado</h3>
           {previos === null ? (
-            <p role="status" className="text-sm text-rel-muted">Cargando…</p>
+            <ZonaCargando cargando esqueleto={<EsqueletoLista fichas={2} />} etiqueta="Cargando lo ya anotado"><></></ZonaCargando>
           ) : previos.length === 0 ? (
             <EstadoVacio escena="ninguna" titulo="Aún no se ha anotado nada" descripcion="Cuando se anote una formación de esta persona aparecerá aquí." />
           ) : (

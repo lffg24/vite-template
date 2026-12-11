@@ -1,7 +1,12 @@
 // Los colaboradores con el estado de su evaluación médica, para trabajar la lista:
 // quién está vencido, quién no tiene examen, quién tiene restricciones.
 import { useEffect, useState } from "react";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, UserPlus } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { leerEmpresaActiva } from "@/features/contexto/contextoEventos";
 
 import {
   listarPersonasExamenes, type CatalogosExamenes, type EstadoExamen, type PaginaPersonas, type PerfilCargo, type ResumenExamenes,
@@ -10,6 +15,7 @@ import { BuscadorListado } from "@/shared/ui/BuscadorListado";
 import { Casilla } from "@/shared/ui/Casilla";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { FiltroChips } from "@/shared/ui/FiltroChips";
 import { Pill } from "@/shared/ui/Pill";
 import { CeldaPrincipal, TablaDatos } from "@/shared/ui/TablaDatos";
@@ -65,6 +71,10 @@ export function PestanaColaboradores({
     setPagina(1);
   };
   const cuenta = (e: EstadoExamen) => resumen?.estados[e];
+  // El alta de colaboradores vive en su propio módulo; desde aquí solo se llega a él.
+  const { tenantId } = useAuth();
+  const empresa = leerEmpresaActiva() ?? tenantId;
+  const rutaColaboradores = empresa ? `/psicosocial/empresas/${empresa}/empleados` : "/psicosocial/empresas";
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={() => setIntento((n) => n + 1)} />;
 
@@ -76,10 +86,25 @@ export function PestanaColaboradores({
         filas={datos?.items ?? []}
         cargando={datos === null}
         claveFila={(p) => String(p.empleado_id)}
+        alActivarFila={(p) => setAbierta(p.empleado_id)}
         vacio={
-          resumen?.total === 0
-            ? "Todavía no hay colaboradores cargados. Cárgalos en el módulo de Colaboradores y vuelve aquí."
-            : "Ningún colaborador coincide con estos filtros."
+          resumen?.total === 0 ? (
+            <EstadoVacio
+              escena="companyManagement"
+              titulo="Aún no hay colaboradores en esta empresa"
+              descripcion="Regístralos uno a uno o con un archivo de Excel y vuelve aquí a anotar su evaluación médica."
+              accion={
+                <Button asChild variant="rel">
+                  <Link to={rutaColaboradores}>
+                    <UserPlus aria-hidden="true" />
+                    Registrar colaboradores
+                  </Link>
+                </Button>
+              }
+            />
+          ) : (
+            "Ningún colaborador coincide con estos filtros."
+          )
         }
         control={{ pagina, tamano, total: datos?.total ?? 0, onPagina: setPagina, onTamano: filtrar(setTamano) }}
         cabecera={
