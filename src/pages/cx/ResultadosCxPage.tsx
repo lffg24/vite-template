@@ -11,6 +11,7 @@ import { VistaComparativos } from "@/features/cx/resultados/VistaComparativos";
 import { VistaDatos } from "@/features/cx/resultados/VistaDatos";
 import { VistaFactores } from "@/features/cx/resultados/VistaFactores";
 import { VistaComentarios } from "@/features/cx/resultados/VistaComentarios";
+import { VistaRespuestas } from "@/features/cx/resultados/VistaRespuestas";
 import { VistaResumen } from "@/features/cx/resultados/VistaResumen";
 import {
   CLAVES_DE_FILTRO, FILTROS_ID, filtrosDesdeUrl, N_MINIMO_POR_OMISION, PERIODOS, type ClaveFiltroId,
@@ -34,6 +35,7 @@ const VISTAS = [
   { id: "factores", nombre: "Factores", icono: SlidersHorizontal },
   { id: "comparativos", nombre: "Comparativos", icono: ListTree },
   { id: "comentarios", nombre: "Voz del cliente", icono: Table2 },
+  { id: "respuestas", nombre: "Respuestas", icono: Table2 },
   { id: "datos", nombre: "Datos y trazabilidad", icono: Table2 },
 ] as const;
 type Vista = (typeof VISTAS)[number]["id"];
@@ -302,8 +304,10 @@ export default function ResultadosCxPage() {
                     alCambiar={cambiar}
                     alFiltrar={(dimension, id) => cambiar({ [`${dimension}_id`]: id, vista: undefined })}
                   />
+                ) : vista === "respuestas" ? (
+                  <VistaRespuestas key={`${clave}:${intento}`} filtros={filtros} />
                 ) : vista === "comentarios" ? (
-                  <VistaComentarios key={clave} filtros={filtros} temaId={url.get("tema_comentario") ?? undefined}
+                  <VistaComentarios key={`${clave}:${intento}`} filtros={filtros} temaId={url.get("tema_comentario") ?? undefined}
                     temaNombre={url.get("nombre_tema") ?? undefined}
                     alCambiarTema={(id, nombre) => cambiar({ tema_comentario: id, nombre_tema: nombre })} />
                 ) : (
