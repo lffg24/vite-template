@@ -5,6 +5,7 @@ import { CheckCircle2, Pencil, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { registrarEjecucion, retirarActividad, type ActividadPrograma, type EstadoMes } from "@/services/programasService";
+import { Caja } from "@/shared/ui/Caja";
 import { Campo } from "@/shared/ui/Campo";
 import { DatePicker, isoLocal } from "@/shared/ui/DatePicker";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
@@ -129,7 +130,7 @@ export function PanelActividad({
                 </p>
               ) : null}
               {registrando === mes ? (
-                <div className="mt-3 space-y-3 rounded-rel-panel border border-rel-border bg-rel-surface-subtle p-3">
+                <Caja papel="fila" tono="hundida" className="mt-3 space-y-3">
                   <DatePicker id={`ej-fecha-${mes}`} label="Fecha en que se hizo" value={fecha} onChange={setFecha} max={hoy} min={`${anio}-01-01`} required />
                   <Campo id={`ej-nota-${mes}`} etiqueta="Observación" ayuda="Opcional. Qué se hizo o dónde queda el registro.">
                     <Input id={`ej-nota-${mes}`} value={nota} maxLength={1000} onChange={(e) => setNota(e.target.value)} />
@@ -142,7 +143,7 @@ export function PanelActividad({
                       Cancelar
                     </Button>
                   </div>
-                </div>
+                </Caja>
               ) : null}
             </li>
           ))}

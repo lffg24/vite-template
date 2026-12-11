@@ -3,7 +3,7 @@ import { formatearCifra } from "@/shared/ui/reporte/formato";
 import type { Razon } from "@/services/programasService";
 
 export const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-export const MES_CORTO = MESES.map((m) => m.slice(0, 3));
+export const MES_CORTO = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
 /** `null` se dice: nunca se muestra como 0 %. */
 export const pct = (r: Razon) => (r.valor === null ? "Sin datos" : formatearCifra(r.valor * 100, { decimales: 0, sufijo: " %" }));
