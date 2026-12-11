@@ -66,7 +66,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Soportes esperados frente a los que hay | `ListaEvidencias` | `shared/ui/ListaEvidencias.tsx` |
 | Marcar un requisito como listo y respaldarlo (definiciones, políticas, designaciones) | `FilaCumplimiento` | `shared/ui/FilaCumplimiento.tsx` |
 | Un requisito que no se marca porque se gestiona en su pantalla | `FilaRequisitoGestionado` | `shared/ui/FilaCumplimiento.tsx` |
-| Enlaces registrados como respaldo: abrir y retirar | `ListaEnlaces` | `shared/ui/ListaEnlaces.tsx` |
+| Enlaces o documentos del sistema registrados como respaldo: abrir y retirar | `ListaEnlaces` | `shared/ui/ListaEnlaces.tsx` |
 | Dos escalas cruzadas con cuántos registros hay en cada cruce (matriz de riesgo) | `MapaCalor` | `shared/ui/MapaCalor.tsx` |
 | Encabezado de un documento controlado | `EncabezadoDocumento` | `shared/ui/EncabezadoDocumento.tsx` |
 | Escribir un documento controlado | `EditorDocumento` | `shared/ui/EditorDocumento.tsx` |

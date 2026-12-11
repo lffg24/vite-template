@@ -4,7 +4,11 @@ import { api } from "@/lib/apiClient";
 import { pedir } from "@/lib/pedir";
 
 export type EstadoMarca = "listo" | "pendiente" | "no_aplica";
-export type Soporte = { id: string; titulo: string; url: string; creado_en: string };
+/** Documento del sistema que sirve de soporte; `vigente` se lee hoy, no al agregarlo. */
+export type DocumentoSoporte = { id: string; codigo: string; titulo: string | null; version: number | null; vigente: boolean };
+/** Un soporte es un enlace (`url`) o un documento del sistema (`documento`), nunca los dos. */
+export type Soporte = { id: string; titulo: string; url: string | null; documento: DocumentoSoporte | null; creado_en: string };
+export type DocumentoVigente = { id: string; codigo: string; titulo: string; version: number };
 
 export type RequisitoMapa = {
   codigo: string;
@@ -60,3 +64,9 @@ export const agregarSoporte = (base: string, codigo: string, anio: number, titul
 
 export const retirarSoporte = (base: string, soporteId: string) =>
   pedir(api.delete<void>(`${base}/soportes/${soporteId}`), "No pudimos retirar el enlace.");
+
+export const listarDocumentosVigentes = (base: string) =>
+  pedir(api.get<DocumentoVigente[]>(`${base}/documentos-vigentes`), "No pudimos cargar los documentos vigentes.");
+
+export const agregarSoporteDocumento = (base: string, codigo: string, anio: number, titulo: string, documentoId: string) =>
+  pedir(api.post<void>(`${requisito(base, codigo)}/soportes`, { anio, titulo, documento_id: documentoId }), "No pudimos guardar el documento.");

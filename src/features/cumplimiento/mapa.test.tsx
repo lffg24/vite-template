@@ -12,6 +12,8 @@ vi.mock("@/services/cumplimientoService", () => ({
   guardarMarca: vi.fn(),
   agregarSoporte: vi.fn(),
   retirarSoporte: vi.fn(),
+  listarDocumentosVigentes: vi.fn(),
+  agregarSoporteDocumento: vi.fn(),
 }));
 
 const mock = vi.mocked(servicio);
@@ -70,6 +72,7 @@ describe("Mapa del sistema", () => {
     mock.obtenerHistorial.mockResolvedValue([]);
     mock.guardarMarca.mockResolvedValue(undefined);
     mock.agregarSoporte.mockResolvedValue(undefined);
+    mock.listarDocumentosVigentes.mockResolvedValue([]);
   });
 
   it("marca lo declarativo y no ofrece casilla en lo gestionado", async () => {
@@ -143,6 +146,28 @@ describe("Mapa del sistema", () => {
     fireEvent.click(enviar);
     expect(await screen.findByText("Ese enlace ya es soporte de este requisito.")).toBeInTheDocument();
     expect(mock.agregarSoporte).toHaveBeenCalledWith("/api/mapa", "1.1.1", 2026, "Acta", "https://example.com/a");
+  });
+
+  it("agrega un documento vigente del sistema y muestra si ya no lo es", async () => {
+    mock.listarDocumentosVigentes.mockResolvedValue([{ id: "d1", codigo: "SST-PR-001", titulo: "Inspecciones", version: 2 }]);
+    mock.agregarSoporteDocumento.mockResolvedValue(undefined);
+    mock.obtenerMapa.mockResolvedValue(mapa({
+      requisitos: [requisito("1.1.1", {
+        soportes: [{ id: "s1", titulo: "SST-PR-002 · Plan", url: null, creado_en: "2026-03-03T10:00:00Z", documento: { id: "d2", codigo: "SST-PR-002", titulo: "Plan", version: null, vigente: false } }],
+      })],
+    }));
+    abrir();
+    await desplegar("Personas");
+    fireEvent.click(await screen.findByRole("button", { name: /soporte: 1\.1\.1 Requisito/ }));
+    expect(await screen.findByText(/ya no tiene versión vigente/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Abrir documento: SST-PR-002/ })).toHaveAttribute("href", "/docs/d2");
+    const agregar = await screen.findByRole("button", { name: "Agregar documento" });
+    expect(agregar).toBeDisabled();
+    const lista = await screen.findByLabelText(/O un documento del sistema/);
+    await screen.findByRole("option", { name: "SST-PR-001 · Inspecciones" });
+    fireEvent.change(lista, { target: { value: "d1" } });
+    fireEvent.click(agregar);
+    await waitFor(() => expect(mock.agregarSoporteDocumento).toHaveBeenCalledWith("/api/mapa", "1.1.1", 2026, "SST-PR-001 · Inspecciones", "d1"));
   });
 
   it("si no carga explica el motivo y no deja cifras", async () => {

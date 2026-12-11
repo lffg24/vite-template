@@ -265,6 +265,7 @@ export default function MapaCumplimientoPage({ base, rutas = {} }: { base: strin
           puedeMarcar={mapa.puede_marcar}
           alCerrar={() => setAbierto("")}
           alCambiar={cargar}
+          rutaDocumentos={rutas.Documentos}
         />
       ) : null}
     </div>

@@ -928,7 +928,7 @@ export default function CatalogoUiKitPage() {
             <Pieza
               nombre="ListaEnlaces"
               archivo="shared/ui/ListaEnlaces.tsx"
-              cuando="Direcciones registradas como respaldo: muestra a dónde llevan, abre en otra pestaña y permite retirar. Para archivos con vencimiento, ListaEvidencias."
+              cuando="Respaldos registrados: direcciones externas (abre en otra pestaña) o documentos del propio sistema (abre dentro de la plataforma, con su estado de hoy); permite retirar. Para archivos con vencimiento, ListaEvidencias."
             >
               <ListaEnlaces enlaces={[{ id: "1", titulo: "Carpeta de actas", url: "https://example.com/actas", detalle: "Agregado el 3 mar 2026" }]} alRetirar={() => {}} />
             </Pieza>

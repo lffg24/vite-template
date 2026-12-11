@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   agregarSoporte,
+  agregarSoporteDocumento,
+  listarDocumentosVigentes,
+  type DocumentoVigente,
   guardarMarca,
   obtenerHistorial,
   retirarSoporte,
@@ -15,6 +18,7 @@ import {
 } from "@/services/cumplimientoService";
 import { Aviso } from "@/shared/ui/Aviso";
 import { Campo } from "@/shared/ui/Campo";
+import { Desplegable } from "@/shared/ui/Desplegable";
 import { ListaEnlaces } from "@/shared/ui/ListaEnlaces";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
@@ -29,7 +33,16 @@ const HECHO: Record<HechoHistorial["hecho"], string> = {
   soporte_retirado: "Retiró el enlace",
 };
 
-const enlace = (s: Soporte) => ({ id: s.id, titulo: s.titulo, url: s.url, detalle: `Agregado el ${fecha(s.creado_en)}` });
+const enlaceDe = (rutaDocumentos?: string) => (s: Soporte) => {
+  const base = { id: s.id, titulo: s.titulo };
+  if (!s.documento) return { ...base, url: s.url ?? undefined, detalle: `Agregado el ${fecha(s.creado_en)}` };
+  const estado = s.documento.vigente ? `versión ${s.documento.version} vigente` : "ya no tiene versión vigente";
+  return {
+    ...base,
+    interno: rutaDocumentos ? { ruta: `${rutaDocumentos}/${s.documento.id}` } : undefined,
+    detalle: `${s.documento.codigo} · ${estado} · Agregado el ${fecha(s.creado_en)}`,
+  };
+};
 
 export function PanelRequisito({
   base,
@@ -38,7 +51,10 @@ export function PanelRequisito({
   puedeMarcar,
   alCerrar,
   alCambiar,
+  rutaDocumentos,
 }: {
+  /** Pantalla de documentos de este módulo; sin ella no se ofrece agregar un documento. */
+  rutaDocumentos?: string;
   base: string;
   anio: number;
   requisito: RequisitoMapa;
@@ -49,6 +65,8 @@ export function PanelRequisito({
   const [titulo, setTitulo] = useState("");
   const [url, setUrl] = useState("");
   const [motivo, setMotivo] = useState("");
+  const [documentos, setDocumentos] = useState<DocumentoVigente[]>([]);
+  const [documentoId, setDocumentoId] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
   const [historial, setHistorial] = useState<HechoHistorial[]>([]);
@@ -65,6 +83,17 @@ export function PanelRequisito({
       vigente = false;
     };
   }, [base, requisito.codigo, anio, version]);
+
+  useEffect(() => {
+    if (!puedeMarcar || !rutaDocumentos) return;
+    let vigente = true;
+    listarDocumentosVigentes(base)
+      .then((d) => vigente && setDocumentos(d))
+      .catch(() => vigente && setDocumentos([]));
+    return () => {
+      vigente = false;
+    };
+  }, [base, puedeMarcar, rutaDocumentos]);
 
   const hacer = async (accion: () => Promise<unknown>, alTerminar?: () => void) => {
     if (ocupado) return;
@@ -95,6 +124,17 @@ export function PanelRequisito({
     );
   };
 
+  const agregarDocumento = (e: FormEvent) => {
+    e.preventDefault();
+    const doc = documentos.find((d) => d.id === documentoId);
+    if (!doc) return;
+    void hacer(
+      () => agregarSoporteDocumento(base, requisito.codigo, anio, `${doc.codigo} · ${doc.titulo}`.slice(0, 160), doc.id),
+      () => setDocumentoId(""),
+    );
+  };
+
+  const enlace = enlaceDe(rutaDocumentos);
   const noAplica = requisito.estado === "no_aplica";
 
   return (
@@ -139,6 +179,23 @@ export function PanelRequisito({
               </Campo>
               <Button type="submit" variant="rel" disabled={ocupado || !titulo.trim() || !urlValida}>
                 Agregar enlace
+              </Button>
+            </form>
+          ) : null}
+          {puedeMarcar && rutaDocumentos ? (
+            <form onSubmit={agregarDocumento} className="space-y-3 border-t border-rel-border pt-3">
+              <Campo id="soporte-documento" etiqueta="O un documento del sistema" ayuda={documentos.length ? "Solo aparecen los que hoy tienen una versión vigente. Si deja de estar vigente, aquí se avisa." : "Todavía ningún documento tiene versión vigente."}>
+                <Desplegable id="soporte-documento" value={documentoId} onChange={(e) => setDocumentoId(e.target.value)}>
+                  <option value="">Elige un documento</option>
+                  {documentos.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.codigo} · {d.titulo}
+                    </option>
+                  ))}
+                </Desplegable>
+              </Campo>
+              <Button type="submit" variant="relOutline" disabled={ocupado || !documentoId}>
+                Agregar documento
               </Button>
             </form>
           ) : null}
