@@ -31,17 +31,17 @@ const RANURAS: { variante: VarianteLogo; titulo: string; descripcion: string; so
   {
     variante: "PRINCIPAL",
     titulo: "Logo principal",
-    descripcion: "Cuadrado o vertical. Se usa en el menú, el selector de empresa y los avatares.",
+    descripcion: "Tu logo, con la forma que tenga. Es el que se usa por defecto en todas partes.",
   },
   {
     variante: "HORIZONTAL",
-    titulo: "Logo horizontal",
-    descripcion: "Más ancho que alto. Para constancias, informes y cabeceras.",
+    titulo: "Logo horizontal (opcional)",
+    descripcion: "Una versión ancha, si la tienes, para constancias e informes. Sin ella se usa el principal.",
   },
   {
     variante: "SOBRE_OSCURO",
     titulo: "Logo para fondo oscuro (opcional)",
-    descripcion: "Con tinta clara. Sin él, el logo principal se muestra sobre una ficha blanca.",
+    descripcion: "Con tinta clara, si la tienes. Sin él, el principal se muestra sobre una ficha blanca.",
     sobreOscuro: true,
   },
 ];
@@ -106,7 +106,7 @@ export default function MarcaEmpresaPage() {
           {!marca.puede_gestionar && (
             <Aviso tono="info">Puedes ver la marca de la empresa. Cambiarla es tarea de quien la administra.</Aviso>
           )}
-          <Panel titulo="Logos" descripcion="Solo PNG, de hasta 1 MB. Se recortan los márgenes transparentes y se ajusta el tamaño.">
+          <Panel titulo="Logos" descripcion="Con cargar uno basta. Solo PNG, de hasta 1 MB; se recortan los márgenes transparentes y se ajusta el tamaño.">
             <div className="grid gap-8 md:grid-cols-3">
               {RANURAS.map((r) => (
                 <RanuraLogo

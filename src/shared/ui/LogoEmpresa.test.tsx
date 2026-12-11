@@ -52,3 +52,32 @@ describe("LogoEmpresa", () => {
     expect(screen.getByRole("img", { name: "Frutas del Llano" })).toHaveTextContent("FD");
   });
 });
+
+describe("LogoEmpresa en hueco cuadrado", () => {
+  it("un logo muy ancho cede su sitio a las iniciales", () => {
+    render(<LogoEmpresa nombre="Aeropuertos del Oriente" logos={{ principal: "/ancho.png" }} cuadro />);
+    const img = screen.getByRole("img", { name: "Aeropuertos del Oriente" });
+    Object.defineProperty(img, "naturalWidth", { value: 1149 });
+    Object.defineProperty(img, "naturalHeight", { value: 480 });
+    fireEvent.load(img);
+    expect(screen.getByRole("img", { name: "Aeropuertos del Oriente" })).toHaveTextContent("AD");
+  });
+
+  it("un logo casi cuadrado se queda", () => {
+    render(<LogoEmpresa nombre="Frutas del Llano" logos={{ principal: "/p.png" }} cuadro />);
+    const img = screen.getByRole("img", { name: "Frutas del Llano" });
+    Object.defineProperty(img, "naturalWidth", { value: 400 });
+    Object.defineProperty(img, "naturalHeight", { value: 380 });
+    fireEvent.load(img);
+    expect(screen.getByRole("img", { name: "Frutas del Llano" })).toHaveAttribute("src", "/p.png");
+  });
+
+  it("sin cuadro, una tira ancha se muestra completa", () => {
+    render(<LogoEmpresa nombre="X Y" logos={{ principal: "/ancho.png" }} />);
+    const img = screen.getByRole("img", { name: "X Y" });
+    Object.defineProperty(img, "naturalWidth", { value: 1149 });
+    Object.defineProperty(img, "naturalHeight", { value: 480 });
+    fireEvent.load(img);
+    expect(screen.getByRole("img", { name: "X Y" })).toHaveAttribute("src", "/ancho.png");
+  });
+});

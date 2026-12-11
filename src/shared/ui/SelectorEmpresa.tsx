@@ -166,7 +166,7 @@ export function SelectorEmpresa({
       )}
     >
       {!cambiando && elegirLogo(activa.logos, "principal", "oscuro") ? (
-        <LogoEmpresa nombre={activa.nombre} logos={activa.logos} fondo="oscuro" tamano="sm" decorativo />
+        <LogoEmpresa nombre={activa.nombre} logos={activa.logos} fondo="oscuro" tamano="sm" cuadro decorativo />
       ) : (
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-rel-control bg-rel-sky font-bold text-rel-dark" aria-hidden="true">
           {cambiando ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : iniciales(activa.nombre)}
@@ -233,7 +233,7 @@ function FilaEmpresa({
       onSelect={() => alElegir(opcion.id)}
       className="min-h-11 gap-3 rounded-rel-control px-2"
     >
-      <LogoEmpresa nombre={opcion.nombre} logos={opcion.logos} tamano="sm" decorativo />
+      <LogoEmpresa nombre={opcion.nombre} logos={opcion.logos} tamano="sm" cuadro decorativo />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{opcion.nombre}</span>
         <span className="block truncate text-xs text-rel-muted">{detalle}</span>

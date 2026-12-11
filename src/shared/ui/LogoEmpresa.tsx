@@ -17,6 +17,12 @@
 //   3. ¿Y si no hay logo, o la imagen no carga? Las iniciales de la empresa, el
 //      mismo avatar que ya usa el selector. Nunca un icono de imagen rota.
 //
+// Cualquier forma sirve. Un logo cuadrado, vertical o muy ancho se muestra sin
+// deformarlo: la altura la fija el tamaño y el ancho sale de la imagen (con un
+// tope). Donde el hueco es cuadrado (avatares, filas de lista) pasa `cuadro`:
+// si el logo resulta ser una tira ancha, que a esa escala no se leería, se
+// dibujan las iniciales en su lugar.
+//
 // Accesibilidad: con `decorativo` la imagen va con `alt=""` (el nombre de la
 // empresa ya está escrito al lado); sin él, el `alt` es el nombre.
 
@@ -63,6 +69,9 @@ function iniciales(nombre: string): string {
 
 const ALTO: Record<TamanoLogo, string> = { sm: "h-8", md: "h-11", lg: "h-16" };
 const LADO: Record<TamanoLogo, string> = { sm: "w-8", md: "w-11", lg: "w-16" };
+const LADO_MAX: Record<TamanoLogo, string> = { sm: "max-w-8", md: "max-w-11", lg: "max-w-16" };
+/** Más ancho que 1,6 a 1 deja de leerse dentro de un cuadro. */
+const RAZON_MAXIMA_EN_CUADRO = 1.6;
 const ANCHO_MAX: Record<TamanoLogo, string> = { sm: "max-w-28", md: "max-w-40", lg: "max-w-56" };
 
 export interface LogoEmpresaProps {
@@ -71,6 +80,8 @@ export interface LogoEmpresaProps {
   forma?: FormaLogo;
   fondo?: FondoLogo;
   tamano?: TamanoLogo;
+  /** Hueco cuadrado (avatar, fila de lista): un logo muy ancho cede su sitio a las iniciales. */
+  cuadro?: boolean;
   /** El nombre ya está escrito junto al logo: la imagen no lo repite a los lectores de pantalla. */
   decorativo?: boolean;
   className?: string;
@@ -82,6 +93,7 @@ export function LogoEmpresa({
   forma = "principal",
   fondo = "claro",
   tamano = "md",
+  cuadro = false,
   decorativo = false,
   className,
 }: LogoEmpresaProps) {
@@ -121,10 +133,14 @@ export function LogoEmpresa({
         decoding="async"
         draggable={false}
         onError={() => setFallida(elegido.url)}
+        onLoad={(e) => {
+          const { naturalWidth: ancho, naturalHeight: alto } = e.currentTarget;
+          if (cuadro && alto > 0 && ancho / alto > RAZON_MAXIMA_EN_CUADRO) setFallida(elegido.url);
+        }}
         className={cn(
-          "object-contain",
+          "w-auto object-contain",
           ALTO[tamano],
-          forma === "horizontal" ? cn("w-auto", ANCHO_MAX[tamano]) : LADO[tamano],
+          cuadro ? LADO_MAX[tamano] : ANCHO_MAX[tamano],
         )}
       />
     </span>
