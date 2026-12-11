@@ -1,7 +1,5 @@
 import {
-  BarChart3, BookOpen, BriefcaseBusiness, Building2, CalendarCheck, CircleHelp, ClipboardCheck, ClipboardList,
-  CreditCard, FileBadge, FileText, Gauge, Grid3x3, Image, KeyRound, Layers3, Link2,
-  Map, Send, ShieldAlert, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon,
+  BarChart3, BookOpen, BriefcaseBusiness, Building2, CalendarCheck, CircleHelp, ClipboardCheck, ClipboardList, CreditCard, FileBadge, FileText, Gauge, Grid3x3, Image, KeyRound, Layers3, Link2, Map, Send, ShieldAlert, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon, HeartPulse,
 } from "lucide-react";
 
 export type NavigationItem = { label: string; icon: LucideIcon; to: string };
@@ -62,6 +60,7 @@ const groups: NavigationGroup[] = [
     { label: "Peligros y controles", to: "/sgsst/peligros", icon: ShieldAlert },
     { label: "Documentos", to: "/sgsst/documentos", icon: FileText },
     { label: "Programas", to: "/sgsst/programas", icon: CalendarCheck },
+    { label: "Exámenes médicos", to: "/sgsst/examenes", icon: HeartPulse },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },
   { label: "Gestión de proyectos", icon: ClipboardList, landing: "/gestion/proyectos", children: [
