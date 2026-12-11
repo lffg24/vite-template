@@ -1148,6 +1148,9 @@
     --ambiente-trazo: 172 40% 32%;
   }
 }
+/* La capa hereda el radio de su contenedor: recorta las formas a las esquinas
+   redondeadas de una tarjeta sin que esta tenga que ser `overflow-hidden`. */
+.ambiente { border-radius: inherit; }
 .ambiente-sutil { --ambiente-opacidad: 0.7; }
 .ambiente-media { --ambiente-opacidad: 1; }
 .ambiente > span {

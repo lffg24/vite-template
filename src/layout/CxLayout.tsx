@@ -8,6 +8,7 @@ import { PorEmpresaActiva } from "@/features/contexto/PorEmpresaActiva";
 import { ProveedorContexto } from "@/features/contexto/ProveedorContexto";
 import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
+import { Ambiente } from "@/shared/ui/ambiente";
 
 export default function CxLayout() {
   return (
@@ -37,7 +38,9 @@ function Shell() {
         renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
         barraMovil={<EmpresaActivaEtiqueta />}
       />
-      <main id="contenido-cx" className="min-w-0 flex-1 p-4 sm:p-6">
+      <main id="contenido-cx" className="relative isolate min-w-0 flex-1 p-4 sm:p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="esquina" intensidad="sutil" />
         <AvisoContexto />
         <PorEmpresaActiva>
           <TransicionDePagina>

@@ -133,7 +133,7 @@ export function PageHeader({
     <section
       className={cn(
         "rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs sm:p-6",
-        ambiente && "relative isolate overflow-hidden",
+        ambiente && "relative isolate",
         className
       )}
     >

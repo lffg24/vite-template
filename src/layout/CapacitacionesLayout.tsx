@@ -9,6 +9,7 @@ import { AvisoContexto } from "@/features/contexto/AvisoContexto";
 import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
 import { ProveedorContexto, useContexto } from "@/features/contexto/ProveedorContexto";
 import { SelectorContexto } from "@/features/contexto/SelectorContexto";
+import { Ambiente } from "@/shared/ui/ambiente";
 function iniciales(nombre: string): string {
   const letras = nombre
     .split(/\s+/)
@@ -61,7 +62,9 @@ function Shell() {
         barraMovil={<EmpresaActivaEtiqueta />}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col p-6">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="hojas" intensidad="sutil" />
         <AvisoContexto />
         <div id="contenido-capacitaciones" className="min-w-0 flex-1">
           {/* `key={epoch}`: al cambiar de empresa el módulo entero se remonta, así
