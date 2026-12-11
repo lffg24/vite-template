@@ -892,8 +892,9 @@
   body:has(.hoja-documento) * {
     visibility: hidden;
   }
-  .hoja-documento,
-  .hoja-documento * {
+  /* Más específico que la regla que oculta todo: con la misma fuerza ganaría la de ocultar. */
+  body:has(.hoja-documento) .hoja-documento,
+  body:has(.hoja-documento) .hoja-documento * {
     visibility: visible;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
