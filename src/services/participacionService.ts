@@ -291,3 +291,23 @@ export async function aceptarInvitacion(
     throw errorPublico(e, "No pudimos completar tu inscripción.");
   }
 }
+
+/** Lo que dice la página pública de una copia impresa de un documento. */
+export interface VerificacionCopia {
+  documento: string;
+  titulo: string;
+  numero: number;
+  estado: "vigente" | "obsoleto";
+  /** Número de la versión vigente hoy; nulo si ya no hay ninguna. */
+  vigente_numero: number | null;
+}
+
+/** Sin sesión. Un código inexistente y uno mal formado son el mismo 404. */
+export async function verificarCopiaDocumento(codigo: string): Promise<VerificacionCopia> {
+  try {
+    const { data } = await publico.get<VerificacionCopia>(`/d/verificar/${encodeURIComponent(codigo.trim())}`);
+    return data;
+  } catch (e) {
+    throw errorPublico(e, "No pudimos verificar esta copia.");
+  }
+}

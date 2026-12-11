@@ -1,10 +1,12 @@
 // Una actividad: qué es y, mes a mes, qué se hizo. Aquí se registra la ejecución.
 import { useState } from "react";
-import { CheckCircle2, Pencil, Trash2, Undo2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, Pencil, Trash2, Undo2 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { registrarEjecucion, retirarActividad, type ActividadPrograma, type EstadoMes } from "@/services/programasService";
+import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
 import { Campo } from "@/shared/ui/Campo";
 import { DatePicker, isoLocal } from "@/shared/ui/DatePicker";
@@ -99,6 +101,26 @@ export function PanelActividad({
           {dato("Evidencia esperada", actividad.evidencia)}
         </dl>
 
+        {actividad.vinculo ? (
+          <div className="mt-4">
+            {actividad.vinculo.consultado ? (
+              <p className="flex flex-wrap items-center gap-2 text-sm text-rel-dark">
+                Se hace en <strong>{actividad.vinculo.nombre}</strong>
+                {actividad.vinculo.ruta ? (
+                  <Link className="inline-flex items-center gap-1 text-rel-primary underline" to={actividad.vinculo.ruta}>
+                    Abrir
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </Link>
+                ) : null}
+              </p>
+            ) : (
+              <Aviso tono="info" titulo="Sin consultar">
+                Esta actividad se hace en {actividad.vinculo.nombre}, pero tu rol no puede consultarlo. Eso no quiere decir que no se haya hecho.
+              </Aviso>
+            )}
+          </div>
+        ) : null}
+
         <h3 className="mt-6 text-sm font-semibold text-rel-dark">Mes a mes de {anio}</h3>
         {error ? <p role="alert" className="mt-2 text-sm text-rel-danger">{error}</p> : null}
         <ul className="mt-2 divide-y divide-rel-border">
@@ -123,6 +145,23 @@ export function PanelActividad({
                   )
                 ) : null}
               </div>
+              {m.sugerida && registrando !== mes ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-rel-control bg-rel-info-subtle px-3 py-2 text-sm text-rel-dark">
+                  <span className="min-w-40 flex-1">
+                    {actividad.vinculo?.nombre} registra {m.sugerida.cantidad} el {fechaCorta(m.sugerida.fecha)}.
+                  </span>
+                  {puedeEjecutar ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={ocupado}
+                      onClick={() => void correr(() => registrarEjecucion(programaId, actividad.id, mes, m.sugerida!.fecha))}
+                    >
+                      Usar esta fecha
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
               {m.ejecutado_en ? (
                 <p className="mt-1 text-xs text-rel-muted">
                   Ejecutada el {fechaCorta(m.ejecutado_en)}

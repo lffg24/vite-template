@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   obtenerPermisosProgramas, obtenerPrograma, type ActividadPrograma, type ProgramaDetalle, type PermisosProgramas,
 } from "@/services/programasService";
+import { Aviso } from "@/shared/ui/Aviso";
 import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { Caja } from "@/shared/ui/Caja";
 import { CronogramaAnual, type FilaCronograma } from "@/shared/ui/CronogramaAnual";
@@ -60,6 +61,10 @@ export default function ProgramaPage({ base }: { base: string }) {
   }, [programaId, intento]);
 
   const ciclos = useMemo(() => [...new Set((programa?.actividades ?? []).map((a) => a.ciclo).filter(Boolean))] as string[], [programa]);
+  const porConfirmar = useMemo(
+    () => (programa?.actividades ?? []).reduce((n, a) => n + Object.values(a.meses).filter((m) => m.sugerida).length, 0),
+    [programa],
+  );
   const responsables = useMemo(() => [...new Set((programa?.actividades ?? []).map((a) => a.responsable).filter(Boolean))] as string[], [programa]);
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={cargar} />;
@@ -145,6 +150,11 @@ export default function ProgramaPage({ base }: { base: string }) {
               />
             ) : (
               <>
+                {porConfirmar > 0 ? (
+                  <Aviso tono="info" titulo="Hay trabajo registrado que aún no marcaste como hecho">
+                    {porConfirmar === 1 ? "1 mes tiene" : `${porConfirmar} meses tienen`} hechos en su fuente. Abre la actividad y confirma la fecha si corresponde: nada se marca solo.
+                  </Aviso>
+                ) : null}
                 <div className="flex flex-wrap gap-3">
                   <div className="w-56">
                     <Desplegable aria-label="Responsable" value={responsable} onChange={(e) => setResponsable(e.target.value)}>
@@ -266,6 +276,11 @@ function Metricas({ programa }: { programa: ProgramaDetalle }) {
         <h3 className="mb-1 text-base font-semibold text-rel-dark">Por responsable</h3>
         <p className="mb-2 text-xs text-rel-muted">Primero quienes tienen más atrasos.</p>
         <BarrasClasificadas etiqueta="Cumplimiento por responsable" filas={grupo(m.por_responsable)} dominio={[0, 1]} formatear={(v) => `${Math.round(v * 100)} %`} />
+      </Caja>
+      <Caja>
+        <h3 className="mb-1 text-base font-semibold text-rel-dark">Por estándar</h3>
+        <p className="mb-2 text-xs text-rel-muted">Qué tan al día va lo que sirve a cada estándar de la Resolución 0312.</p>
+        <BarrasClasificadas etiqueta="Cumplimiento por estándar" filas={grupo(m.por_estandar)} dominio={[0, 1]} formatear={(v) => `${Math.round(v * 100)} %`} />
       </Caja>
     </div>
   );

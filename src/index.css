@@ -877,6 +877,55 @@
   }
 }
 
+/* La marca de agua no se ve en pantalla: solo al imprimir. */
+.marca-copia {
+  display: none;
+}
+
+/* Impresión de un documento: hoja vertical, solo la hoja, y marca de agua en cada página.
+   Página con nombre para no mezclarse con la horizontal de la constancia. */
+@page documento {
+  size: A4 portrait;
+  margin: 12mm;
+}
+@media print {
+  body:has(.hoja-documento) * {
+    visibility: hidden;
+  }
+  /* Más específico que la regla que oculta todo: con la misma fuerza ganaría la de ocultar. */
+  body:has(.hoja-documento) .hoja-documento,
+  body:has(.hoja-documento) .hoja-documento * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .marca-copia {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .marca-copia span {
+    transform: rotate(-30deg);
+    font-size: 4.5rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgb(0 0 0 / 0.1);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .hoja-documento {
+    page: documento;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Desplegable nativo con el aspecto de la casa (`appearance: base-select`).
 

@@ -17,6 +17,7 @@ const servicio = vi.hoisted(() => ({
   crearActividad: vi.fn(),
   editarActividad: vi.fn(),
   retirarActividad: vi.fn(),
+  listarVinculos: vi.fn(),
 }));
 vi.mock("@/services/programasService", () => servicio);
 
@@ -27,12 +28,13 @@ const metricas = {
   por_mes: Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, ...bloque, programadas: 0, hechas: 0, atrasadas: 0, por_hacer: 0, cumplimiento_a_la_fecha: razon(null, 0) })),
   por_ciclo: [{ nombre: "Hacer", ...bloque }],
   por_responsable: [{ nombre: "COPASST", ...bloque }],
+  por_estandar: [{ nombre: "4.2.4", ...bloque }, { nombre: "Sin estándar", ...bloque }],
 };
 const resumen: ProgramaResumen = { id: "p1", clave: "plan", nombre: "Plan de trabajo anual", anio: 2026, objetivo: "Cumplir", meta: null, indicador: null, metricas };
 const detalle: ProgramaDetalle = {
   ...resumen,
   actividades: [{
-    id: "a1", nombre: "Inspección de extintores", ciclo: "Hacer", responsable: "COPASST", recursos: null, evidencia: "Formato", estandar: "4.2.4",
+    id: "a1", nombre: "Inspección de extintores", ciclo: "Hacer", responsable: "COPASST", recursos: null, evidencia: "Formato", estandar: "4.2.4", vinculo: null,
     meses: { "1": { estado: "hecha", ejecutado_en: "2026-01-20", observacion: null }, "2": { estado: "atrasada", ejecutado_en: null, observacion: null } },
   }],
 };
@@ -101,5 +103,61 @@ describe("programas", () => {
     const panel = await screen.findByRole("dialog");
     await waitFor(() => expect(within(panel).queryByRole("button", { name: /Registrar ejecución/ })).not.toBeInTheDocument());
     expect(within(panel).queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
+  });
+
+  it("sugiere la fecha de lo que ya registró la fuente y la usa solo cuando una persona lo confirma", async () => {
+    servicio.registrarEjecucion.mockResolvedValue(undefined);
+    const vinculada: ProgramaDetalle = {
+      ...detalle,
+      actividades: [{
+        ...detalle.actividades[0],
+        vinculo: { modulo: "capacitaciones", clave: "*", nombre: "Capacitaciones", ruta: "/capacitaciones", consultado: true },
+        meses: { "2": { estado: "atrasada", ejecutado_en: null, observacion: null, sugerida: { fecha: "2026-02-18", cantidad: 12 } } },
+      }],
+    };
+    servicio.obtenerPrograma.mockResolvedValue(vinculada);
+    pantalla("/p/p1");
+    expect(await screen.findByText("Hay trabajo registrado que aún no marcaste como hecho")).toBeInTheDocument();
+    fireEvent.click((await screen.findAllByRole("button", { name: /Inspección de extintores/ }))[0]);
+    const panel = await screen.findByRole("dialog");
+    expect(within(panel).getByText(/Capacitaciones registra 12 el/)).toBeInTheDocument();
+    expect(servicio.registrarEjecucion).not.toHaveBeenCalled();
+    fireEvent.click(within(panel).getByRole("button", { name: "Usar esta fecha" }));
+    await waitFor(() => expect(servicio.registrarEjecucion).toHaveBeenCalledWith("p1", "a1", 2, "2026-02-18"));
+  });
+
+  it("si no se puede consultar la fuente lo dice sin afirmar que no se hizo", async () => {
+    servicio.obtenerPrograma.mockResolvedValue({
+      ...detalle,
+      actividades: [{ ...detalle.actividades[0], vinculo: { modulo: "capacitaciones", clave: "*", nombre: "Capacitaciones", ruta: "/capacitaciones", consultado: false } }],
+    });
+    pantalla("/p/p1");
+    fireEvent.click((await screen.findAllByRole("button", { name: /Inspección de extintores/ }))[0]);
+    const panel = await screen.findByRole("dialog");
+    expect(within(panel).getByText("Sin consultar")).toBeInTheDocument();
+    expect(within(panel).getByText(/Eso no quiere decir que no se haya hecho/)).toBeInTheDocument();
+  });
+
+  it("al editar una actividad ofrece las fuentes que se pueden consultar", async () => {
+    servicio.listarVinculos.mockResolvedValue([
+      { modulo: "capacitaciones", nombre: "Capacitaciones", ruta: "/capacitaciones", consultado: true, opciones: [{ clave: "*", nombre: "Cualquier curso" }] },
+      { modulo: "examenes", nombre: "Exámenes médicos", ruta: "/sgsst/examenes", consultado: false, opciones: [] },
+    ]);
+    servicio.editarActividad.mockResolvedValue(undefined);
+    pantalla("/p/p1");
+    fireEvent.click((await screen.findAllByRole("button", { name: /Inspección de extintores/ }))[0]);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Editar" }));
+    const fuente = await screen.findByLabelText(/Vinculada a/);
+    expect(within(fuente).queryByRole("option", { name: "Exámenes médicos" })).not.toBeInTheDocument();
+    fireEvent.change(fuente, { target: { value: "capacitaciones" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(servicio.editarActividad).toHaveBeenCalledWith(
+      "p1", "a1", expect.objectContaining({ vinculo_modulo: "capacitaciones", vinculo_clave: "*" })));
+  });
+
+  it("las métricas muestran el cumplimiento por estándar", async () => {
+    pantalla("/p/p1?vista=metricas");
+    expect(await screen.findByText("Por estándar")).toBeInTheDocument();
+    expect(screen.getAllByText("4.2.4").length).toBeGreaterThan(0);
   });
 });

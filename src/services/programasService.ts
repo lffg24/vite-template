@@ -21,6 +21,8 @@ export type MetricasPrograma = Bloque & {
   por_mes: CortePorMes[];
   por_ciclo: Corte[];
   por_responsable: Corte[];
+  /** Por número de estándar de la Resolución 0312 al que sirve cada actividad. */
+  por_estandar: Corte[];
 };
 
 export type ProgramaResumen = {
@@ -34,7 +36,18 @@ export type ProgramaResumen = {
   metricas: MetricasPrograma;
 };
 
-export type MesActividad = { estado: EstadoMes; ejecutado_en: string | null; observacion: string | null };
+/** Lo que la fuente vinculada ya registró en un mes aún sin marcar. Solo una sugerencia. */
+export type Sugerida = { fecha: string; cantidad: number };
+export type MesActividad = { estado: EstadoMes; ejecutado_en: string | null; observacion: string | null; sugerida?: Sugerida };
+/** `consultado` falso = no se pudo consultar la fuente; no significa que no se hizo. */
+export type VinculoActividad = { modulo: string; clave: string; nombre: string; ruta: string | null; consultado: boolean };
+export type FuenteVinculable = {
+  modulo: string;
+  nombre: string;
+  ruta: string;
+  consultado: boolean;
+  opciones: { clave: string; nombre: string }[];
+};
 export type ActividadPrograma = {
   id: string;
   nombre: string;
@@ -43,6 +56,7 @@ export type ActividadPrograma = {
   recursos: string | null;
   evidencia: string | null;
   estandar: string | null;
+  vinculo: VinculoActividad | null;
   /** Clave: mes 1 a 12. Si falta, ese mes no se programó. */
   meses: Record<string, MesActividad>;
 };
@@ -70,6 +84,8 @@ export type DatosActividad = {
   recursos?: string | null;
   evidencia?: string | null;
   estandar?: string | null;
+  vinculo_modulo?: string | null;
+  vinculo_clave?: string | null;
   meses: number[];
 };
 
@@ -77,6 +93,8 @@ const BASE = "/programas";
 
 export const obtenerPermisosProgramas = () =>
   pedir<PermisosProgramas>(api.get(`${BASE}/permisos`), "No se pudieron consultar los permisos.");
+export const listarVinculos = () =>
+  pedir<FuenteVinculable[]>(api.get(`${BASE}/vinculos`), "No se pudieron cargar las fuentes.");
 export const listarPlantillas = () =>
   pedir<PlantillaPrograma[]>(api.get(`${BASE}/plantillas`), "No se pudieron cargar las plantillas.");
 export const listarProgramas = (anio: number) =>

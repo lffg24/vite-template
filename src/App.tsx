@@ -39,10 +39,13 @@ const MapaCumplimientoPage = lazy(() => import("@/features/cumplimiento/MapaCump
 const MatrizPage = lazy(() => import("@/features/matriz/MatrizPage"));
 const ListadoDocumentosPage = lazy(() => import("@/features/documentos/DocumentosPage"));
 const DocumentoPage = lazy(() => import("@/features/documentos/DocumentoPage"));
+const CopiaImpresaPage = lazy(() => import("@/features/documentos/CopiaImpresaPage"));
+const VerificarCopiaPage = lazy(() => import("@/pages/participacion/VerificarCopiaPage"));
 const CodificacionPage = lazy(() => import("@/features/documentos/CodificacionPage"));
 const ProgramasPage = lazy(() => import("@/features/programas/ProgramasPage"));
 const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const InicioSgsstReal = lazy(() => import("@/features/inicio/InicioSgsstPage"));
+const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
@@ -204,6 +207,8 @@ const enrutador = createBrowserRouter(
           {/* D-01b. La invitacion personal. Dos segmentos, asi que no compite
               con `/c/:token`. */}
           <Route path="/c/i/:token" element={<InvitacionPage />} />
+          {/* Destino del QR de una copia impresa de un documento. Sin sesión. */}
+          <Route path="/d/verificar/:codigo" element={<VerificarCopiaPage />} />
           <Route path="/c/verificar" element={<VerificarPage />} />
           <Route path="/c/verificar/:codigo" element={<VerificarPage />} />
           <Route path="/c/:token" element={<AterrizajePage />} />
@@ -295,8 +300,10 @@ const enrutador = createBrowserRouter(
               <Route path="programas/:programaId" element={<ProgramaPage base="/sgsst/programas" />} />
               <Route path="inicio" element={<InicioSgsstReal />} />
               <Route path="examenes" element={<ExamenesPage />} />
+              <Route path="formacion" element={<FormacionPage />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
+              <Route path="documentos/:documentoId/imprimir" element={<CopiaImpresaPage base="/sgsst/documentos" />} />
             </Route>
             <Route path="/empresa" element={<EmpresaLayout />}>
               <Route path="datos" element={<DatosEmpresaPage />} />
