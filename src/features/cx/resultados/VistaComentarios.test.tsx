@@ -3,7 +3,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { VistaComentarios } from "./VistaComentarios";
 import { obtenerComentariosCx } from "@/services/cxComentariosService";
 
-vi.mock("@/services/cxComentariosService", () => ({ obtenerComentariosCx: vi.fn() }));
+vi.mock("@/services/cxComentariosService", async importar => ({
+  ...await importar<typeof import("@/services/cxComentariosService")>(), obtenerComentariosCx: vi.fn(),
+}));
+vi.mock("./AnalisisComentarios", () => ({ AnalisisComentarios: () => null }));
+vi.mock("./RevisionComentario", () => ({ RevisionComentario: () => null }));
 beforeEach(() => vi.clearAllMocks());
 
 it("muestra la base de participación y el texto como contenido escapado", async () => {

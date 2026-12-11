@@ -1,0 +1,97 @@
+import { expect, test } from "@playwright/test";
+import { viewportCss } from "./helpers/viewport";
+
+// Navegador real y HTTP controlado. No sustituye las pruebas de persistencia,
+// permisos y concurrencia ejecutadas contra PostgreSQL en el backend.
+const marca = { nombre: "Cliente de prueba", logos: { horizontal: "/marca/logo/fixture.png" } };
+const logo = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="100"><rect width="480" height="100" rx="12" fill="white"/><text x="8" y="68" font-family="Arial" font-size="56" fill="black">CLIENTE QA</text></svg>';
+
+for (const ancho of [390, 768, 1024, 1440]) {
+  for (const modulo of ["cx", "capacitaciones"]) {
+    test(`marca pública ${modulo} a ${ancho}px`, async ({ page }, info) => {
+      await viewportCss(page, ancho, 900);
+      await page.route("http://127.0.0.1:8000/**", ruta => {
+        const path = new URL(ruta.request().url()).pathname;
+        if (path === "/auth/me") return ruta.fulfill({ status: 401, json: {} });
+        if (path === "/marca/logo/fixture.png") return ruta.fulfill({ contentType: "image/svg+xml", body: logo });
+        if (path === "/cx/publico/marca-qa") return ruta.fulfill({ json: { titulo: "Tu experiencia con nosotros", version: 1, presentacion: "presentacion-qa",
+          contacto: null, marca_empresa: marca, preguntas: [{ id: "p1", orden: 1, tipo: "CSAT", enunciado: "¿Cómo fue la atención?", obligatorio: true }] } });
+        if (path === "/c/marca-qa") return ruta.fulfill({ json: { curso: "Inducción general", empresa: marca.nombre, marca_empresa: marca,
+          numero_version: 1, lecciones: 2, duracion_estimada_min: 20, textos: [], exige_invitacion: false } });
+        return ruta.fulfill({ json: {} });
+      });
+      await page.goto(modulo === "cx" ? "/cx/marca-qa" : "/c/marca-qa");
+      const cabecera = page.locator("header");
+      const imagen = cabecera.getByAltText(marca.nombre);
+      await expect(imagen).toBeVisible();
+      await expect.poll(() => imagen.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+      await expect(cabecera.getByText(modulo === "cx" ? "Encuesta" : "Capacitación", { exact: true })).toBeVisible();
+      await expect(page.locator("footer").getByAltText("ABRIL360")).toBeAttached();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`marca-${modulo}-${ancho}.png`), fullPage: true });
+      // La ausencia o fallo del recurso no deja una imagen rota.
+      await imagen.evaluate((i: HTMLImageElement) => i.dispatchEvent(new Event("error")));
+      await expect(cabecera.getByAltText("ABRIL360")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    });
+  }
+  test(`análisis y revisión de comentarios a ${ancho}px`, async ({ page }, info) => {
+    await viewportCss(page, ancho, 1000);
+    let guardados = 0;
+    let temaFiltrado = false;
+    const errores: string[] = [];
+    page.on("pageerror", e => errores.push(e.message));
+    await page.route("http://127.0.0.1:8000/**", ruta => {
+      const url = new URL(ruta.request().url());
+      let json: unknown = { items: [], siguiente_cursor: null };
+      if (url.pathname === "/auth/me") json = { id: 1, nombre: "QA CX", roles: ["SUPER_ADMIN"], permissions: [] };
+      if (url.pathname === "/acceso/navegacion") json = { destinos: ["/cx/resultados"] };
+      if (url.pathname === "/cx/resultados") json = {
+        total_envios: 10, contactos: 0, periodo: { desde: "2026-12-01", hasta: "2026-12-10" }, n_minimo: 5,
+        indicador_principal: { tipo: "CSAT", valor: 80, n: 10, distribucion: { "1": 2, "5": 8 } },
+        indicadores: [{ tipo: "CSAT", valor: 80, n: 10, distribucion: { "1": 2, "5": 8 } }], comparacion: null,
+        factores: [], palancas: [], mensual: [], desglose: { sede: [], servicio: [], punto: [], campana: [], encuesta: [] },
+        trazas: [], opciones: { encuesta: [], campana: [], sede: [], servicio: [], punto: [] },
+      };
+      if (url.pathname === "/cx/resultados/comentarios") {
+        temaFiltrado ||= url.searchParams.get("tema_id") === "t1";
+        json = { items: [{ id: "c1", enviado_en: "2026-12-10T12:00:00Z", enunciado: "Qué mejorarías", texto: "La espera fue larga. Más personal.", vencido: false }], siguiente_cursor: null, ofrecidos: 10, con_comentario: 6, participacion: 60, n_minimo: 5 };
+      }
+      if (url.pathname === "/cx/resultados/comentarios/analitica") json = {
+        metodo: "REVISION_HUMANA", ia_habilitada: false, recibidos: 6, elegibles: 6, caducados: 0, revisados: 5,
+        pendientes: 1, cobertura: 83.33, sugerencias: 2, n_minimo: 5,
+        tonos: [{ tono: "NEGATIVO", n: 5, porcentaje: 100 }], temas: [{ id: "t1", nombre: "Espera", n: 5, negativos: 5, porcentaje: 100 }],
+        intenciones: [{ intencion: "SUGERENCIA", n: 2 }], mensual: [{ mes: "2026-12", comentarios: 6, revisados: 5, negativos: 5, porcentaje_negativo: 100 }],
+      };
+      if (url.pathname === "/cx/resultados/comentarios/c1/revision") {
+        if (ruta.request().method() === "PUT") {
+          expect(ruta.request().postDataJSON()).toMatchObject({ revision_esperada: 0, tono: "NEGATIVO", sugerencia_explicita: "Más personal." });
+          guardados++;
+          return ruta.fulfill({ status: 204 });
+        }
+        json = { revision_esperada: 0, tono: "NO_CONCLUYENTE", aspectos: [], intenciones: [], sugerencia_explicita: null, puede_revisar: true, metodo: "REVISION_HUMANA" };
+      }
+      return ruta.fulfill({ json });
+    });
+    await page.goto("/cx/resultados?vista=comentarios");
+    await expect(page.getByRole("heading", { name: "Qué dicen los comentarios" })).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath(`analisis-${ancho}.png`), fullPage: true });
+    await page.getByRole("button", { name: /Espera.*Ver evidencia/ }).click();
+    await expect.poll(() => temaFiltrado).toBe(true);
+    await expect(page).toHaveURL(/tema_comentario=t1/);
+    await page.getByRole("button", { name: "Leer comentario" }).click();
+    const panel = page.getByRole("dialog", { name: "Comentario recibido" });
+    await expect(panel.getByText("La espera fue larga. Más personal.")).toBeVisible();
+    await panel.getByLabel("Tono general").selectOption("NEGATIVO");
+    await panel.getByLabel("Sugerencia explícita (opcional)").fill("Más personal.");
+    await panel.getByRole("button", { name: "Guardar revisión" }).click();
+    await expect(panel.getByText("Revisión guardada")).toBeVisible();
+    expect(guardados).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath(`revision-${ancho}.png`), fullPage: true });
+    await page.keyboard.press("Escape");
+    await expect(panel).not.toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}

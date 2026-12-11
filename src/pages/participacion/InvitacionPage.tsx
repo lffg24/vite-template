@@ -1,3 +1,4 @@
+import { marcaDeConsulta } from "@/features/marca/marcaPublica";
 // src/pages/participacion/InvitacionPage.tsx · D-01b / D-02c
 //
 // La portada de una invitación personal, y su confirmación.
@@ -91,7 +92,7 @@ export default function InvitacionPage() {
 
   if (consulta.fase === "cargando") {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <Cargando etiqueta="Abriendo tu invitación…" esqueleto={<EsqueletoAterrizaje />} />
       </ParticipanteLayout>
     );
@@ -99,7 +100,7 @@ export default function InvitacionPage() {
 
   if (consulta.fase === "error" && consulta.error) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <PantallaDeError
           error={consulta.error as ErrorPublico}
           reintentar={consulta.refrescar}
@@ -113,7 +114,7 @@ export default function InvitacionPage() {
   const todasMarcadas = inv.textos.every((t) => marcados[t.clave]);
 
   return (
-    <ParticipanteLayout>
+    <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
       <p className="text-xs font-semibold uppercase tracking-wide text-rel-muted">
         Invitación personal
       </p>

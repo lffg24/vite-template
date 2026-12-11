@@ -26,7 +26,7 @@
 // Accesibilidad: con `decorativo` la imagen va con `alt=""` (el nombre de la
 // empresa ya está escrito al lado); sin él, el `alt` es el nombre.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -85,6 +85,8 @@ export interface LogoEmpresaProps {
   /** El nombre ya está escrito junto al logo: la imagen no lo repite a los lectores de pantalla. */
   decorativo?: boolean;
   className?: string;
+  respaldo?: ReactNode;
+  prioridad?: boolean;
 }
 
 export function LogoEmpresa({
@@ -96,11 +98,14 @@ export function LogoEmpresa({
   cuadro = false,
   decorativo = false,
   className,
+  respaldo,
+  prioridad = false,
 }: LogoEmpresaProps) {
   const elegido = elegirLogo(logos, forma, fondo);
   const [fallida, setFallida] = useState<string | null>(null);
 
   if (!elegido || fallida === elegido.url) {
+    if (respaldo !== undefined) return <>{respaldo}</>;
     return (
       <span
         role={decorativo ? undefined : "img"}
@@ -129,7 +134,7 @@ export function LogoEmpresa({
       <img
         src={elegido.url}
         alt={decorativo ? "" : nombre}
-        loading="lazy"
+        loading={prioridad ? "eager" : "lazy"}
         decoding="async"
         draggable={false}
         onError={() => setFallida(elegido.url)}

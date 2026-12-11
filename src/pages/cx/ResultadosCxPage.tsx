@@ -303,7 +303,9 @@ export default function ResultadosCxPage() {
                     alFiltrar={(dimension, id) => cambiar({ [`${dimension}_id`]: id, vista: undefined })}
                   />
                 ) : vista === "comentarios" ? (
-                  <VistaComentarios key={clave} filtros={filtros} />
+                  <VistaComentarios key={clave} filtros={filtros} temaId={url.get("tema_comentario") ?? undefined}
+                    temaNombre={url.get("nombre_tema") ?? undefined}
+                    alCambiarTema={(id, nombre) => cambiar({ tema_comentario: id, nombre_tema: nombre })} />
                 ) : (
                   <VistaDatos datos={datos} />
                 )}

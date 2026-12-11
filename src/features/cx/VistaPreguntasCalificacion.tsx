@@ -29,7 +29,7 @@ function ayudaEscala(tipo: PreguntaCalificacion["tipo"]): [string, string] {
 export function VistaPreguntasCalificacion({ formulario, indice, respuestas, seleccionarRespuesta, continuar, anterior,
   errorPregunta = false, errorEnvio = false, errorContacto = "", enviando = false, transicionPregunta = false,
   comentario = "", alCambiarComentario = () => {}, tituloPregunta, onKeyDown, onKeyUp, onPointerDown, contactoHabilitado = Boolean(formulario.contacto) }: {
-  formulario: Pick<FormularioCalificacion, "titulo" | "preguntas" | "contacto" | "pregunta_texto">;
+  formulario: Pick<FormularioCalificacion, "titulo" | "preguntas" | "contacto" | "pregunta_texto" | "marca_empresa">;
   contactoHabilitado?: boolean; comentario?: string; alCambiarComentario?: (valor: string) => void;
   indice: number; respuestas: Record<string, number>;
   seleccionarRespuesta: (valor: number) => void; continuar: () => void | Promise<void>; anterior: () => void;
@@ -45,7 +45,7 @@ export function VistaPreguntasCalificacion({ formulario, indice, respuestas, sel
   const [minimo, maximo] = ayudaEscala(pregunta.tipo);
 
   return (
-    <ParticipanteLayout ancho="compacto">
+    <ParticipanteLayout ancho="compacto" contexto="Encuesta" marcaEmpresa={formulario.marca_empresa}>
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-5">
         <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-6">
           <div className="min-w-0 flex-1">

@@ -1,3 +1,4 @@
+import type { MarcaPublica } from "@/features/marca/marcaPublica";
 // src/types/participacion.ts
 //
 // Espejo TypeScript de `backend/hseq/capacitaciones/esquemas_publicos.py`.
@@ -38,6 +39,7 @@ export interface TextoPresentado {
 
 /** D-01. Lo que se ve antes de identificarse: sin datos de nadie. */
 export interface Aterrizaje {
+  marca_empresa?: MarcaPublica | null;
   curso: string;
   empresa: string;
   numero_version: number;
@@ -103,6 +105,7 @@ export interface LeccionEnCurso {
 }
 
 export interface EstadoCurso {
+  marca_empresa?: MarcaPublica | null;
   curso: string;
   numero_version: number;
   estado: "EN_CURSO" | "COMPLETADA";
@@ -185,6 +188,7 @@ export interface IntentoCalificado {
 }
 
 export interface LeccionCompleta {
+  marca_empresa?: MarcaPublica | null;
   leccion_id: string;
   orden: number;
   titulo: string;
@@ -298,6 +302,7 @@ export interface IdentidadDeLaInvitacion {
 }
 
 export interface AterrizajeInvitacion {
+  marca_empresa?: MarcaPublica | null;
   curso: string;
   empresa: string;
   numero_version: number;

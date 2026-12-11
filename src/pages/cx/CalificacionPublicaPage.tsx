@@ -80,6 +80,7 @@ export default function CalificacionPublicaPage() {
 
   const cargar = useCallback(async (signal?: AbortSignal) => {
     setFase("cargando");
+    setFormulario(null);
     setErrorEnvio(false);
     try {
       const datos = await abrirCalificacion(token, signal);
@@ -228,10 +229,10 @@ export default function CalificacionPublicaPage() {
     });
   }
 
-  if (fase === "cargando") return <ParticipanteLayout ancho="compacto"><Cargando etiqueta="Preparando tu calificación…" /></ParticipanteLayout>;
+  if (fase === "cargando") return <ParticipanteLayout contexto="Encuesta" marcaEmpresa={formulario?.marca_empresa} ancho="compacto"><Cargando etiqueta="Preparando tu calificación…" /></ParticipanteLayout>;
 
   if (fase === "confirmada") return (
-    <ParticipanteLayout ancho="compacto" progreso={1} progresoEtiqueta="Avance de la calificación">
+    <ParticipanteLayout contexto="Encuesta" marcaEmpresa={formulario?.marca_empresa} ancho="compacto" progreso={1} progresoEtiqueta="Avance de la calificación">
       <div className="flex flex-1 items-center justify-center py-10 text-center" role="status" aria-live="polite">
         <Panel className="w-full max-w-xl py-10 sm:py-14">
           <IllustrationSurface tone="positive" className="mx-auto h-44 w-44 border-0 sm:h-52 sm:w-52">
@@ -245,7 +246,7 @@ export default function CalificacionPublicaPage() {
   );
 
   if (fase === "no_disponible" || fase === "error" || fase === "caducada") return (
-    <ParticipanteLayout ancho="compacto">
+    <ParticipanteLayout contexto="Encuesta" marcaEmpresa={formulario?.marca_empresa} ancho="compacto">
       <div className="flex flex-1 items-center justify-center py-10 text-center">
         <Panel className="w-full max-w-xl py-10 sm:py-14">
           <Illustration name={fase === "no_disponible" ? "link-fallido" : "alerta"} size="lg" className="mx-auto" />
@@ -266,7 +267,7 @@ export default function CalificacionPublicaPage() {
   if (enContacto && formulario?.contacto) {
     const { pide_telefono: pideTelefono, autorizacion } = formulario.contacto;
     return (
-      <ParticipanteLayout ancho="compacto" progreso={1} progresoEtiqueta="Avance de la calificación">
+      <ParticipanteLayout contexto="Encuesta" marcaEmpresa={formulario?.marca_empresa} ancho="compacto" progreso={1} progresoEtiqueta="Avance de la calificación">
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-5">
           <div className="mb-6 sm:mb-8">
             <p className="text-xs font-bold uppercase tracking-widest text-rel-primary">Último paso</p>

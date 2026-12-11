@@ -1,3 +1,4 @@
+import type { MarcaPublica } from "@/features/marca/marcaPublica";
 import axios from "axios";
 
 import { API_URL } from "@/lib/config";
@@ -31,6 +32,7 @@ export interface ContactoSolicitado {
 export type PreguntaTextoPublica = { id: string; enunciado: string; max_caracteres: number; retencion_dias: number };
 
 export interface FormularioCalificacion {
+  marca_empresa?: MarcaPublica | null;
   titulo: string;
   version: number;
   presentacion: string;

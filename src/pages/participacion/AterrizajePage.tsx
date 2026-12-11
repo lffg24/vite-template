@@ -1,3 +1,4 @@
+import { marcaDeConsulta } from "@/features/marca/marcaPublica";
 // src/pages/participacion/AterrizajePage.tsx · D-01 + D-02 + D-99
 //
 // La primera pantalla que ve alguien que llegó por WhatsApp. Tres estados en una
@@ -98,7 +99,7 @@ export default function AterrizajePage() {
 
   if (consulta.fase === "cargando") {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <Cargando etiqueta="Abriendo tu capacitación…" esqueleto={<EsqueletoAterrizaje />} />
       </ParticipanteLayout>
     );
@@ -106,7 +107,7 @@ export default function AterrizajePage() {
 
   if (consulta.fase === "error" && consulta.error) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <PantallaDeError
           error={consulta.error as ErrorPublico}
           reintentar={consulta.refrescar}
@@ -120,7 +121,7 @@ export default function AterrizajePage() {
 
   if (paso === "datos") {
     return (
-      <ParticipanteLayout progreso={0.15} progresoEtiqueta="Paso de identificación" ancho="amplio">
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={0.15} progresoEtiqueta="Paso de identificación" ancho="amplio">
         <Caja papel="panel" aire="ninguno" className="grid flex-1 overflow-hidden lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
           <aside className="hidden bg-rel-accent-subtle p-8 lg:flex lg:flex-col lg:justify-between">
             <div>
@@ -160,7 +161,7 @@ export default function AterrizajePage() {
 
   if (paso === "reanudar") {
     return (
-      <ParticipanteLayout ancho="compacto">
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} ancho="compacto">
         <Panel className="my-auto p-5 sm:p-8">
           <FormularioReanudacion
             enviando={enviando}
@@ -177,7 +178,7 @@ export default function AterrizajePage() {
   }
 
   return (
-    <ParticipanteLayout ancho="amplio">
+    <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} ancho="amplio">
       {errorEnvio?.motivo === "texto_cambio" ? (
         <p
           role="alert"

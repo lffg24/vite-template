@@ -1,3 +1,4 @@
+import { marcaDeConsulta } from "@/features/marca/marcaPublica";
 // src/pages/participacion/LeccionPage.tsx · D-05 y D-06
 //
 // Dos formas de lección en la misma pantalla, y a propósito: para quien cursa,
@@ -124,7 +125,7 @@ export default function LeccionPage() {
 
   if (consulta.fase === "cargando") {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <Cargando etiqueta="Abriendo la lección…" esqueleto={<EsqueletoLeccion />} />
       </ParticipanteLayout>
     );
@@ -132,7 +133,7 @@ export default function LeccionPage() {
 
   if (consulta.fase === "error" && consulta.error) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <PantallaDeError
           error={consulta.error as ErrorPublico}
           reintentar={consulta.refrescar}
@@ -143,7 +144,7 @@ export default function LeccionPage() {
 
   if (!leccion) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <div className="flex flex-1 flex-col justify-center text-center">
           <h1 className="font-rel-heading text-xl font-bold">
             Esta lección no está en tu curso
@@ -180,7 +181,7 @@ export default function LeccionPage() {
   }
 
   return (
-    <ParticipanteLayout
+    <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}
       progreso={(bloque + 1) / total}
       progresoEtiqueta={evaluacion ? "Posición de la evaluación" : recurso ? "Posición del material" : "Parte actual de la lección"}
     >

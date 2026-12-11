@@ -1,3 +1,4 @@
+import { marcaDeConsulta } from "@/features/marca/marcaPublica";
 // src/pages/participacion/CursoPage.tsx · D-02b + D-03
 //
 // Dos pantallas en una ruta porque son la misma pregunta desde el punto de vista
@@ -47,7 +48,7 @@ export default function CursoPage() {
 
   if (consulta.fase === "cargando") {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <Cargando etiqueta="Buscando tu curso…" esqueleto={<EsqueletoCurso />} />
       </ParticipanteLayout>
     );
@@ -58,7 +59,7 @@ export default function CursoPage() {
   // persona pulsando «reintentar» sin que nada cambiara nunca.
   if (consulta.fase === "error" && (consulta.error as ErrorPublico)?.motivo === "sesion_invalida") {
     return (
-      <ParticipanteLayout ancho="compacto">
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} ancho="compacto">
         <Caja papel="panel" aire="amplio" className="my-auto text-center sm:p-8">
           <h1 className="font-rel-heading text-2xl font-bold">Vuelve a abrir tu enlace</h1>
           <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-rel-muted">
@@ -73,7 +74,7 @@ export default function CursoPage() {
 
   if (consulta.fase === "error" && consulta.error) {
     return (
-      <ParticipanteLayout>
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)}>
         <PantallaDeError
           error={consulta.error as ErrorPublico}
           reintentar={consulta.refrescar}
@@ -92,7 +93,7 @@ export default function CursoPage() {
 
   if (curso.estado === "COMPLETADA") {
     return (
-      <ParticipanteLayout progreso={1} ancho="compacto">
+      <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={1} ancho="compacto">
         {/* La misma forma que el resto de pantallas de estado: escena grande,
             sin caja, y el mensaje debajo. */}
         <PantallaDeEstado
@@ -137,7 +138,7 @@ export default function CursoPage() {
   );
 
   return (
-    <ParticipanteLayout progreso={avance}>
+    <ParticipanteLayout contexto="Capacitación" marcaEmpresa={marcaDeConsulta(consulta)} progreso={avance}>
       {/* --- el curso y cuánto falta --- */}
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
         <div className="flex flex-col justify-center py-2">
