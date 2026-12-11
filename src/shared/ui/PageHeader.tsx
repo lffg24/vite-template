@@ -25,6 +25,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { Ambiente, type ComposicionAmbiente } from "./ambiente";
 import { AzulejoIcono } from "./AzulejoIcono";
 import {
   Illustration,
@@ -49,6 +50,13 @@ export type PageHeaderProps = {
   illustration?: IllustrationName;
   breadcrumbs?: ReactNode;
   status?: ReactNode;
+  /**
+   * ABRIL Ambient: capa decorativa detrás de la cabecera. Opcional y solo para
+   * cabeceras de entrada a una sección: las pantallas de trabajo (tablas,
+   * matrices, constructores) no llevan. La cabecera `dark-illustrated` ya trae
+   * la suya. Ver `docs/design/ABRIL360_AMBIENT.md`.
+   */
+  ambiente?: ComposicionAmbiente;
   className?: string;
 };
 
@@ -62,6 +70,7 @@ export function PageHeader({
   illustration,
   breadcrumbs,
   status,
+  ambiente,
   className,
 }: PageHeaderProps) {
   if (variant === "dark-illustrated") {
@@ -72,10 +81,8 @@ export function PageHeader({
           className,
         )}
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-rel-primary/15 blur-3xl"
-        />
+        {/* Con ilustracion, las ondas (no tapan a la escena); sin ella, la orbita. */}
+        <Ambiente composicion={illustration ? "ola" : "orbita"} intensidad="media" sobreOscuro />
         <div className="grid min-w-0 items-center gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,30%)_auto]">
           <div className="min-w-0">
             {breadcrumbs ? <div className="mb-3 text-xs text-white/70">{breadcrumbs}</div> : null}
@@ -126,9 +133,11 @@ export function PageHeader({
     <section
       className={cn(
         "rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs sm:p-6",
+        ambiente && "relative isolate",
         className
       )}
     >
+      {ambiente ? <Ambiente composicion={ambiente} intensidad="sutil" /> : null}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           {Icono ? <AzulejoIcono icono={Icono} tamano="lg" /> : null}

@@ -117,7 +117,7 @@ export default function CapacitacionesInicioPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader ambiente="esquina"
         titulo="Capacitaciones"
         icono={LayoutDashboard}
         descripcion="Qué hay en marcha y qué pide atención hoy."

@@ -5,7 +5,7 @@ import {
 } from "../../../services/cargoService";
 import { Cargo } from "../../../types/cargo";
 import FormularioCargo from "./FormularioCargo";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Pencil, Trash } from "lucide-react";
 import {
   AlertDialog,
@@ -140,7 +140,7 @@ export default function ListaCargos() {
                             Cancelar
                           </AlertDialogCancel>
                           <AlertDialogAction
-                            className="bg-red-600 hover:bg-red-700"
+                            className={buttonVariants({ variant: "destructive" })}
                             onClick={confirmarEliminarCargo}
                           >
                             Eliminar
