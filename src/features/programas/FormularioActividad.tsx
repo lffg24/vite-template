@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import {
-  crearActividad, editarActividad, listarVinculos, type ActividadPrograma, type DatosActividad, type FuenteVinculable,
+  crearActividad, editarActividad, listarEstandares, listarVinculos, type ActividadPrograma, type DatosActividad,
+  type EstandarPrograma, type FuenteVinculable,
 } from "@/services/programasService";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
@@ -36,10 +37,12 @@ export function FormularioActividad({
   });
   const [meses, setMeses] = useState<string[]>(Object.keys(actividad?.meses ?? {}));
   const [fuentes, setFuentes] = useState<FuenteVinculable[]>([]);
+  const [estandares, setEstandares] = useState<EstandarPrograma[]>([]);
   const [modulo, setModulo] = useState(actividad?.vinculo?.modulo ?? "");
   const [clave, setClave] = useState(actividad?.vinculo?.clave ?? "");
   useEffect(() => {
     listarVinculos().then(setFuentes).catch(() => setFuentes([]));
+    listarEstandares().then(setEstandares).catch(() => setEstandares([]));
   }, []);
   const fuente = fuentes.find((x) => x.modulo === modulo);
   // El vínculo que ya tiene se conserva aunque esta persona no pueda consultar la fuente.
@@ -81,8 +84,16 @@ export function FormularioActividad({
                 ))}
               </datalist>
             </Campo>
-            <Campo id="act-estandar" etiqueta="Estándar al que sirve" ayuda="Número del estándar, por ejemplo 1.2.1.">
-              <Input id="act-estandar" value={datos.estandar} maxLength={20} onChange={poner("estandar")} />
+            <Campo id="act-estandar" etiqueta="Estándar al que sirve" ayuda="De la Resolución 0312. Se elige de la lista, no se escribe.">
+              <Desplegable id="act-estandar" value={datos.estandar} onChange={poner("estandar")}>
+                <option value="">Sin estándar</option>
+                {datos.estandar && !estandares.some((x) => x.codigo === datos.estandar) ? (
+                  <option value={datos.estandar}>{datos.estandar} (fuera de la lista)</option>
+                ) : null}
+                {estandares.map((x) => (
+                  <option key={x.codigo} value={x.codigo}>{x.codigo} · {x.nombre}</option>
+                ))}
+              </Desplegable>
             </Campo>
           </GrupoDeCampos>
 

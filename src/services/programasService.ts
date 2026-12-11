@@ -106,6 +106,9 @@ export const listarProgramas = (anio: number) =>
   pedir<ProgramaResumen[]>(api.get(BASE, { params: { anio } }), "No se pudieron cargar los programas.");
 export const obtenerPrograma = (id: string) =>
   pedir<ProgramaDetalle>(api.get(`${BASE}/${id}`), "No se pudo cargar el programa.");
+export type EstandarPrograma = { codigo: string; nombre: string };
+export const listarEstandares = () =>
+  pedir<EstandarPrograma[]>(api.get(`${BASE}/estandares`), "No se pudieron cargar los estándares.");
 export const listarIndicadores = () =>
   pedir<Indicador[]>(api.get(`${BASE}/indicadores`), "No se pudieron cargar los indicadores.");
 export const crearPrograma = (datos: NuevoPrograma) =>

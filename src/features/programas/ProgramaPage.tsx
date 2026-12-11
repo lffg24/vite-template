@@ -3,7 +3,7 @@
 // Las cifras salen del servidor. Aquí solo se leen y se dibujan.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { AlarmClock, CheckCircle2, ListChecks, Plus, Timer } from "lucide-react";
+import { AlarmClock, CheckCircle2, ListChecks, Pencil, Plus, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,7 @@ import { LineaTemporal } from "@/shared/ui/reporte/LineaTemporal";
 import { TablaDatos } from "@/shared/ui/TablaDatos";
 
 import { FormularioActividad } from "./FormularioActividad";
+import { NuevoProgramaPanel } from "./NuevoProgramaPanel";
 import { MES_CORTO, MESES, pct } from "./formato";
 import { PanelActividad } from "./PanelActividad";
 
@@ -40,6 +41,7 @@ export default function ProgramaPage({ base }: { base: string }) {
   const [permisos, setPermisos] = useState<PermisosProgramas>({ gestionar: true, ejecutar: true });
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [editandoPrograma, setEditandoPrograma] = useState(false);
   const [responsable, setResponsable] = useState("");
   const [ciclo, setCiclo] = useState("");
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -93,10 +95,16 @@ export default function ProgramaPage({ base }: { base: string }) {
         descripcion={programa.objetivo ?? "Cronograma de actividades del año y cómo van."}
         accion={
           permisos.gestionar ? (
-            <Button type="button" variant="rel" onClick={() => setFormulario({ actividad: null })}>
-              <Plus aria-hidden="true" />
-              Nueva actividad
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setEditandoPrograma(true)}>
+                <Pencil aria-hidden="true" />
+                Editar programa
+              </Button>
+              <Button type="button" variant="rel" onClick={() => setFormulario({ actividad: null })}>
+                <Plus aria-hidden="true" />
+                Nueva actividad
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -188,6 +196,17 @@ export default function ProgramaPage({ base }: { base: string }) {
         )}
       </Pestanas>
 
+      {editandoPrograma ? (
+        <NuevoProgramaPanel
+          anio={programa.anio}
+          programa={programa}
+          alCerrar={() => setEditandoPrograma(false)}
+          alCreado={() => {
+            setEditandoPrograma(false);
+            cargar();
+          }}
+        />
+      ) : null}
       {actual ? (
         <PanelActividad
           programaId={programa.id}
