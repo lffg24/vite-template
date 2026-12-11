@@ -43,6 +43,7 @@ const CodificacionPage = lazy(() => import("@/features/documentos/CodificacionPa
 const ProgramasPage = lazy(() => import("@/features/programas/ProgramasPage"));
 const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const InicioSgsstReal = lazy(() => import("@/features/inicio/InicioSgsstPage"));
+const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
@@ -295,6 +296,7 @@ const enrutador = createBrowserRouter(
               <Route path="programas/:programaId" element={<ProgramaPage base="/sgsst/programas" />} />
               <Route path="inicio" element={<InicioSgsstReal />} />
               <Route path="examenes" element={<ExamenesPage />} />
+              <Route path="formacion" element={<FormacionPage />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
             </Route>
