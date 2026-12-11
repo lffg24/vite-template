@@ -1,0 +1,105 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { ProgramaDetalle, ProgramaResumen } from "@/services/programasService";
+
+import ProgramaPage from "./ProgramaPage";
+import ProgramasPage from "./ProgramasPage";
+
+const servicio = vi.hoisted(() => ({
+  listarProgramas: vi.fn(),
+  obtenerPrograma: vi.fn(),
+  obtenerPermisosProgramas: vi.fn(),
+  listarPlantillas: vi.fn(),
+  crearPrograma: vi.fn(),
+  registrarEjecucion: vi.fn(),
+  crearActividad: vi.fn(),
+  editarActividad: vi.fn(),
+  retirarActividad: vi.fn(),
+}));
+vi.mock("@/services/programasService", () => servicio);
+
+const razon = (valor: number | null, n: number) => ({ valor, n });
+const bloque = { programadas: 4, hechas: 2, atrasadas: 1, por_hacer: 1, cumplimiento_a_la_fecha: razon(0.6667, 3) };
+const metricas = {
+  ...bloque, anio: 2026, cumplimiento_del_anio: razon(0.5, 4), puntualidad: razon(1, 2),
+  por_mes: Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, ...bloque, programadas: 0, hechas: 0, atrasadas: 0, por_hacer: 0, cumplimiento_a_la_fecha: razon(null, 0) })),
+  por_ciclo: [{ nombre: "Hacer", ...bloque }],
+  por_responsable: [{ nombre: "COPASST", ...bloque }],
+};
+const resumen: ProgramaResumen = { id: "p1", clave: "plan", nombre: "Plan de trabajo anual", anio: 2026, objetivo: "Cumplir", meta: null, indicador: null, metricas };
+const detalle: ProgramaDetalle = {
+  ...resumen,
+  actividades: [{
+    id: "a1", nombre: "Inspección de extintores", ciclo: "Hacer", responsable: "COPASST", recursos: null, evidencia: "Formato", estandar: "4.2.4",
+    meses: { "1": { estado: "hecha", ejecutado_en: "2026-01-20", observacion: null }, "2": { estado: "atrasada", ejecutado_en: null, observacion: null } },
+  }],
+};
+
+function pantalla(ruta: string) {
+  return render(
+    <MemoryRouter initialEntries={[ruta]}>
+      <Routes>
+        <Route path="/p" element={<ProgramasPage base="/p" />} />
+        <Route path="/p/:programaId" element={<ProgramaPage base="/p" />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  servicio.obtenerPermisosProgramas.mockResolvedValue({ gestionar: true, ejecutar: true });
+  servicio.listarPlantillas.mockResolvedValue([{ codigo: "plan_anual", nombre: "Plan de trabajo anual", descripcion: "x", actividades: 13 }]);
+  servicio.listarProgramas.mockResolvedValue([resumen]);
+  servicio.obtenerPrograma.mockResolvedValue(detalle);
+});
+
+describe("programas", () => {
+  it("lista los programas con su cumplimiento y atrasos", async () => {
+    pantalla("/p");
+    expect(await screen.findByText("Plan de trabajo anual")).toBeInTheDocument();
+    expect(screen.getByText("1 atrasadas")).toBeInTheDocument();
+    expect(screen.getByText("67 %")).toBeInTheDocument();
+  });
+
+  it("sin permiso de gestionar no ofrece crear", async () => {
+    servicio.obtenerPermisosProgramas.mockResolvedValue({ gestionar: false, ejecutar: false });
+    pantalla("/p");
+    await screen.findByText("Plan de trabajo anual");
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Nuevo programa/ })).not.toBeInTheDocument());
+  });
+
+  it("sin programas explica cómo empezar", async () => {
+    servicio.listarProgramas.mockResolvedValue([]);
+    pantalla("/p");
+    expect(await screen.findByText(/Aún no hay programas de/)).toBeInTheDocument();
+  });
+
+  it("el detalle dice las cifras con su base y no confunde un cero con la ausencia de datos", async () => {
+    servicio.obtenerPrograma.mockResolvedValue({ ...detalle, metricas: { ...metricas, cumplimiento_a_la_fecha: razon(null, 0), cumplimiento_del_anio: razon(0, 4) } });
+    pantalla("/p/p1");
+    expect(await screen.findByText("Sin datos")).toBeInTheDocument();
+    expect(screen.getByText("0 %")).toBeInTheDocument();
+  });
+
+  it("registra la ejecución de un mes atrasado desde el panel de la actividad", async () => {
+    servicio.registrarEjecucion.mockResolvedValue(undefined);
+    pantalla("/p/p1");
+    fireEvent.click((await screen.findAllByRole("button", { name: /Inspección de extintores/ }))[0]);
+    const panel = await screen.findByRole("dialog");
+    fireEvent.click(within(panel).getByRole("button", { name: /Registrar ejecución/ }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Guardar ejecución" }));
+    await waitFor(() => expect(servicio.registrarEjecucion).toHaveBeenCalledWith("p1", "a1", 2, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), ""));
+  });
+
+  it("quien solo consulta no ve acciones de ejecución", async () => {
+    servicio.obtenerPermisosProgramas.mockResolvedValue({ gestionar: false, ejecutar: false });
+    pantalla("/p/p1");
+    fireEvent.click((await screen.findAllByRole("button", { name: /Inspección de extintores/ }))[0]);
+    const panel = await screen.findByRole("dialog");
+    await waitFor(() => expect(within(panel).queryByRole("button", { name: /Registrar ejecución/ })).not.toBeInTheDocument());
+    expect(within(panel).queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
+  });
+});

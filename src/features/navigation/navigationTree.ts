@@ -1,5 +1,5 @@
 import {
-  BarChart3, BookOpen, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, ClipboardList,
+  BarChart3, BookOpen, BriefcaseBusiness, Building2, CalendarCheck, CircleHelp, ClipboardCheck, ClipboardList,
   CreditCard, FileBadge, FileText, Gauge, Grid3x3, KeyRound, Layers3, Link2,
   Map, Send, ShieldAlert, ShieldCheck, ToggleRight, Users, UsersRound, type LucideIcon,
 } from "lucide-react";
@@ -61,6 +61,7 @@ const groups: NavigationGroup[] = [
     { label: "Mapa del sistema", to: "/sgsst/mapa", icon: Map },
     { label: "Peligros y controles", to: "/sgsst/peligros", icon: ShieldAlert },
     { label: "Documentos", to: "/sgsst/documentos", icon: FileText },
+    { label: "Programas", to: "/sgsst/programas", icon: CalendarCheck },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },
   { label: "Gestión de proyectos", icon: ClipboardList, landing: "/gestion/proyectos", children: [

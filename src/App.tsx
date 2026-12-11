@@ -37,6 +37,8 @@ const MatrizPage = lazy(() => import("@/features/matriz/MatrizPage"));
 const ListadoDocumentosPage = lazy(() => import("@/features/documentos/DocumentosPage"));
 const DocumentoPage = lazy(() => import("@/features/documentos/DocumentoPage"));
 const CodificacionPage = lazy(() => import("@/features/documentos/CodificacionPage"));
+const ProgramasPage = lazy(() => import("@/features/programas/ProgramasPage"));
+const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
 const CampanasCxPage = lazy(() => import("@/pages/cx/CampanasCxPage"));
@@ -284,6 +286,8 @@ const enrutador = createBrowserRouter(
               <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
+              <Route path="programas" element={<ProgramasPage base="/sgsst/programas" />} />
+              <Route path="programas/:programaId" element={<ProgramaPage base="/sgsst/programas" />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
             </Route>
