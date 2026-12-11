@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
 import { ArrowLeft, Pencil, Plus, SquareKanban, Users } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,6 +22,7 @@ import {
   listarHistorialGestion, listarIssuesGestion, obtenerConfiguracionGestion,
   obtenerProyectoGestion, transicionarIssueGestion,
 } from "@/features/gestion/api";
+import type { AmbitoGestion } from "@/features/gestion/api";
 import type { ConfiguracionGestion, DefinicionGestion, IssueGestion, ProyectoGestion } from "@/features/gestion/types";
 
 function mensajeError(error: unknown) {
@@ -52,6 +53,8 @@ function camposDetalle(issue: IssueGestion, definicion?: DefinicionGestion) {
 
 export default function GestionProyectoPage() {
   const { espacioId = "", proyectoId = "" } = useParams();
+  const esPersonal = useMatch("/gestion/personal/espacios/:espacioId/proyectos/:proyectoId") !== null;
+  const ambito: AmbitoGestion = esPersonal ? "personal" : "empresa";
   const [proyecto, setProyecto] = useState<ProyectoGestion | null>(null);
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
@@ -82,9 +85,9 @@ export default function GestionProyectoPage() {
     setCargando(true); setError(null);
     try {
       const [p, c, i] = await Promise.all([
-        obtenerProyectoGestion(espacioId, proyectoId, signal),
-        obtenerConfiguracionGestion(espacioId, signal),
-        listarIssuesGestion(espacioId, proyectoId, signal),
+        obtenerProyectoGestion(espacioId, proyectoId, signal, ambito),
+        obtenerConfiguracionGestion(espacioId, signal, ambito),
+        listarIssuesGestion(espacioId, proyectoId, signal, ambito),
       ]);
       if (!signal?.aborted) {
         setProyecto(p); setConfiguracion(c); setIssues(i.items);
@@ -94,7 +97,7 @@ export default function GestionProyectoPage() {
     } finally {
       if (!signal?.aborted) setCargando(false);
     }
-  }, [espacioId, proyectoId]);
+  }, [espacioId, proyectoId, ambito]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -138,7 +141,7 @@ export default function GestionProyectoPage() {
           descripcion: descripcion.trim() || null,
           prioridad,
           campos: valoresPermitidos,
-        });
+        }, ambito);
         setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
       } else {
         const nuevo = await crearIssueGestion(espacioId, proyectoId, {
@@ -148,7 +151,7 @@ export default function GestionProyectoPage() {
           prioridad,
           padre_issue_id: padreId || undefined,
           campos: valoresPermitidos,
-        });
+        }, ambito);
         setIssues((actual) => [...actual, nuevo]);
       }
       setDialogo(false); setIssueEditando(null); setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
@@ -169,8 +172,8 @@ export default function GestionProyectoPage() {
     controladorActividad.current = controller;
     setCargandoActividad(true);
     Promise.all([
-      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal),
-      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal),
+      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
+      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
     ]).then(([comentarios, historial]) => {
       if (controller.signal.aborted) return;
       const items: EventoActividad[] = [
@@ -204,14 +207,14 @@ export default function GestionProyectoPage() {
     }).finally(() => {
       if (!controller.signal.aborted) setCargandoActividad(false);
     });
-  }, [espacioId, proyectoId]);
+  }, [espacioId, proyectoId, ambito]);
 
   async function guardarComentario(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!idIssueAbierto || !textoComentario.trim()) return;
     setGuardandoComentario(true); setErrorComentario(null);
     try {
-      await crearComentarioGestion(espacioId, proyectoId, idIssueAbierto, textoComentario.trim());
+      await crearComentarioGestion(espacioId, proyectoId, idIssueAbierto, textoComentario.trim(), ambito);
       setTextoComentario("");
       cambiarIssueAbierto(idIssueAbierto);
     } catch (e) {
@@ -234,7 +237,7 @@ export default function GestionProyectoPage() {
       const actualizado = await transicionarIssueGestion(espacioId, proyectoId, issue.id, {
         version_esperada: issue.version,
         estado_destino: destino.id,
-      });
+      }, ambito);
       setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
     } catch (e) {
       setError(mensajeError(e));
@@ -275,9 +278,11 @@ export default function GestionProyectoPage() {
       <PageHeader
         antetitulo={proyecto?.clave || "Proyecto"}
         titulo={proyecto?.nombre || (cargando ? "Cargando proyecto…" : "Proyecto")}
-        descripcion={proyecto?.descripcion || "Organiza el trabajo, sus estados y las subtareas del equipo."}
+        descripcion={proyecto?.descripcion || (esPersonal
+          ? "Organiza tus tareas y sigue su avance en tu espacio personal."
+          : "Organiza el trabajo, sus estados y las subtareas del equipo.")}
         icono={SquareKanban}
-        accion={<div className="flex flex-wrap gap-2"><Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />Equipo</Button><Button asChild type="button" variant="relOutline"><Link to="/gestion/proyectos" viewTransition><ArrowLeft aria-hidden="true" />Volver a proyectos</Link></Button></div>}
+        accion={<div className="flex flex-wrap gap-2">{!esPersonal ? <Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />Equipo</Button> : null}<Button asChild type="button" variant="relOutline"><Link to={esPersonal ? "/gestion/personal" : "/gestion/proyectos"} viewTransition><ArrowLeft aria-hidden="true" />{esPersonal ? "Volver a mi espacio" : "Volver a proyectos"}</Link></Button></div>}
       />
 
       {error ? <Aviso titulo="No se pudo completar la operación" acciones={<Button type="button" size="sm" variant="relOutline" onClick={() => setRevision((r) => r + 1)}>Recargar</Button>}>{error}</Aviso> : null}
@@ -337,7 +342,7 @@ export default function GestionProyectoPage() {
           </form>
         </DialogContent>
       </Dialog>
-      <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} />
+      {!esPersonal ? <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} /> : null}
     </div>
   );
 }
