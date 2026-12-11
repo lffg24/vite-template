@@ -310,10 +310,7 @@ export default function CalificacionPublicaPage() {
                   Leer la política de tratamiento de datos<span className="sr-only"> (se abre en una nueva pestaña)</span>
                 </a>
               </Button>
-              <Caja como="details" tono="hundida" className="mt-3">
-                <summary className="cursor-pointer text-sm font-semibold text-rel-primary">Leer la autorización de esta encuesta</summary>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-rel-muted">{autorizacion.contenido}</p>
-              </Caja>
+
             </div>
 
             {errorContacto ? <p className="mt-5 text-sm font-semibold text-rel-danger" role="alert">{errorContacto}</p> : null}
