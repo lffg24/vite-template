@@ -84,7 +84,7 @@ export default function InicioSgsstPage() {
             </div>
           </Caja>
         ) : null}
-        <div className="grid gap-4 sm:grid-cols-3 xl:col-span-7">
+        <div className="grid gap-4 sm:grid-cols-2 xl:col-span-7 xl:grid-cols-3">
           {examenes ? (
             <IndicadorKpi
               etiqueta="Exámenes vencidos"
