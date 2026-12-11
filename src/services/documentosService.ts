@@ -158,8 +158,31 @@ export const listarDocumentos = (filtros: {
 export const crearDocumento = (datos: NuevoDocumento) =>
   pedir(api.post<DocumentoDetalle>(BASE, datos), "No pudimos crear el documento.");
 
-export const obtenerDocumento = (id: string) =>
-  pedir(api.get<DocumentoDetalle>(`${BASE}/${id}`), "No pudimos abrir el documento.");
+export const obtenerDocumento = (id: string, numero?: number) =>
+  pedir(
+    api.get<DocumentoDetalle>(`${BASE}/${id}`, { params: numero ? { numero } : undefined }),
+    "No pudimos abrir el documento.",
+  );
+
+/** Código y QR de una versión vigente u obsoleta, para su copia impresa. */
+export type VerificacionVersion = {
+  codigo: string;
+  ruta: string;
+  url: string;
+  /** Imagen SVG en `data:`, lista para un `<img>`. */
+  qr: string;
+  documento: string;
+  titulo: string;
+  numero: number;
+  estado: EstadoDocumento;
+};
+export const obtenerVerificacion = (id: string, numero: number) =>
+  pedir(
+    api.get<VerificacionVersion>(`${BASE}/${id}/versiones/${numero}/verificacion`, {
+      params: { origen: window.location.origin },
+    }),
+    "No pudimos preparar la verificación de esta copia.",
+  );
 
 export const guardarBorrador = (
   id: string,

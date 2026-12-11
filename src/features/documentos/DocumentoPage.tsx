@@ -1,7 +1,7 @@
 // Un documento: encabezado calculado, contenido por secciones e historial.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useBlocker, useParams } from "react-router-dom";
-import { Eye, PencilLine } from "lucide-react";
+import { Link, useBlocker, useParams } from "react-router-dom";
+import { Eye, PencilLine, Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,6 +164,9 @@ function Documento({
   const editando = editable && !vista;
   const estado = doc.actual.estado;
   const version = String(doc.actual.numero);
+  // Solo una versión aprobada se puede imprimir: la vigente, o la última que lo fue.
+  const versionImprimible =
+    doc.versiones.find((v) => v.estado === "vigente") ?? doc.versiones.find((v) => v.estado === "obsoleto") ?? null;
 
   return (
     <div className="space-y-5">
@@ -216,6 +219,17 @@ function Documento({
         estado={estado}
         clasificacion={doc.clasificacion_etiqueta}
       />
+
+      {versionImprimible ? (
+        <div className="flex justify-end">
+          <Button asChild type="button" variant="relOutline">
+            <Link to={`${base}/${doc.id}/imprimir?numero=${versionImprimible.numero}`}>
+              <Printer aria-hidden="true" />
+              Imprimir copia (versión {versionImprimible.numero})
+            </Link>
+          </Button>
+        </div>
+      ) : null}
 
       {editando ? (
         <Caja papel="panel" className="grid gap-4 lg:grid-cols-2">
