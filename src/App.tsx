@@ -26,6 +26,8 @@ const RecursosAbril360Page = lazy(() => import("@/pages/RecursosAbril360Page"));
 const WebDirectPublicPage = lazy(() => import("@/pages/psicosocial/WebDirectPublicPage"));
 const CalificacionPublicaPage = lazy(() => import("@/pages/cx/CalificacionPublicaPage"));
 const CxLayout = lazy(() => import("@/layout/CxLayout"));
+const EmpresaLayout = lazy(() => import("@/layout/EmpresaLayout"));
+const MarcaEmpresaPage = lazy(() => import("@/pages/empresa/MarcaEmpresaPage"));
 const ContextosCxPage = lazy(() => import("@/pages/cx/ContextosCxPage"));
 const PuntosCxPage = lazy(() => import("@/pages/cx/PuntosCxPage"));
 const FactoresCxPage = lazy(() => import("@/pages/cx/FactoresCxPage"));
@@ -290,6 +292,9 @@ const enrutador = createBrowserRouter(
               <Route path="programas/:programaId" element={<ProgramaPage base="/sgsst/programas" />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
+            </Route>
+            <Route path="/empresa/marca" element={<EmpresaLayout />}>
+              <Route index element={<MarcaEmpresaPage />} />
             </Route>
             <Route path="/cx/configuracion" element={<CxLayout />}>
               <Route path="contextos" element={<ContextosCxPage />} />

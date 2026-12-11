@@ -93,6 +93,7 @@ import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
+import { LogoEmpresa } from "@/shared/ui/LogoEmpresa";
 import { SelectorEmpresa } from "@/shared/ui/SelectorEmpresa";
 import { AnilloProgreso, BarraProgreso } from "@/shared/ui/Progreso";
 import { SeccionPlegable } from "@/shared/ui/SeccionPlegable";
@@ -690,6 +691,18 @@ export default function CatalogoUiKitPage() {
                   ]}
                   alElegir={() => undefined}
                 />
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="LogoEmpresa"
+              archivo="shared/ui/LogoEmpresa.tsx"
+              cuando="El logo de una empresa en el menú, el selector, constancias y páginas públicas. Elige la variante, pone una ficha blanca si el fondo es oscuro y no hay logo para él, y cae a las iniciales si falta o no carga."
+            >
+              <div className="flex flex-wrap items-center gap-4">
+                <LogoEmpresa nombre="Aeropuertos del Oriente" tamano="lg" />
+                <div className="rounded-rel-control bg-rel-dark p-3">
+                  <LogoEmpresa nombre="Frutas del Llano" fondo="oscuro" tamano="lg" />
+                </div>
               </div>
             </Pieza>
             <Pieza

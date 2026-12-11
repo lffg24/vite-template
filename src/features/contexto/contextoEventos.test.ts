@@ -22,6 +22,7 @@ describe("a qué peticiones se les afirma la empresa activa", () => {
     "/sgsst/peligros/matrices",
     "/documentos",
     "/estructura/areas",
+    "/empresa/marca/PRINCIPAL",
   ])(
     "afirma en %s",
     (ruta) => expect(debeAfirmarContexto(ruta)).toBe(true)

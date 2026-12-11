@@ -14,10 +14,26 @@ import { Button } from "@/components/ui/button";
 import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { SelectorEmpresa, type OpcionEmpresa } from "@/shared/ui/SelectorEmpresa";
 import { hayCambiosSinGuardar } from "./contextoEventos";
-import { listarContextos } from "./contextoService";
+import { urlAbsolutaLogo } from "@/features/marca/marcaService";
+import { listarContextos, type EmpresaContexto } from "./contextoService";
 import { useContexto } from "./ProveedorContexto";
 
 const UMBRAL_BUSQUEDA = 7;
+
+function aOpcion(i: EmpresaContexto): OpcionEmpresa {
+  return {
+    id: i.empresa_id,
+    nombre: i.nombre,
+    esPropia: i.es_propia,
+    modulos: i.modulos,
+    logos: i.logos
+      ? {
+          principal: i.logos.principal ? urlAbsolutaLogo(i.logos.principal) : null,
+          sobreOscuro: i.logos.sobre_oscuro ? urlAbsolutaLogo(i.logos.sobre_oscuro) : null,
+        }
+      : undefined,
+  };
+}
 
 export function SelectorContexto({ compacto = false }: { compacto?: boolean }) {
   const { lista, cambiar, cambiando, recientes } = useContexto();
@@ -30,12 +46,7 @@ export function SelectorContexto({ compacto = false }: { compacto?: boolean }) {
 
   const opciones = useMemo<OpcionEmpresa[]>(
     () =>
-      (lista?.items ?? []).map((i) => ({
-        id: i.empresa_id,
-        nombre: i.nombre,
-        esPropia: i.es_propia,
-        modulos: i.modulos,
-      })),
+      (lista?.items ?? []).map(aOpcion),
     [lista]
   );
   const hayMas = lista?.hay_mas ?? false;
@@ -57,9 +68,7 @@ export function SelectorContexto({ compacto = false }: { compacto?: boolean }) {
       listarContextos(busqueda.trim(), c.signal)
         .then((datos) => {
           if (c.signal.aborted) return;
-          setRemotos(
-            datos.items.map((i) => ({ id: i.empresa_id, nombre: i.nombre, esPropia: i.es_propia, modulos: i.modulos }))
-          );
+          setRemotos(datos.items.map(aOpcion));
         })
         .catch(() => undefined)
         .finally(() => {
@@ -94,7 +103,11 @@ export function SelectorContexto({ compacto = false }: { compacto?: boolean }) {
   return (
     <>
       <SelectorEmpresa
-        activa={{ id: lista.activo.empresa_id, nombre: lista.activo.nombre }}
+        activa={{
+          id: lista.activo.empresa_id,
+          nombre: lista.activo.nombre,
+          logos: opciones.find((o) => o.id === lista.activo.empresa_id)?.logos,
+        }}
         opciones={visibles}
         recientes={recientes}
         alElegir={alElegir}
