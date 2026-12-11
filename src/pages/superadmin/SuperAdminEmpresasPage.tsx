@@ -23,6 +23,8 @@ import {
   type GuardarEmpresaPayload,
   type SuperEmpresa,
 } from "@/features/superadmin/api/superadminService";
+import { PanelMarca } from "@/features/marca/PanelMarca";
+import { marcaDeLaEmpresa } from "@/features/marca/marcaService";
 import { Campo } from "@/shared/ui/Campo";
 import { CeldaPrincipal, TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import SuperAdminPageHeader from "./SuperAdminPageHeader";
@@ -378,6 +380,16 @@ export default function SuperAdminEmpresasPage() {
               </Button>
             </SheetFooter>
           </form>
+          {editando ? (
+            <section className="mt-8 border-t border-rel-border pt-6" aria-label="Logos de la empresa">
+              <h3 className="mb-4 font-rel-heading text-lg font-semibold text-rel-dark">Logos de la empresa</h3>
+              <PanelMarca
+                key={editando.id}
+                origen={marcaDeLaEmpresa(editando.id)}
+                nombre={editando.nombre}
+              />
+            </section>
+          ) : null}
         </SheetContent>
       </Sheet>
     </div>

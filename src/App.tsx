@@ -28,6 +28,7 @@ const CalificacionPublicaPage = lazy(() => import("@/pages/cx/CalificacionPublic
 const CxLayout = lazy(() => import("@/layout/CxLayout"));
 const EmpresaLayout = lazy(() => import("@/layout/EmpresaLayout"));
 const MarcaEmpresaPage = lazy(() => import("@/pages/empresa/MarcaEmpresaPage"));
+const DatosEmpresaPage = lazy(() => import("@/pages/empresa/DatosEmpresaPage"));
 const ContextosCxPage = lazy(() => import("@/pages/cx/ContextosCxPage"));
 const PuntosCxPage = lazy(() => import("@/pages/cx/PuntosCxPage"));
 const FactoresCxPage = lazy(() => import("@/pages/cx/FactoresCxPage"));
@@ -293,8 +294,9 @@ const enrutador = createBrowserRouter(
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
             </Route>
-            <Route path="/empresa/marca" element={<EmpresaLayout />}>
-              <Route index element={<MarcaEmpresaPage />} />
+            <Route path="/empresa" element={<EmpresaLayout />}>
+              <Route path="datos" element={<DatosEmpresaPage />} />
+              <Route path="marca" element={<MarcaEmpresaPage />} />
             </Route>
             <Route path="/cx/configuracion" element={<CxLayout />}>
               <Route path="contextos" element={<ContextosCxPage />} />
