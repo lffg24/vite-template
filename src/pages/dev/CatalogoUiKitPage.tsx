@@ -87,6 +87,8 @@ import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { Esqueleto, EsqueletoTexto } from "@/shared/ui/Esqueleto";
 import { FiltroChips } from "@/shared/ui/FiltroChips";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
+import { DialogoCargaMasiva } from "@/shared/ui/DialogoCargaMasiva";
+import { GrupoDeCampos } from "@/shared/ui/GrupoDeCampos";
 import { NumeroQueCuenta } from "@/shared/ui/NumeroQueCuenta";
 import { OpcionesExcluyentes } from "@/shared/ui/OpcionesExcluyentes";
 import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
@@ -375,6 +377,7 @@ export default function CatalogoUiKitPage() {
   const [confirmacion, setConfirmacion] = useState<TonoConfirmacion | null>(null);
   const [pestana, setPestana] = useState<string>("uno");
   const [filtro, setFiltro] = useState<string>("todos");
+  const [cargaAbierta, setCargaAbierta] = useState(false);
   const [unica, setUnica] = useState("b");
   const [multiple, setMultiple] = useState<string[]>(["a"]);
   const [marcada, setMarcada] = useState(true);
@@ -604,6 +607,35 @@ export default function CatalogoUiKitPage() {
                 etiqueta="He visto el video completo"
                 descripcion="Con esto queda registrada tu participación."
               />
+            </Pieza>
+            <Pieza
+              nombre="DialogoCargaMasiva"
+              archivo="shared/ui/DialogoCargaMasiva.tsx"
+              cuando="Cargar muchos registros desde Excel o CSV: descarga del formato, columnas, subida con validación de extensión y tamaño, y vista previa del servidor en el cuerpo."
+            >
+              <Button type="button" variant="outline" onClick={() => setCargaAbierta(true)}>Abrir la carga masiva</Button>
+              <DialogoCargaMasiva
+                abierto={cargaAbierta}
+                alCerrar={() => setCargaAbierta(false)}
+                antetitulo="Ejemplo"
+                titulo="Cargar registros"
+                descripcion="Así se ve una carga masiva."
+                escena="checklist"
+                plantilla={{ href: "/templates/plantilla_carga_examenes_medicos.xlsx", nombre: "formato.xlsx" }}
+                columnas={[{ nombre: "C.C.", obligatoria: true, ayuda: "Cédula sin puntos." }, { nombre: "IPS", ayuda: "Opcional." }]}
+                limites="Hasta 1.000 filas y 5 MB"
+                alElegir={() => undefined}
+              />
+            </Pieza>
+            <Pieza
+              nombre="GrupoDeCampos"
+              archivo="shared/ui/GrupoDeCampos.tsx"
+              cuando="Dentro de un panel ancho: reúne por asunto los campos de un registro y los reparte en dos columnas, sin huecos."
+            >
+              <GrupoDeCampos titulo="Quién y con qué" apoyo="Un grupo por asunto.">
+                <div className="rounded-rel-control border border-rel-border px-3 py-2 text-sm">Responsable</div>
+                <div className="rounded-rel-control border border-rel-border px-3 py-2 text-sm">Recursos</div>
+              </GrupoDeCampos>
             </Pieza>
             <Pieza
               nombre="OpcionesExcluyentes · OpcionesMultiples"

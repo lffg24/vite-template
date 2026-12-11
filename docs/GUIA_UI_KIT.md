@@ -41,6 +41,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | La acción principal de móvil | `BotonAccion` + `BarraAccionesMovil` | `shared/ui/BotonAccion.tsx` |
 | Texto multilínea con límite Unicode y contador accesible | `CampoTexto` | `shared/ui/CampoTexto.tsx` |
 | Un dato de una línea | `Campo` + `Input` | `shared/ui/Campo.tsx` |
+| Una carga masiva desde Excel/CSV (formato, columnas, subida y vista previa) | `DialogoCargaMasiva` | `shared/ui/DialogoCargaMasiva.tsx` |
+| Agrupar los campos de un panel ancho por asunto, en dos columnas | `GrupoDeCampos` | `shared/ui/GrupoDeCampos.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
 | Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |
 | Elegir VARIOS de una lista larga, como fichas | `SeleccionVarios` | `shared/ui/SeleccionVarios.tsx` |

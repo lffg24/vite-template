@@ -21,6 +21,7 @@ const servicio = vi.hoisted(() => ({
   aplicarExamenes: vi.fn(),
 }));
 vi.mock("@/services/examenesService", () => servicio);
+vi.mock("@/context/AuthContext", () => ({ useAuth: () => ({ tenantId: "empresa-1" }) }));
 
 const catalogos = {
   tipos: [{ valor: "PERIODICA", etiqueta: "Periódica" }, { valor: "INGRESO", etiqueta: "Ingreso" }],
@@ -127,7 +128,9 @@ describe("exámenes médicos", () => {
     });
     servicio.aplicarExamenes.mockResolvedValue({ creadas: 2, omitidas: 1, total: 3 });
     pantalla("/?vista=importar");
-    const entrada = await screen.findByLabelText("Archivo");
+    fireEvent.click(await screen.findByRole("button", { name: "Cargar archivo" }));
+    expect(screen.getAllByRole("link", { name: /Descargar formato/ }).every((a) => a.getAttribute("href") === "/templates/plantilla_carga_examenes_medicos.xlsx")).toBe(true);
+    const entrada = document.querySelector("input[type=file]") as HTMLInputElement;
     const archivo = new File(["x"], "examenes.xlsx");
     fireEvent.change(entrada, { target: { files: [archivo] } });
     expect(await screen.findByText(/1 cédula no está en Colaboradores/)).toBeInTheDocument();
@@ -135,5 +138,29 @@ describe("exámenes médicos", () => {
     fireEvent.click(screen.getByRole("button", { name: "Importar 2 evaluaciones" }));
     await waitFor(() => expect(servicio.aplicarExamenes).toHaveBeenCalledWith(archivo));
     expect(await screen.findByText(/Se registraron 2 evaluaciones/)).toBeInTheDocument();
+  });
+
+  it("no sube un archivo que no es Excel ni CSV", async () => {
+    pantalla("/?vista=importar");
+    fireEvent.click(await screen.findByRole("button", { name: "Cargar archivo" }));
+    fireEvent.change(document.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "examenes.pdf")] } });
+    expect(await screen.findByText(/debe ser \.xlsx/)).toBeInTheDocument();
+    expect(servicio.analizarExamenes).not.toHaveBeenCalled();
+  });
+
+  it("sin colaboradores, la tabla ofrece ir a registrarlos", async () => {
+    servicio.obtenerResumenExamenes.mockResolvedValue({ ...resumen, total: 0, cobertura: { valor: null, cubiertas: 0, n: 0 }, estados: { vigente: 0, por_vencer: 0, vencido: 0, sin_examen: 0 }, por_cargo: [] });
+    servicio.listarPersonasExamenes.mockResolvedValue({ total: 0, pagina: 1, tamano: 25, items: [] });
+    pantalla("/?vista=colaboradores");
+    const enlace = await screen.findByRole("link", { name: /Registrar colaboradores/ });
+    expect(enlace.getAttribute("href")).toMatch(/^\/psicosocial\/empresas/);
+    expect(screen.getByText("Aún no hay colaboradores en esta empresa")).toBeInTheDocument();
+  });
+
+  it("un clic en cualquier parte de la fila abre la ficha", async () => {
+    pantalla("/?vista=colaboradores");
+    fireEvent.click(await screen.findByText("10001", { exact: false }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(servicio.obtenerFichaExamenes).toHaveBeenCalledWith(7);
   });
 });

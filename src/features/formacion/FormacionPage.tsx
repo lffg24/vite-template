@@ -11,6 +11,7 @@ import {
   type CatalogosFormacion, type Fuentes, type Requisito, type ResumenFormacion,
 } from "@/services/formacionService";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
+import { EsqueletoTabla, EsqueletoTarjetas, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pestanas } from "@/shared/ui/Pestanas";
@@ -63,7 +64,7 @@ export default function FormacionPage() {
   };
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={recargar} />;
-  if (!resumen || !catalogos || !requisitos) return <p role="status" className="text-sm text-rel-muted">Cargando formación…</p>;
+  if (!resumen || !catalogos || !requisitos) return <ZonaCargando cargando esqueleto={<div className="space-y-5"><EsqueletoTarjetas tarjetas={4} alto="h-16" /><EsqueletoTabla filas={6} columnas={5} /></div>} etiqueta="Cargando la formación"><></></ZonaCargando>;
 
   const e = resumen.estados;
   return (

@@ -18,6 +18,7 @@ const servicio = vi.hoisted(() => ({
   editarActividad: vi.fn(),
   retirarActividad: vi.fn(),
   listarVinculos: vi.fn(),
+  listarIndicadores: vi.fn(),
 }));
 vi.mock("@/services/programasService", () => servicio);
 
@@ -30,7 +31,7 @@ const metricas = {
   por_responsable: [{ nombre: "COPASST", ...bloque }],
   por_estandar: [{ nombre: "4.2.4", ...bloque }, { nombre: "Sin estándar", ...bloque }],
 };
-const resumen: ProgramaResumen = { id: "p1", clave: "plan", nombre: "Plan de trabajo anual", anio: 2026, objetivo: "Cumplir", meta: null, indicador: null, metricas };
+const resumen: ProgramaResumen = { id: "p1", clave: "plan", nombre: "Plan de trabajo anual", anio: 2026, objetivo: "Cumplir", meta_porcentaje: null, indicador_codigo: null, indicador_nombre: null, metricas };
 const detalle: ProgramaDetalle = {
   ...resumen,
   actividades: [{
@@ -56,6 +57,10 @@ beforeEach(() => {
   servicio.listarPlantillas.mockResolvedValue([{ codigo: "plan_anual", nombre: "Plan de trabajo anual", descripcion: "x", actividades: 13 }]);
   servicio.listarProgramas.mockResolvedValue([resumen]);
   servicio.obtenerPrograma.mockResolvedValue(detalle);
+  servicio.listarIndicadores.mockResolvedValue([
+    { codigo: "cumplimiento_a_la_fecha", nombre: "Cumplimiento a la fecha", descripcion: "Hechas ÷ lo que ya debía estar hecho." },
+    { codigo: "puntualidad", nombre: "Puntualidad", descripcion: "Hechas dentro de su mes ÷ todas las hechas." },
+  ]);
 });
 
 describe("programas", () => {
@@ -159,5 +164,41 @@ describe("programas", () => {
     pantalla("/p/p1?vista=metricas");
     expect(await screen.findByText("Por estándar")).toBeInTheDocument();
     expect(screen.getAllByText("4.2.4").length).toBeGreaterThan(0);
+  });
+
+  it("la meta es un número de 1 a 100 y el indicador sale de una lista", async () => {
+    servicio.crearPrograma.mockResolvedValue({ id: "p2" });
+    pantalla("/p");
+    fireEvent.click(await screen.findByRole("button", { name: /Nuevo programa/ }));
+    fireEvent.change(await screen.findByLabelText(/Nombre/), { target: { value: "Plan 2026" } });
+    const meta = await screen.findByLabelText(/Meta/);
+    expect(meta).toHaveAttribute("type", "number");
+    fireEvent.change(meta, { target: { value: "150" } });
+    expect(await screen.findByText("Escribe un número entero de 1 a 100.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Crear programa" })).toBeDisabled();
+    fireEvent.change(meta, { target: { value: "90" } });
+    const indicador = await screen.findByLabelText("Indicador");
+    await within(indicador).findByRole("option", { name: "Puntualidad" });
+    fireEvent.change(indicador, { target: { value: "puntualidad" } });
+    expect(screen.getByText(/Hechas dentro de su mes/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Crear programa" }));
+    await waitFor(() => expect(servicio.crearPrograma).toHaveBeenCalledWith(
+      expect.objectContaining({ meta_porcentaje: 90, indicador_codigo: "puntualidad" })));
+  });
+
+  it("el programa dice cómo va frente a su meta con la cifra del servidor", async () => {
+    servicio.obtenerPrograma.mockResolvedValue({ ...detalle, meta_porcentaje: 90, indicador_codigo: "puntualidad", indicador_nombre: "Puntualidad" });
+    pantalla("/p/p1");
+    expect(await screen.findByText("Meta: 90 %")).toBeInTheDocument();
+    expect(screen.getByText(/Puntualidad: va en 100 %/)).toBeInTheDocument();
+    expect(screen.getByText(/La meta se está cumpliendo/)).toBeInTheDocument();
+  });
+
+  it("un clic en cualquier parte de la fila de la actividad la abre", async () => {
+    pantalla("/p/p1");
+    await screen.findAllByText("Inspección de extintores");
+    const fila = (await screen.findAllByRole("row")).find((r) => r.textContent?.includes("Inspección de extintores"))!;
+    fireEvent.click(fila);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 });

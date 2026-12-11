@@ -29,6 +29,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoCasa } from "@/shared/ui/DialogoCasa";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
+import { GrupoDeCampos } from "@/shared/ui/GrupoDeCampos";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { Pill } from "@/shared/ui/Pill";
@@ -126,15 +127,7 @@ const faltantes = (definicion: DefinicionMatriz, portada: PortadaMatriz, f: Cuer
 const conActuales = (lista: string[], actuales: string[]) => [...lista, ...actuales.filter((v) => !lista.includes(v))];
 const comoLista = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" && v ? [v] : typeof v === "number" ? [String(v)] : []);
 
-const Grupo = ({ titulo, apoyo, children }: { titulo: string; apoyo?: string; children: ReactNode }) => (
-  <Caja papel="panel" aire="ajustado" className="space-y-3">
-    <div>
-      <h3 className="font-rel-heading text-sm font-black uppercase tracking-wide text-rel-accent-ink">{titulo}</h3>
-      {apoyo ? <p className="text-xs text-rel-muted">{apoyo}</p> : null}
-    </div>
-    <div className="grid items-start gap-3 sm:grid-cols-2">{children}</div>
-  </Caja>
-);
+const Grupo = GrupoDeCampos;
 
 type AltaNueva = { campo: string; etiqueta: string; valor: string; alCrear: (valor: string) => void };
 

@@ -25,14 +25,19 @@ export type MetricasPrograma = Bloque & {
   por_estandar: Corte[];
 };
 
+export type IndicadorCodigo = "cumplimiento_a_la_fecha" | "cumplimiento_del_anio" | "puntualidad";
+export type Indicador = { codigo: IndicadorCodigo; nombre: string; descripcion: string };
+
 export type ProgramaResumen = {
   id: string;
   clave: string;
   nombre: string;
   anio: number;
   objetivo: string | null;
-  meta: string | null;
-  indicador: string | null;
+  /** Meta en porcentaje entero (1 a 100) y la cifra con la que se mide. */
+  meta_porcentaje: number | null;
+  indicador_codigo: IndicadorCodigo | null;
+  indicador_nombre: string | null;
   metricas: MetricasPrograma;
 };
 
@@ -73,8 +78,8 @@ export type NuevoPrograma = {
   anio: number;
   nombre: string;
   objetivo?: string | null;
-  meta?: string | null;
-  indicador?: string | null;
+  meta_porcentaje?: number | null;
+  indicador_codigo?: IndicadorCodigo | null;
   plantilla?: string | null;
 };
 export type DatosActividad = {
@@ -101,9 +106,11 @@ export const listarProgramas = (anio: number) =>
   pedir<ProgramaResumen[]>(api.get(BASE, { params: { anio } }), "No se pudieron cargar los programas.");
 export const obtenerPrograma = (id: string) =>
   pedir<ProgramaDetalle>(api.get(`${BASE}/${id}`), "No se pudo cargar el programa.");
+export const listarIndicadores = () =>
+  pedir<Indicador[]>(api.get(`${BASE}/indicadores`), "No se pudieron cargar los indicadores.");
 export const crearPrograma = (datos: NuevoPrograma) =>
   pedir<{ id: string }>(api.post(BASE, datos), "No se pudo crear el programa.");
-export const editarPrograma = (id: string, datos: Pick<NuevoPrograma, "nombre" | "objetivo" | "meta" | "indicador">) =>
+export const editarPrograma = (id: string, datos: Pick<NuevoPrograma, "nombre" | "objetivo" | "meta_porcentaje" | "indicador_codigo">) =>
   pedir<void>(api.put(`${BASE}/${id}`, datos), "No se pudo guardar el programa.");
 export const crearActividad = (programa: string, datos: DatosActividad) =>
   pedir<{ id: string }>(api.post(`${BASE}/${programa}/actividades`, datos), "No se pudo crear la actividad.");

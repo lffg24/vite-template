@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
-import { crearPrograma, listarPlantillas, type PlantillaPrograma } from "@/services/programasService";
+import {
+  crearPrograma, listarIndicadores, listarPlantillas, type Indicador, type IndicadorCodigo, type PlantillaPrograma,
+} from "@/services/programasService";
 import { Campo } from "@/shared/ui/Campo";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { PanelEdicion } from "@/shared/ui/PanelEdicion";
@@ -24,11 +26,13 @@ export function NuevoProgramaPanel({
   const [nombre, setNombre] = useState("");
   const [objetivo, setObjetivo] = useState("");
   const [meta, setMeta] = useState("");
-  const [indicador, setIndicador] = useState("");
+  const [indicador, setIndicador] = useState<IndicadorCodigo | "">("");
+  const [indicadores, setIndicadores] = useState<Indicador[]>([]);
   const creado = useRef("");
 
   useEffect(() => {
     void listarPlantillas().then(setPlantillas).catch(() => undefined);
+    void listarIndicadores().then(setIndicadores).catch(() => undefined);
   }, []);
 
   const elegir = (codigo: string) => {
@@ -37,6 +41,9 @@ export function NuevoProgramaPanel({
     if (p && !nombre.trim()) setNombre(p.nombre);
   };
   const elegida = plantillas.find((p) => p.codigo === plantilla);
+  const elegido = indicadores.find((i) => i.codigo === indicador);
+  const metaNumero = meta === "" ? null : Number(meta);
+  const metaValida = metaNumero === null || (Number.isInteger(metaNumero) && metaNumero >= 1 && metaNumero <= 100);
 
   return (
     <PanelEdicion
@@ -46,11 +53,12 @@ export function NuevoProgramaPanel({
       descripcion={`Programa de ${anio}. Lo ajustas después: actividades, meses y responsables.`}
       textoGuardar="Crear programa"
       alCerrar={alCerrar}
-      completo={Boolean(nombre.trim())}
-      faltan={nombre.trim() ? [] : ["Nombre"]}
+      completo={Boolean(nombre.trim()) && metaValida}
+      faltan={[...(nombre.trim() ? [] : ["Nombre"]), ...(metaValida ? [] : ["Meta (un número de 1 a 100)"])]}
       alGuardar={async () => {
         const nuevo = await crearPrograma({
-          clave: clave(nombre) || "programa", anio, nombre: nombre.trim(), objetivo, meta, indicador,
+          clave: clave(nombre) || "programa", anio, nombre: nombre.trim(), objetivo: objetivo.trim() || null,
+          meta_porcentaje: metaNumero, indicador_codigo: indicador || null,
           plantilla: plantilla || null,
         });
         creado.current = nuevo.id;
@@ -72,12 +80,28 @@ export function NuevoProgramaPanel({
         <Campo id="programa-objetivo" etiqueta="Objetivo">
           <Input id="programa-objetivo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)} />
         </Campo>
-        <Campo id="programa-meta" etiqueta="Meta" ayuda="Ejemplo: cumplir el 90 % de las actividades programadas.">
-          <Input id="programa-meta" value={meta} onChange={(e) => setMeta(e.target.value)} />
-        </Campo>
-        <Campo id="programa-indicador" etiqueta="Indicador">
-          <Input id="programa-indicador" value={indicador} onChange={(e) => setIndicador(e.target.value)} />
-        </Campo>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo
+            id="programa-meta"
+            etiqueta="Meta (%)"
+            ayuda="Un número de 1 a 100. Ejemplo: 90 es cumplir el 90 % de lo programado."
+            error={metaValida ? undefined : "Escribe un número entero de 1 a 100."}
+          >
+            <Input id="programa-meta" type="number" inputMode="numeric" min={1} max={100} step={1} value={meta} onChange={(e) => setMeta(e.target.value)} />
+          </Campo>
+          <Campo
+            id="programa-indicador"
+            etiqueta="Indicador"
+            ayuda={elegido ? elegido.descripcion : "La cifra con la que se mide la meta. El sistema la calcula sola."}
+          >
+            <Desplegable id="programa-indicador" value={indicador} onChange={(e) => setIndicador(e.target.value as IndicadorCodigo | "")}>
+              <option value="">Sin indicador</option>
+              {indicadores.map((x) => (
+                <option key={x.codigo} value={x.codigo}>{x.nombre}</option>
+              ))}
+            </Desplegable>
+          </Campo>
+        </div>
       </div>
     </PanelEdicion>
   );

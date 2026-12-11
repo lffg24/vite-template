@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { listarProgramas, obtenerPermisosProgramas, type ProgramaResumen } from "@/services/programasService";
 import { Caja } from "@/shared/ui/Caja";
 import { Desplegable } from "@/shared/ui/Desplegable";
+import { EsqueletoLista, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -74,7 +75,7 @@ export default function ProgramasPage({ base }: { base: string }) {
       {error ? (
         <ErrorDeCarga mensaje={error} reintentar={() => setIntento((n) => n + 1)} />
       ) : programas === null ? (
-        <p role="status" className="text-sm text-rel-muted">Cargando programas…</p>
+        <ZonaCargando cargando esqueleto={<EsqueletoLista fichas={3} />} etiqueta="Cargando los programas"><></></ZonaCargando>
       ) : programas.length === 0 ? (
         <EstadoVacio
           titulo={`Aún no hay programas de ${anio}`}

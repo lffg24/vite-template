@@ -33,6 +33,7 @@ export function OpcionesMultiples<T extends string>({
   valores,
   alCambiar,
   opciones,
+  columnas = 1,
   className,
 }: {
   /** Prefijo de los `id`. Único en el formulario. */
@@ -42,6 +43,8 @@ export function OpcionesMultiples<T extends string>({
   valores: T[];
   alCambiar: (v: T[]) => void;
   opciones: OpcionMultiple<T>[];
+  /** Opt-in: reparte las opciones en 2 o 3 columnas desde `sm`. Por omisión, una debajo de otra. */
+  columnas?: 1 | 2 | 3;
   className?: string;
 }) {
   const idAyuda = ayuda ? `${nombre}-ayuda` : undefined;
@@ -61,7 +64,7 @@ export function OpcionesMultiples<T extends string>({
         </p>
       ) : null}
 
-      <div className="space-y-2 pt-1">
+      <div className={cn("pt-1", columnas === 1 ? "space-y-2" : cn("grid gap-2", columnas === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"))}>
         {opciones.map((o) => {
           const marcada = valores.includes(o.valor);
           const id = `${nombre}-${o.valor}`;

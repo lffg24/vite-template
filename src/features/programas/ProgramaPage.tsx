@@ -14,6 +14,7 @@ import { BotonVolver } from "@/shared/ui/BotonVolver";
 import { Caja } from "@/shared/ui/Caja";
 import { CronogramaAnual, type FilaCronograma } from "@/shared/ui/CronogramaAnual";
 import { Desplegable } from "@/shared/ui/Desplegable";
+import { EsqueletoTabla, EsqueletoTarjetas, ZonaCargando } from "@/shared/ui/Esqueleto";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { ErrorDeCarga } from "@/shared/ui/ErrorDeCarga";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
@@ -68,7 +69,7 @@ export default function ProgramaPage({ base }: { base: string }) {
   const responsables = useMemo(() => [...new Set((programa?.actividades ?? []).map((a) => a.responsable).filter(Boolean))] as string[], [programa]);
 
   if (error) return <ErrorDeCarga mensaje={error} reintentar={cargar} />;
-  if (!programa) return <p role="status" className="text-sm text-rel-muted">Cargando programa…</p>;
+  if (!programa) return <ZonaCargando cargando esqueleto={<div className="space-y-5"><EsqueletoTarjetas tarjetas={4} alto="h-16" /><EsqueletoTabla filas={6} columnas={5} /></div>} etiqueta="Cargando el programa"><></></ZonaCargando>;
 
   const m = programa.metricas;
   const hoy = new Date();
@@ -99,6 +100,10 @@ export default function ProgramaPage({ base }: { base: string }) {
           ) : undefined
         }
       />
+
+      {programa.meta_porcentaje !== null && programa.indicador_codigo ? (
+        <MetaDelPrograma programa={programa} />
+      ) : null}
 
       <section aria-label="Resumen" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <IndicadorKpi
@@ -208,6 +213,20 @@ export default function ProgramaPage({ base }: { base: string }) {
         />
       ) : null}
     </div>
+  );
+}
+
+/** La meta del programa contra la cifra con la que se mide. La cifra la calcula el servidor. */
+function MetaDelPrograma({ programa }: { programa: ProgramaDetalle }) {
+  const meta = programa.meta_porcentaje!;
+  const razon = programa.metricas[programa.indicador_codigo as "cumplimiento_a_la_fecha" | "cumplimiento_del_anio" | "puntualidad"];
+  const valor = razon.valor === null ? null : Math.round(razon.valor * 100);
+  return (
+    <Aviso tono={valor === null ? "info" : valor >= meta ? "exito" : "atencion"} titulo={`Meta: ${meta} %`}>
+      {valor === null
+        ? `Aún no hay datos para medir «${programa.indicador_nombre}».`
+        : `${programa.indicador_nombre}: va en ${valor} % (${razon.n} ${razon.n === 1 ? "actividad" : "actividades"}). ${valor >= meta ? "La meta se está cumpliendo." : `Faltan ${meta - valor} puntos para la meta.`}`}
+    </Aviso>
   );
 }
 

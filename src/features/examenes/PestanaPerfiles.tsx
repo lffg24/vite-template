@@ -44,6 +44,7 @@ export function PestanaPerfiles({
         filas={perfiles ?? []}
         cargando={perfiles === null}
         claveFila={(p) => String(p.cargo_id)}
+        alActivarFila={puedeGestionar ? (p) => setEditando(p) : undefined}
         vacio="No hay cargos en la empresa. Se crean junto con los colaboradores."
         ordenInicial={{ clave: "cargo" }}
         columnas={[
