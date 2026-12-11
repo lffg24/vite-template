@@ -59,6 +59,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
+import { Ambiente, SuperficieAmbiente, type ComposicionAmbiente } from "@/shared/ui/ambiente";
 import { Seleccion } from "@/shared/ui/Seleccion";
 import { SeleccionVarios } from "@/shared/ui/SeleccionVarios";
 import {
@@ -137,6 +138,8 @@ import {
 // Andamiaje del catálogo
 // ---------------------------------------------------------------------------
 
+const COMPOSICIONES_AMBIENTE: ComposicionAmbiente[] = ["esquina", "ola", "orbita", "puntos", "hojas"];
+
 const SECCIONES = [
   { id: "fundamentos", nombre: "Fundamentos" },
   { id: "acciones", nombre: "Acciones" },
@@ -154,6 +157,7 @@ const SECCIONES = [
   { id: "superposiciones", nombre: "Superposiciones" },
   { id: "confirmaciones", nombre: "Confirmaciones" },
   { id: "ilustraciones", nombre: "Ilustraciones" },
+  { id: "ambiente", nombre: "Ambiente" },
   { id: "iconos", nombre: "Iconos" },
 ] as const;
 
@@ -505,10 +509,11 @@ export default function CatalogoUiKitPage() {
             <Pieza
               nombre="Button"
               archivo="components/ui/button.tsx"
-              cuando="El botón base. Las variantes `rel` son las del producto; `default`, `outline`… son las heredadas de Psicosocial."
+              cuando="El botón base. Las variantes `rel` son las del producto; `default`, `outline`… son las heredadas de Psicosocial. El relleno es turquesa profundo con texto blanco (4,6:1): relieve, brillo al pasar el cursor, se levanta 1 px y se hunde al pulsar."
             >
               <div className="flex flex-wrap items-center gap-3">
                 <Button variant="rel">Principal</Button>
+                <Button variant="relDanger">Eliminar</Button>
                 <Button variant="relOutline">Secundario</Button>
                 <Button variant="link">Enlace</Button>
                 <Button variant="rel" disabled>
@@ -645,13 +650,14 @@ export default function CatalogoUiKitPage() {
             <Pieza
               nombre="Aviso flotante (toast)"
               archivo="components/ui/toaster.tsx · hooks/use-toast"
-              cuando="Confirma lo que acaba de pasar sin cortar el trabajo («Guardado»). Arriba a la derecha, se va solo y se puede arrastrar para quitarlo. Pulsa para verlos."
+              cuando="Confirma lo que acaba de pasar sin cortar el trabajo («Guardado»). Flota arriba al centro, con una barra que muestra cuánto falta: éxito 4 s, información 5 s, atención 7 s, error 9 s (más si el texto es largo; 10 s o más si trae un botón). Se detiene con el cursor o el foco encima y, en el móvil, se quita deslizándolo hacia arriba. Pulsa para verlos."
             >
               <div className="flex flex-wrap gap-3">
                 <Button variant="relOutline" onClick={() => toast({ variant: "success", title: "Cambios guardados", description: "El curso quedó publicado." })}>Éxito</Button>
                 <Button variant="relOutline" onClick={() => toast({ title: "Enlace copiado", description: "Ya puedes compartirlo por WhatsApp." })}>Información</Button>
                 <Button variant="relOutline" onClick={() => toast({ variant: "warning", title: "Vence en 5 días", description: "Renueva la formación." })}>Atención</Button>
                 <Button variant="relOutline" onClick={() => toast({ variant: "destructive", title: "No pudimos guardar", description: "Revisa tu conexión e inténtalo otra vez." })}>Error</Button>
+                <Button variant="relOutline" onClick={() => toast({ variant: "success", title: "Se guardó", duration: 2500 })}>Solo título (2,5 s)</Button>
               </div>
             </Pieza>
             <Pieza
@@ -1298,6 +1304,41 @@ export default function CatalogoUiKitPage() {
             </Pieza>
           </Seccion>
 
+
+          <Seccion
+            id="ambiente"
+            titulo="Ambiente"
+            descripcion="ABRIL Ambient: la capa decorativa detrás del contenido. Formas sin fondo ni texto, que se adaptan al tema. Solo en cabeceras de entrada, pantallas de bienvenida y carga; nunca en tablas, matrices ni formularios densos."
+          >
+            <Pieza
+              nombre="Ambiente / SuperficieAmbiente"
+              archivo="shared/ui/ambiente/Ambiente.tsx · shared/ui/ambiente/formas.tsx"
+              cuando="Eliges una composición por NOMBRE; la posición y el tamaño responsive viven en el registro. `sutil` para superficies con texto, `media` para cabeceras y entradas. Tamaño real: redimensiona la ventana para ver el comportamiento móvil."
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                {COMPOSICIONES_AMBIENTE.map((c) => (
+                  <div key={c} className="space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-rel-muted">{c}</p>
+                    <SuperficieAmbiente composicion={c} intensidad="media" className="min-h-40 rounded-rel-card border border-rel-border bg-rel-surface p-5">
+                      <p className="font-rel-heading text-lg font-bold">Título de la superficie</p>
+                      <p className="mt-1 max-w-xs text-sm text-rel-muted">El texto va por encima y conserva su contraste.</p>
+                    </SuperficieAmbiente>
+                  </div>
+                ))}
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="Sobre superficie oscura"
+              archivo="shared/ui/ambiente/Ambiente.tsx · sobreOscuro"
+              cuando="La cabecera institucional es oscura aunque el tema sea claro: `sobreOscuro` cambia los cuatro tonos a su versión oscura."
+            >
+              <div className="relative isolate overflow-hidden rounded-rel-card bg-rel-dark p-6 text-white">
+                <Ambiente composicion="orbita" intensidad="media" sobreOscuro />
+                <p className="font-rel-heading text-xl font-black">Cabecera institucional</p>
+                <p className="mt-1 max-w-sm text-sm text-white/75">Anillos recortados por el borde, sin scroll horizontal en móvil.</p>
+              </div>
+            </Pieza>
+          </Seccion>
           <Seccion
             id="ilustraciones"
             titulo="Ilustraciones"

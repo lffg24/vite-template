@@ -31,6 +31,11 @@
   --color-rel-primary-foreground: hsl(var(--rel-primary-foreground));
 
   --color-rel-accent: hsl(var(--rel-accent));
+  --color-rel-accent-foreground: hsl(var(--rel-accent-foreground));
+  --color-ambiente-1: hsl(var(--ambiente-1));
+  --color-ambiente-2: hsl(var(--ambiente-2));
+  --color-ambiente-3: hsl(var(--ambiente-3));
+  --color-ambiente-trazo: hsl(var(--ambiente-trazo));
   --color-rel-accent-ink: hsl(var(--rel-accent-ink));
   --color-rel-accent-subtle: hsl(var(--rel-accent-subtle));
 
@@ -187,11 +192,13 @@
   --shadow-rel-soft: var(--rel-shadow-soft);
   --shadow-rel-floating: var(--rel-shadow-floating);
 
+  /* Del turquesa profundo al hover, ambos con blanco encima (4,6:1 a 5,6:1). El
+     degradado de antes terminaba en el turquesa claro (`--brand-sky`), donde el
+     blanco da 2,2:1. */
   --background-image-marca: linear-gradient(
     90deg,
     hsl(var(--primary-hover)) 0%,
-    hsl(var(--primary)) 55%,
-    hsl(var(--brand-sky)) 100%
+    hsl(var(--primary)) 100%
   );
 
   --default-transition-duration: var(--motion-enter);
@@ -359,47 +366,31 @@
     --input: 168 18% 85%;
     --input-focus: 172 100% 36%;
 
-    /* ===== La marca, y sus dos papeles ================================
-       Decision del 2026-11-17. El turquesa de ABRIL es el de la casa y no se
-       toca: `--primary` sigue valiendo exactamente lo que valia. Lo que
-       cambia es lo que lo rodea, y cambia por una razon medible.
+    /* ===== La marca, y sus dos papeles (revisado el 2026-12-11) =========
+       El 2026-11-17 el relleno era el turquesa claro de la casa con texto
+       azul oscuro (6,6:1). Cumplia la norma, pero un boton verde con letras
+       oscuras se lee «negro sobre verde» y asi lo dijo el dueño del producto,
+       dos veces. Hoy el relleno es el MISMO tono a otra luminosidad, lo bastante
+       profundo para que lleve texto BLANCO:
 
-       ## El relleno lleva texto OSCURO
+         relleno   172 100 % 26 %  #008573  blanco 4,6:1
+         hover     173 100 % 23 %  #00756a  blanco 5,6:1
+         pulsado   174  95 % 20 %  #006658  blanco 6,9:1
 
-       `--primary-foreground` valia blanco. Blanco sobre este turquesa da
-       **2,5:1** y el minimo para texto es 4,5:1 — no es «se lee peor», es que
-       no se lee: ni con poca vision ni con el movil al sol. El azul de marca
-       encima da **6,6:1**.
+       El turquesa claro NO desaparece: sigue en `--brand-turquoise` y
+       `--brand-sky` (degradados, cintas, ilustraciones), en `--ring` y en la
+       tinta sobre fondo oscuro. Lo que cambia es solo que ya nadie rellena un
+       boton con el, porque con el el blanco no se lee (2,5:1).
 
-       Es el boton primario del producto, asi que el cambio se ve en todas
-       partes, Psicosocial incluida. Se hizo a peticion expresa del dueño del
-       producto.
+       La tinta (`--primary-ink`) sigue siendo el tono para TEXTO sobre
+       superficie clara (5,9:1) y no es el estado pulsado.
 
-       ## La rampa oscura tuvo que SUBIR
-
-       Con texto oscuro encima, cada escalon del relleno tiene que seguir
-       siendo lo bastante claro para que ese texto se lea. El estado pulsado
-       estaba en 23 % de luminosidad: con texto oscuro daba 3,0:1. Hoy la
-       rampa es 36 % → 33 % → 31 %, y los tres pasan (6,6:1 · 5,6:1 · 4,8:1).
-
-       Parece poco recorrido para un estado pulsado, y lo es a proposito: en un
-       relleno claro el hundido lo cuenta `active:scale`, no el color. Bajar
-       mas obligaria a cambiar el texto a mitad de gesto.
-
-       ## La tinta es OTRO token, no el estado pulsado
-
-       `--primary-ink` es la marca cuando hace de TEXTO sobre superficie clara.
-       Tiene que ser bastante mas oscura (5,9:1 sobre blanco) y por eso no
-       puede ser el mismo valor que el pulsado. Antes lo era, y de ahi venia
-       la sensacion de que habia «dos primarios».
-
-       Y baja de 100 % a 85 % de saturacion al oscurecerse: un tono oscuro a
-       saturacion plena se lee acido, como de plantilla. Desaturar un poco al
-       bajar la luminosidad es lo que hace que una rampa parezca elegida. */
-    --primary: 172 100% 36%;
-    --primary-hover: 173 100% 33%;
-    --primary-active: 173 95% 31%;
-    --primary-foreground: var(--brand-dark);
+       Con `--primary-foreground` blanco, cada pareja `bg-primary` +
+       `text-primary-foreground` del producto queda coherente sin tocarla. */
+    --primary: 172 100% 26%;
+    --primary-hover: 173 100% 23%;
+    --primary-active: 174 95% 20%;
+    --primary-foreground: 0 0% 100%;
     --primary-ink: 174 85% 24%;
 
     --secondary: 180 24% 98%;
@@ -534,14 +525,16 @@
     --input: 217 27% 23%;
     --input-focus: 172 100% 36%;
 
-    --primary: 172 100% 36%;
-    --primary-hover: 172 100% 41%;
-    --primary-active: 173 100% 31%;
-    --primary-foreground: 215 42% 13%;
+    /* Mismo relleno profundo que en claro: el blanco manda el texto, y sobre
+       el fondo azul oscuro el boton se separa con 4,0:1. */
+    --primary: 172 100% 26%;
+    --primary-hover: 173 100% 23%;
+    --primary-active: 174 95% 20%;
+    --primary-foreground: 0 0% 100%;
     /* Sobre fondo oscuro la tinta no puede ser la del tema claro: seria verde
-       oscuro sobre casi negro. Aqui la marca como texto es el propio relleno,
-       que sobre el fondo oscuro da de sobra. */
-    --primary-ink: var(--primary);
+       oscuro sobre casi negro. Aqui la marca como TEXTO es el turquesa claro,
+       que ya no es el relleno y por eso se nombra aparte. */
+    --primary-ink: 172 100% 36%;
 
     --secondary: 218 24% 18%;
     --secondary-foreground: 180 17% 92%;
@@ -696,30 +689,25 @@
        la casa se aclaraba. No se habia notado porque todavia no hay
        interruptor de tema. */
     --rel-primary: var(--primary);
-    /* Texto oscuro, no blanco: el turquesa claro no alcanza AA con blanco en
-       texto normal. Es una decision de contraste, no de marca, y por eso NO
-       sigue a `--primary-foreground`, que en claro es blanco. */
-    --rel-primary-foreground: var(--brand-dark);
+    /* Blanco sobre el relleno profundo (4,6:1 o mas). Se declara aparte de
+       `--primary-foreground` para que las pantallas `rel` no dependan de la
+       capa shadcn si esta cambia. */
+    --rel-primary-foreground: 0 0% 100%;
     /* ===== UNA marca, DOS papeles =====================================
-       Decision del 2026-11-17: el turquesa de ABRIL es el de la casa,
-       `--primary`. No hay un segundo primario.
+       El turquesa de ABRIL es el de la casa y no hay un segundo primario. Hay
+       el mismo tono a dos luminosidades, porque el contraste no deja que sea
+       un solo valor:
 
-       Lo que si hay es el mismo turquesa en dos lugares distintos, y no
-       pueden ser el mismo valor porque el contraste no lo permite:
+         - RELLENO (`--rel-accent`): el turquesa profundo de `--primary`
+           (#008573). Encima va texto BLANCO: 4,6:1 en reposo, 5,6:1 al pasar
+           el cursor y 6,9:1 al pulsar.
+         - TINTA (`--rel-accent-ink`): el mismo tono, aun mas oscuro, para
+           TEXTO sobre superficie clara (5,9:1).
 
-         - RELLENO (`--rel-accent`): el turquesa de la casa, y encima va
-           texto OSCURO. Blanco sobre este turquesa da 2,5:1, por debajo de
-           cualquier minimo; el azul de marca encima da 6,6:1.
-         - TINTA (`--rel-accent-ink`): el mismo tono, mas oscuro, para TEXTO
-           sobre superficie clara. El turquesa de relleno como texto sobre
-           blanco da 2,5:1; este da 5,6:1.
-
-       No son dos marcas: son el mismo tono a dos luminosidades, que es lo
-       que cualquier paleta necesita para poder escribirse encima. Lo que
-       habia antes era un solo token haciendo los dos trabajos, y por eso
-       media pantalla lo usaba como fondo con texto blanco y la otra mitad
-       como color de letra. */
+       El turquesa CLARO (`--rel-turquoise`) queda para degradados, cintas y
+       acentos que no llevan texto: con el, el blanco da 2,5:1. */
     --rel-accent: var(--primary);
+    --rel-accent-foreground: var(--rel-primary-foreground);
     --rel-accent-ink: var(--primary-ink);
     --rel-accent-subtle: var(--accent);
     --rel-turquoise: var(--brand-turquoise);
@@ -1041,4 +1029,138 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+
+/*
+  El boton de relleno (primario, destructivo): relieve, brillo y movimiento.
+
+  Es una clase y no una cadena de utilidades porque son cinco capas que viajan
+  juntas y se leen mal escritas en un `cva`. Cada variante solo declara su
+  tono con `--boton-tono` (componentes HSL, como el resto de los tokens) y esta
+  clase pone el resto.
+
+    1. Relieve: un brillo de 1 px arriba y una sombra de contacto abajo. Es lo
+       que hace que el boton se vea «puesto» sobre la pagina y no pintado.
+    2. Halo: la sombra grande lleva el tono del boton, no gris, para que el
+       turquesa «ilumine» la superficie en vez de ensuciarla.
+    3. Levantado: al pasar el cursor sube 1 px y el halo crece.
+    4. Hundido: al pulsar vuelve a su sitio y se aplasta (`active:scale`, en la
+       base del boton). Presionar tiene que sentirse como presionar.
+    5. Brillo: una franja diagonal cruza el boton una sola vez al entrar el
+       cursor. Solo con puntero real (`hover: hover`) y nunca con
+       `prefers-reduced-motion`: en pantalla tactil no hay cursor y el brillo
+       se quedaria atascado a mitad del boton tras el toque.
+
+  `isolate` + `overflow-hidden` encierran el brillo dentro del radio del boton.
+  El anillo de foco no se recorta: es la sombra del propio boton.
+*/
+/* Va en `@layer components`: si fuera CSS suelto ganaria a las utilidades y
+   pisaria el anillo de foco (`focus-visible:ring-*` compone `box-shadow`) y el
+   `--boton-tono` que cada variante declara. Asi la utilidad manda, y el foco
+   sigue viendose encima del relieve. */
+@layer components {
+  .boton-relleno {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.16), hsl(0 0% 100% / 0) 58%);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.24),
+      0 1px 2px hsl(var(--boton-tono, var(--primary)) / 0.5),
+      0 8px 18px -10px hsl(var(--boton-tono, var(--primary)) / 0.65);
+  }
+  .boton-relleno::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 38%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent, hsl(0 0% 100% / 0.38), transparent);
+    transform: translateX(-160%) skewX(-18deg);
+    opacity: 0;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .boton-relleno:not(:disabled):hover {
+      translate: 0 -1px;
+      box-shadow:
+        inset 0 1px 0 hsl(0 0% 100% / 0.3),
+        0 2px 4px hsl(var(--boton-tono, var(--primary)) / 0.5),
+        0 14px 26px -10px hsl(var(--boton-tono, var(--primary)) / 0.75);
+    }
+    .boton-relleno:not(:disabled):hover::after {
+      opacity: 1;
+      transform: translateX(380%) skewX(-18deg);
+      transition: transform 650ms var(--rel-ease-out), opacity 120ms linear;
+    }
+  }
+  .boton-relleno:not(:disabled):active {
+    translate: 0 0;
+    box-shadow:
+      inset 0 2px 4px hsl(0 0% 0% / 0.22),
+      0 1px 1px hsl(var(--boton-tono, var(--primary)) / 0.4);
+  }
+  @media print {
+    .boton-relleno { box-shadow: none; background-image: none; }
+    .boton-relleno::after { display: none; }
+  }
+
+}
+
+
+/* La barra de cuenta atras del aviso flotante: de llena a vacia en el tiempo
+   que el aviso se queda (`--aviso-duracion`, que pone `Toaster`). Es `scaleX` y
+   no `width` para no recalcular layout en cada fotograma. */
+@keyframes aviso-cuenta-atras {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+
+/*
+  ABRIL Ambient: los cuatro tonos de la capa decorativa (`shared/ui/ambiente`).
+
+  Son el turquesa de la casa a cuatro luminosidades. Se declaran aparte de los
+  tokens de marca a proposito: una forma decorativa no es un relleno ni una
+  tinta, y atarla a `--primary` la haria heredar cambios de contraste que no le
+  corresponden.
+
+  Claro: tintes casi blancos, para que la forma se sienta y no se lea. Oscuro y
+  `.ambiente-oscuro` (superficie oscura aunque el tema sea claro, como la
+  cabecera institucional): lo mismo hacia el azul de marca. `--ambiente-opacidad`
+  es la perilla de intensidad: `sutil` para superficies con texto, `media` para
+  cabeceras y entradas.
+*/
+@layer base {
+  :root {
+    --ambiente-1: 172 38% 93%;
+    --ambiente-2: 172 42% 85%;
+    --ambiente-3: 172 52% 62%;
+    --ambiente-trazo: 172 40% 72%;
+  }
+  .dark,
+  .ambiente-oscuro {
+    --ambiente-1: 172 38% 17%;
+    --ambiente-2: 172 42% 24%;
+    --ambiente-3: 172 60% 36%;
+    --ambiente-trazo: 172 40% 32%;
+  }
+}
+.ambiente-sutil { --ambiente-opacidad: 0.7; }
+.ambiente-media { --ambiente-opacidad: 1; }
+.ambiente > span {
+  opacity: var(--ambiente-opacidad, 0.7);
+  animation: ambiente-entra 500ms var(--rel-ease-out) both;
+}
+/* En el telefono todo baja un poco: hay menos espacio y el texto manda. */
+@media (max-width: 639px) {
+  .ambiente > span { opacity: calc(var(--ambiente-opacidad, 0.7) * 0.75); }
+}
+@keyframes ambiente-entra {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambiente > span { animation: none; }
 }

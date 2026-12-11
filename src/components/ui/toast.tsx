@@ -13,8 +13,13 @@ const ToastViewport = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     ref={ref}
+    // Flotan ARRIBA y al centro, en movil y en escritorio: es donde la vista
+    // ya esta cuando acaba de pulsar un boton de la cabecera, y el centro no
+    // depende de si hay panel lateral. `env(safe-area-inset-top)` evita la
+    // muesca; `pointer-events-none` deja pasar el clic por los huecos.
+    label="Notificaciones"
     className={cn(
-      "pointer-events-none fixed right-0 top-0 z-rel-aviso flex max-h-screen w-full flex-col gap-3 p-4 sm:max-w-[440px]",
+      "pointer-events-none fixed left-1/2 top-0 z-rel-aviso flex max-h-screen w-full max-w-120 -translate-x-1/2 flex-col gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-0 sm:pt-4",
       className
     )}
     {...props}
@@ -23,28 +28,28 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-start gap-4 overflow-hidden rounded-2xl border p-5 pr-10 backdrop-blur-sm transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full sm:data-[state=open]:slide-in-from-right-full",
+  // Tarjeta flotante: cae desde arriba con un pequeno rebote y se va hacia
+  // arriba. En movil se cierra tambien deslizandola hacia arriba (`swipe`).
+  // `group` hace que la barra de cuenta atras se detenga mientras el cursor o el
+  // foco estan encima — el tiempo de lectura no corre si estas leyendo.
+  "group pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border p-3.5 pr-11 backdrop-blur-md transition-[translate,opacity] duration-rel-micro ease-rel-out data-[swipe=cancel]:translate-y-0 data-[swipe=end]:translate-y-(--radix-toast-swipe-end-y) data-[swipe=move]:translate-y-(--radix-toast-swipe-move-y) data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-6 data-[state=open]:duration-enter data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-4 data-[state=closed]:duration-exit data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 motion-reduce:animate-none motion-reduce:transition-none sm:p-4 sm:pr-12",
   {
     variants: {
-      // Los cuatro tonos que ya usaba Psicosocial en `ToastCard`, traidos aqui
-      // para que TODOS los modulos avisen igual. El aviso era una caja plana con
-      // borde gris y no se parecia en nada al resto de la casa.
-      //
-      // Fondo claro con sombra de color, no fondo de color: un panel rojo entero
-      // se lee como una alarma del sistema, y la mayoria de estos avisos son
-      // «se guardo».
+      // Fondo de tarjeta con sombra tintada del tono: un panel de color entero
+      // se lee como alarma del sistema, y la mayoria de estos avisos son
+      // «se guardo». El tono lo cuentan el icono y la barra de cuenta atras.
       variant: {
         default:
-          "border-border bg-card/95 text-foreground shadow-[0_18px_48px_hsl(var(--foreground)/0.14)]",
+          "border-border bg-card/95 text-foreground shadow-[0_18px_48px_-12px_hsl(var(--foreground)/0.28)]",
         success:
-          "border-success/40 bg-card/95 text-foreground shadow-[0_18px_48px_hsl(var(--success)/0.18)]",
+          "border-success/40 bg-card/95 text-foreground shadow-[0_18px_48px_-12px_hsl(var(--success)/0.38)]",
         warning:
-          "border-warning/40 bg-card/95 text-foreground shadow-[0_18px_48px_hsl(var(--warning)/0.18)]",
+          "border-warning/40 bg-card/95 text-foreground shadow-[0_18px_48px_-12px_hsl(var(--warning)/0.38)]",
         // Se llama `destructive` y no `error` porque es el nombre que ya usan
         // las llamadas repartidas por el producto. Cambiarlo obligaria a tocar
         // cada una para ganar una palabra.
         destructive:
-          "destructive group border-danger/40 bg-card/95 text-foreground shadow-[0_18px_48px_hsl(var(--danger)/0.18)]",
+          "destructive group border-danger/40 bg-card/95 text-foreground shadow-[0_18px_48px_-12px_hsl(var(--danger)/0.4)]",
       },
     },
     defaultVariants: {
@@ -93,7 +98,7 @@ const ToastClose = React.forwardRef<
     className={cn(
       // Visible SIEMPRE, no solo al pasar el raton: con `opacity-0` no habia
       // forma de cerrarlo desde un telefono, donde no hay hover.
-      "absolute right-3 top-3 rounded-lg p-1.5 text-muted-foreground transition-colors duration-rel-micro ease-rel-out hover:bg-surface-subtle hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
+      "absolute right-2 top-2 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors duration-rel-micro ease-rel-out hover:bg-surface-subtle hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
       className
     )}
     toast-close=""

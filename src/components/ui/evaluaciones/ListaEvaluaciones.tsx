@@ -11,7 +11,7 @@ import type { Evaluacion } from "@/types/evaluacion";
 
 import FormularioEvaluacion from "./FormularioEvaluacion";
 import DrawerAsignarUsuarios from "./DrawerAsignarUsuarios";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -135,7 +135,7 @@ export default function ListaEvaluaciones() {
                               Cancelar
                             </AlertDialogCancel>
                             <AlertDialogAction
-                              className="bg-red-600 hover:bg-red-700"
+                              className={buttonVariants({ variant: "destructive" })}
                               onClick={confirmarEliminarEvaluacion}
                             >
                               Eliminar
