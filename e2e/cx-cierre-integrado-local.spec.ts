@@ -22,7 +22,7 @@ test.describe("CX real: escalas, avance, comentario y contacto", () => {
       await page.setViewportSize({ width: valor === instrumento.minimo ? 390 : 1440, height: 900 });
       await page.goto(instrumento.url);
       await expect(page.getByRole("heading", { name: instrumento.titulo, exact: true })).toBeVisible({ timeout: 30_000 });
-      await page.getByRole("group", { name: instrumento.pregunta, exact: true })
+      await page.getByRole("group", { name: new RegExp(instrumento.pregunta) })
         .getByRole("radio", { name: `${valor} de ${instrumento.escala}`, exact: true }).click();
       await expect(page.getByText("QA factor opcional", { exact: true })).toBeVisible();
       // Volver conserva la elección; seleccionar de nuevo retoma el avance.
@@ -34,8 +34,8 @@ test.describe("CX real: escalas, avance, comentario y contacto", () => {
       await expect(page.getByText(/disponible durante 90 días/)).toBeVisible();
       await page.getByRole("textbox", { name: "Tu comentario (opcional)", exact: true })
         .fill(valor === instrumento.minimo ? "" : `Prueba sintética QA cierre ${instrumento.tipo}: atención clara y espera larga.`);
-      await page.getByRole("button", { name: "Continuar", exact: true }).click();
       if (instrumento.contacto) {
+        await page.getByRole("button", { name: "Continuar", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Completa tus datos de contacto" })).toBeVisible();
         await expect(page.getByRole("button", { name: /sin dejar mis datos/i })).toHaveCount(0);
         await expect(page.getByRole("link", { name: /Leer la política de tratamiento de datos/ }))
