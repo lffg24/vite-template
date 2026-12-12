@@ -92,7 +92,7 @@ export function FichaPersona({
               <EstadoVacio
                 titulo="Sin evaluaciones registradas"
                 descripcion="Registra la primera para que el colaborador cuente en la cobertura."
-                escena="ninguna"
+                escena="sgsstExamenesMedicos"
               />
             ) : (
               <ul className="space-y-3">

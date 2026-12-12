@@ -95,7 +95,7 @@ export function RegistroDeFormacion({
           {previos === null ? (
             <ZonaCargando cargando esqueleto={<EsqueletoLista fichas={2} />} etiqueta="Cargando lo ya anotado"><></></ZonaCargando>
           ) : previos.length === 0 ? (
-            <EstadoVacio escena="ninguna" titulo="Aún no se ha anotado nada" descripcion="Cuando se anote una formación de esta persona aparecerá aquí." />
+            <EstadoVacio escena="sgsstCapacitacion" titulo="Aún no se ha anotado nada" descripcion="Cuando se anote una formación de esta persona aparecerá aquí." />
           ) : (
             <ul className="space-y-2">
               {previos.map((r) => (

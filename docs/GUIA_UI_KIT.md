@@ -93,6 +93,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |
 | Comparar segmentos | `BarrasClasificadas` | `shared/ui/reporte/BarrasClasificadas.tsx` |
 | Brecha entre grupos | `Mancuerna` | `shared/ui/reporte/Mancuerna.tsx` |
+| Un tablero de cifras parametrizable | `CuadroDeMando` + `CifraDelCuadro` | `shared/ui/cuadro/CuadroDeMando.tsx` |
+| Armar el tablero (cifras, orden, meta) | `EditorCuadro` | `shared/ui/cuadro/EditorCuadro.tsx` |
 | Qué mirar primero, con evidencia | `HallazgoClave` | `shared/ui/reporte/HallazgoClave.tsx` |
 | La tabla que respalda una gráfica | `DatosDeGrafica` | `shared/ui/reporte/DatosDeGrafica.tsx` |
 | Escribir cifras y exportar CSV | `formatearCifra`, `descargarCsv` | `shared/ui/reporte/formato.ts` |
