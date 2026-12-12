@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
-import { ArrowLeft, Pencil, Plus, SquareKanban, Users } from "lucide-react";
+import { ArrowLeft, ListTree, Pencil, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -76,6 +76,7 @@ export default function GestionProyectoPage() {
   const [guardandoComentario, setGuardandoComentario] = useState(false);
   const [errorComentario, setErrorComentario] = useState<string | null>(null);
   const controladorActividad = useRef<AbortController | null>(null);
+  const temporizadorFormulario = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [padreId, setPadreId] = useState("");
   const [enVuelo, setEnVuelo] = useState<Set<string>>(() => new Set());
   const [revision, setRevision] = useState(0);
@@ -114,6 +115,11 @@ export default function GestionProyectoPage() {
       .map((relacion) => relacion.padre) ?? []);
     return issues.filter((issue) => permitidos.has(issue.tipo_codigo) && issue.estado_registro === "ACTIVO");
   }, [configuracion, issues, tipoActual]);
+  const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
+
+  useEffect(() => () => {
+    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
+  }, []);
 
   async function guardarIssue(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -256,16 +262,40 @@ export default function GestionProyectoPage() {
     setDialogo(true);
   }
 
-  function abrirEdicion(issue: IssueGestion) {
+  function prepararFormulario(issue: IssueGestion | null, tipoInicial: string, idPadre = "") {
     setError(null);
     setIssueEditando(issue);
-    setTipoCodigo(issue.tipo_codigo);
-    setTitulo(issue.titulo);
-    setDescripcion(issue.descripcion ?? "");
-    setPrioridad(issue.prioridad);
-    setPadreId(issue.padre_issue_id ?? "");
-    setCamposIssue(issue.campos ?? {});
-    setDialogo(true);
+    setTipoCodigo(tipoInicial);
+    setTitulo(issue?.titulo ?? "");
+    setDescripcion(issue?.descripcion ?? "");
+    setPrioridad(issue?.prioridad ?? "MEDIA");
+    setPadreId(issue?.padre_issue_id ?? idPadre);
+    setCamposIssue(issue?.campos ?? {});
+  }
+
+  function abrirFormularioAlCerrarDetalle(issue: IssueGestion | null, tipoInicial: string, cerrarDetalle: () => void, idPadre = "") {
+    prepararFormulario(issue, tipoInicial, idPadre);
+    // El panel de detalle usa un portal propio. Se desmonta primero para que
+    // el diálogo no quede detrás de su capa modal en navegadores móviles.
+    cerrarDetalle();
+    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
+    temporizadorFormulario.current = setTimeout(() => {
+      temporizadorFormulario.current = null;
+      setDialogo(true);
+    }, 0);
+  }
+
+  function abrirEdicion(issue: IssueGestion, cerrarDetalle: () => void) {
+    abrirFormularioAlCerrarDetalle(issue, issue.tipo_codigo, cerrarDetalle);
+  }
+
+  function abrirCreacionSubtarea(padre: IssueGestion, cerrarDetalle: () => void) {
+    const hijosPermitidos = configuracion?.definicion.jerarquia
+      .filter((relacion) => relacion.padre === padre.tipo_codigo)
+      .map((relacion) => relacion.hijo) ?? [];
+    const tipoHijo = tiposSubtarea.find((tipo) => hijosPermitidos.includes(tipo.codigo));
+    if (!tipoHijo) return;
+    abrirFormularioAlCerrarDetalle(null, tipoHijo.codigo, cerrarDetalle, padre.id);
   }
 
   function cerrarFormulario(abierto: boolean) {
@@ -303,10 +333,33 @@ export default function GestionProyectoPage() {
             alCambiarTareaAbierta={cambiarIssueAbierto}
             nombreElemento="issues"
             claveMemoria={`abril360.gestion.${espacioId}.${proyectoId}.vista`}
-            detalle={(tarea) => ({
+            detalle={(tarea, cerrarDetalle) => ({
               descripcion: tarea.origen?.descripcion || "Sin descripción.",
-              campos: tarea.origen ? camposDetalle(tarea.origen, configuracion?.definicion) : [],
-              acciones: tarea.origen ? <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!)}><Pencil aria-hidden="true" />Editar issue</Button> : undefined,
+              campos: tarea.origen ? [
+                ...camposDetalle(tarea.origen, configuracion?.definicion).filter((campo) => campo.etiqueta !== "Issue padre"),
+                ...(tarea.origen.padre_issue_id ? (() => {
+                  const padre = issues.find((issue) => issue.id === tarea.origen!.padre_issue_id);
+                  return [{ etiqueta: "Issue padre", valor: padre ? `${padre.clave} · ${padre.titulo}` : "Issue padre" }];
+                })() : []),
+                ...(() => {
+                  const hijos = issues.filter((issue) => issue.padre_issue_id === tarea.origen!.id && issue.estado_registro === "ACTIVO");
+                  if (!hijos.length) return [];
+                  return [{
+                    etiqueta: "Subtareas",
+                    valor: <ul className="space-y-2">{hijos.map((hijo) => (
+                      <li key={hijo.id}>
+                        <button type="button" className="text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => cambiarIssueAbierto(hijo.id)}>
+                          {hijo.clave} · {hijo.titulo} <span className="text-rel-muted">({hijo.estado_nombre})</span>
+                        </button>
+                      </li>
+                    ))}</ul>,
+                  }];
+                })(),
+              ] : [],
+              acciones: tarea.origen ? <div className="flex flex-wrap gap-2">
+                {tiposSubtarea.some((tipo) => configuracion?.definicion.jerarquia.some((relacion) => relacion.padre === tarea.origen!.tipo_codigo && relacion.hijo === tipo.codigo)) ? <Button type="button" variant="relOutline" onClick={() => abrirCreacionSubtarea(tarea.origen!, cerrarDetalle)}><ListTree aria-hidden="true" />Nueva subtarea</Button> : null}
+                <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!, cerrarDetalle)}><Pencil aria-hidden="true" />Editar issue</Button>
+              </div> : undefined,
               actividad,
               cargandoActividad,
               actividadAccion: <form className="space-y-3" onSubmit={guardarComentario}>
