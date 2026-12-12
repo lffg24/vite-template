@@ -9,6 +9,7 @@ import { AvisoContexto } from "@/features/contexto/AvisoContexto";
 import { EmpresaActivaEtiqueta } from "@/features/contexto/EmpresaActivaEtiqueta";
 import { ProveedorContexto, useContexto } from "@/features/contexto/ProveedorContexto";
 import { SelectorContexto } from "@/features/contexto/SelectorContexto";
+import { Ambiente } from "@/shared/ui/ambiente";
 function iniciales(nombre: string): string {
   const letras = nombre
     .split(/\s+/)
@@ -40,7 +41,7 @@ function Shell() {
       {/* El salto antecede al menú para que el teclado pueda omitirlo completo. */}
       <a
         href="#contenido-capacitaciones"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-rel-dark"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-rel-accent-foreground"
       >
         Saltar al contenido
       </a>
@@ -61,7 +62,9 @@ function Shell() {
         barraMovil={<EmpresaActivaEtiqueta />}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col p-6">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="hojas" intensidad="sutil" />
         <AvisoContexto />
         <div id="contenido-capacitaciones" className="min-w-0 flex-1">
           {/* `key={epoch}`: al cambiar de empresa el módulo entero se remonta, así
@@ -115,7 +118,7 @@ function SinAccesoAlModulo() {
       </p>
       <a
         href="/"
-        className="mt-6 inline-flex items-center rounded-rel-control bg-rel-accent px-4 py-2 text-sm font-bold text-rel-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-primary focus-visible:ring-offset-2"
+        className="mt-6 inline-flex items-center rounded-rel-control bg-rel-accent px-4 py-2 text-sm font-bold text-rel-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rel-primary focus-visible:ring-offset-2"
       >
         Volver al inicio
       </a>

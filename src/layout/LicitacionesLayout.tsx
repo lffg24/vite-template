@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import { useEffectiveNavigation } from "@/features/navigation/useEffectiveNavigation";
 import { useAuth } from "@/context/AuthContext";
+import { Ambiente } from "@/shared/ui/ambiente";
 
 export default function LicitacionesLayout() {
   const menu = useEffectiveNavigation();
@@ -30,7 +31,9 @@ export default function LicitacionesLayout() {
         footerLink=""
         footerLinkLabel=""
       />
-      <main className="min-w-0 flex-1 p-3 sm:p-6">
+      <main className="relative isolate min-w-0 flex-1 p-3 sm:p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="puntos" intensidad="sutil" />
         <Outlet />
       </main>
     </div>

@@ -8,6 +8,7 @@ import { PorEmpresaActiva } from "@/features/contexto/PorEmpresaActiva";
 import { ProveedorContexto } from "@/features/contexto/ProveedorContexto";
 import { SelectorContexto } from "@/features/contexto/SelectorContexto";
 import { TransicionDePagina } from "@/shared/ui/TransicionDePagina";
+import { Ambiente } from "@/shared/ui/ambiente";
 
 export default function CxLayout() {
   return (
@@ -25,7 +26,7 @@ function Shell() {
 
   return (
     <div className="rel-scope flex min-h-screen flex-col bg-rel-canvas font-rel-body text-rel-dark sm:flex-row">
-      <a href="#contenido-cx" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-rel-dark">
+      <a href="#contenido-cx" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-rel-control focus:bg-rel-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-rel-accent-foreground">
         Saltar al contenido
       </a>
       <RoleSidebar
@@ -37,7 +38,9 @@ function Shell() {
         renderContexto={(compacto) => <SelectorContexto compacto={compacto} />}
         barraMovil={<EmpresaActivaEtiqueta />}
       />
-      <main id="contenido-cx" className="min-w-0 flex-1 p-4 sm:p-6">
+      <main id="contenido-cx" className="relative isolate min-w-0 flex-1 p-4 sm:p-6">
+        {/* ABRIL Ambient: fondo decorativo del módulo, detrás de todo y recortado a esta zona. */}
+        <Ambiente composicion="esquina" intensidad="sutil" />
         <AvisoContexto />
         <PorEmpresaActiva>
           <TransicionDePagina>

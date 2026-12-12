@@ -34,6 +34,7 @@ it("muestra la vista móvil y publica tras confirmación", async () => {
   await waitFor(() => expect(publicarEncuestaCx).toHaveBeenCalledWith("123"));
   expect(await screen.findByText(/Nueva versión publicada/)).toBeInTheDocument();
   expect(screen.getByText("Versión 1 publicada · simulación sin registrar respuestas")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Datos de contacto del encuestado/ })).not.toBeInTheDocument();
   const marco = screen.getByTitle("Vista previa móvil") as HTMLIFrameElement;
   fireEvent.load(marco);
   await waitFor(() => expect(within(marco.contentDocument!.body).getByText("¿Qué opinas?")).toBeVisible());
@@ -56,7 +57,13 @@ it("explica que la versión publicada no se edita y ofrece clonarla en primer pl
 
   expect(await screen.findByText("La versión 1 está publicada")).toBeInTheDocument();
   expect(screen.getByText("Versión 1 publicada · simulación sin registrar respuestas")).toBeVisible();
-  expect(screen.getByText(/sus 1 preguntas quedan intactas/)).toBeInTheDocument();
+  expect(screen.getByText(/Consulta sus 1 preguntas/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Última versión publicada" })).toBeVisible();
+  expect(screen.getByText("Escala")).toBeVisible();
+  expect(screen.getByText("CSAT · 1 a 5")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Agregar indicador principal" })).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Título *")).toBeDisabled();
+  expect(editarEncuestaCx).not.toHaveBeenCalled();
   expect(screen.queryByText("El borrador está vacío")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Crear versión 2 desde la última" }));
   await waitFor(() => expect(clonarVersionCx).toHaveBeenCalledWith("123"));
@@ -110,4 +117,33 @@ it("guarda null cuando la captura se apaga", async () => {
   await waitFor(() => expect(editarEncuestaCx).toHaveBeenCalledWith("123", expect.objectContaining({
     contacto: null,
   })));
+});
+
+it("consulta la última versión con varias preguntas y clona toda su configuración", async () => {
+  const items = [encuesta.borrador[0], { tipo: "FACTOR" as const, enunciado: "¿Cómo fue la espera?", obligatorio: false, factor_id: "factor" }];
+  const actual = { id: "v2", numero: 2, publicado_en: "2026-12-11T12:00:00Z", items,
+    contacto: { pide_telefono: true }, pregunta_texto: { enunciado: "¿Qué mejorarías?" } };
+  const anterior = { ...actual, id: "v1", numero: 1, items: [{ ...items[0], enunciado: "Pregunta antigua" }], contacto: null };
+  vi.mocked(obtenerEncuestaCx).mockResolvedValue({ ...encuesta, borrador: [], versiones: [actual, anterior] });
+  vi.mocked(clonarVersionCx).mockResolvedValue({ ...encuesta, borrador: items, contacto: actual.contacto, pregunta_texto: actual.pregunta_texto, versiones: [actual, anterior] });
+  render(<MemoryRouter initialEntries={["/cx/encuestas/123/editar"]}><Routes><Route path="/cx/encuestas/:id/editar" element={<ConstructorEncuestaCxPage />} /></Routes></MemoryRouter>);
+  expect(await screen.findByText("La versión 2 está publicada")).toBeVisible();
+  expect(screen.queryByText("Pregunta antigua")).not.toBeInTheDocument();
+  expect(screen.getByText("¿Qué mejorarías?")).toBeVisible();
+  expect(screen.getByText(/Nombre y correo requeridos con consentimiento; teléfono opcional/)).toBeVisible();
+  const principal = screen.getByRole("button", { name: /Indicador principal/ });
+  const factor = screen.getByRole("button", { name: /Factor 1.*Cómo fue la espera/ });
+  expect(principal).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(factor);
+  expect(factor).toHaveAttribute("aria-expanded", "true");
+  expect(principal).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByText("Factor · 1 a 5")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Quitar factor 1" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Crear versión 3 desde la última" }));
+  expect(await screen.findByText(/Borrador creado desde la última versión/)).toBeVisible();
+  expect(screen.getByLabelText("Título *")).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: /Datos de contacto del encuestado/ }));
+  expect(screen.getByRole("checkbox", { name: /Pedir también el teléfono/ })).toBeChecked();
+  expect(clonarVersionCx).toHaveBeenCalledWith("123");
+  expect(editarEncuestaCx).not.toHaveBeenCalled();
 });

@@ -21,6 +21,7 @@ import { listarCatalogoCx } from "@/services/cxPuntosFactoresService";
 import type { FactorCx } from "@/types/cxPuntosFactores";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { Caja } from "@/shared/ui/Caja";
+import { Aviso } from "@/shared/ui/Aviso";
 
 const inicio: ItemCx = { tipo: "CSAT", enunciado: "¿Qué tan satisfecho estás con la experiencia?", obligatorio: true };
 const nombres: Record<TipoItemCx, string> = { NPS_RELACIONAL: "NPS relacional · 0 a 10", NPS_EXPERIENCIA: "NPS experiencia · 0 a 10", CSAT: "CSAT · 1 a 5", CES: "CES · 1 a 7", FACTOR: "Factor · 1 a 5" };
@@ -61,7 +62,8 @@ export default function ConstructorEncuestaCxPage() {
 
   const aplicar = useCallback((dato: EncuestaCx) => {
     setEncuesta(dato); setTitulo(dato.titulo); setItems(dato.borrador);
-    setSeccionAbierta(dato.borrador[0] ? claveDe(dato.borrador[0]) : null);
+    const primera = dato.borrador[0] ?? dato.versiones[0]?.items[0];
+    setSeccionAbierta(primera ? claveDe(primera) : null);
     setPreguntaTexto(dato.pregunta_texto ?? null);
     setContacto(dato.contacto); setSucio(false);
   }, []);
@@ -138,25 +140,21 @@ export default function ConstructorEncuestaCxPage() {
     <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(17rem,0.75fr)]">
       <GrupoSeccionesPlegables valor={seccionAbierta} alCambiar={setSeccionAbierta}>
       <form onSubmit={guardar} className="min-w-0 space-y-5">
-        <Panel titulo="Borrador editable">
-          <div><Label htmlFor="cx-titulo-editor">Título *</Label><Input id="cx-titulo-editor" value={titulo} maxLength={200} disabled={ocupado} onChange={(e) => { setTitulo(e.target.value); setSucio(true); }} /></div>
-          {items.length === 0 ? (
-            <EstadoVacio
-              escena={ultima ? "checklist" : "cxSurveyDesign"}
-              className="mt-5"
-              titulo={ultima ? `La versión ${ultima.numero} está publicada` : "El borrador está vacío"}
-              descripcion={ultima
-                ? `La versión publicada y sus ${ultima.items.length} preguntas quedan intactas. Crea la versión ${ultima.numero + 1} desde esta para editarla.`
-                : "Empieza por el indicador principal; los factores se añaden después, hasta once."}
-              accion={ultima
-                ? <Button type="button" variant="rel" disabled={ocupado} onClick={() => void clonar()}>Crear versión {ultima.numero + 1} desde la última</Button>
-                : <Button type="button" variant="relOutline" disabled={ocupado} onClick={() => { setItems([inicio]); setSeccionAbierta(claveDe(inicio)); setSucio(true); }}>Agregar indicador principal</Button>}
-            />
-          ) : null}
-          <ol className="mt-5 space-y-4">{items.map((item, indice) => <li key={claveDe(item)}><SeccionPlegable idGrupo={claveDe(item)} titulo={indice === 0 ? "Indicador principal" : `Factor ${indice}`} descripcion={item.enunciado || "Escribe la pregunta"} accion={indice > 0 ? <Button type="button" variant="relOutline" size="sm" disabled={ocupado} aria-label={`Quitar factor ${indice}`} onClick={() => { setItems((actuales) => actuales.filter((_, n) => n !== indice)); setSucio(true); }}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button> : undefined}><div className="grid gap-3"><div><Label htmlFor={`tipo-${indice}`}>Escala</Label><Desplegable id={`tipo-${indice}`} value={item.tipo} disabled={ocupado || indice > 0} onChange={(e) => actualizar(indice, { tipo: e.target.value as TipoItemCx })}>{indice === 0 ? Object.entries(nombres).filter(([tipo]) => tipo !== "FACTOR").map(([tipo, nombre]) => <option key={tipo} value={tipo}>{nombre}</option>) : <option value="FACTOR">{nombres.FACTOR}</option>}</Desplegable></div>{indice > 0 ? <div><Label htmlFor={`factor-${indice}`}>Factor del catálogo *</Label><Desplegable id={`factor-${indice}`} value={item.factor_id || ""} disabled={ocupado || cargandoFactores} onChange={(e) => actualizar(indice, { factor_id: e.target.value || null })}><option value="">Selecciona un factor</option>{item.factor_id && !factores.some((factor) => factor.id === item.factor_id) ? <option value={item.factor_id}>Factor de una versión anterior</option> : null}{factores.map((factor) => <option key={factor.id} value={factor.id}>{factor.nombre}</option>)}</Desplegable>{errorFactores ? <p role="alert" className="mt-1 text-sm text-rel-danger">{errorFactores}</p> : null}{cursorFactores ? <Button type="button" variant="relGhost" size="sm" disabled={cargandoFactores} onClick={() => void cargarFactores(cursorFactores)}>Cargar más factores</Button> : null}</div> : null}<div><Label htmlFor={`enunciado-${indice}`}>Pregunta *</Label><Input id={`enunciado-${indice}`} value={item.enunciado} maxLength={500} disabled={ocupado} onChange={(e) => actualizar(indice, { enunciado: e.target.value })} /></div><Casilla marcada={item.obligatorio} deshabilitada={ocupado || indice === 0} alCambiar={(obligatorio) => actualizar(indice, { obligatorio })} etiqueta={`Respuesta obligatoria${indice === 0 ? " para el indicador" : ""}`} /></div></SeccionPlegable></li>)}</ol>
+        <Panel titulo={vistaPublicada ? "Última versión publicada" : "Borrador editable"}>
+          <div><Label htmlFor="cx-titulo-editor">Título *</Label><Input id="cx-titulo-editor" value={titulo} maxLength={200} disabled={ocupado || Boolean(vistaPublicada)} onChange={(e) => { setTitulo(e.target.value); setSucio(true); }} /></div>
+          {vistaPublicada ? <Aviso tono="info" className="mt-5" titulo={`La versión ${vistaPublicada.numero} está publicada`}
+            acciones={<Button type="button" variant="rel" disabled={ocupado} onClick={() => void clonar()}>Crear versión {vistaPublicada.numero + 1} desde la última</Button>}>
+            Consulta sus {vistaPublicada.items.length} preguntas y su configuración. Para editar, crea un nuevo borrador.
+          </Aviso> : items.length === 0 ? <EstadoVacio escena="cxSurveyDesign" className="mt-5" titulo="El borrador está vacío"
+            descripcion="Empieza por el indicador principal; los factores se añaden después, hasta once."
+            accion={<Button type="button" variant="relOutline" disabled={ocupado} onClick={() => { setItems([inicio]); setSeccionAbierta(claveDe(inicio)); setSucio(true); }}>Agregar indicador principal</Button>} /> : null}
+          <ol className="mt-5 space-y-4">{itemsVistaPrevia.map((item, indice) => <li key={claveDe(item)}><SeccionPlegable idGrupo={claveDe(item)} titulo={indice === 0 ? "Indicador principal" : `Factor ${indice}`} descripcion={item.enunciado || "Escribe la pregunta"} accion={indice > 0 && !vistaPublicada ? <Button type="button" variant="relOutline" size="sm" disabled={ocupado} aria-label={`Quitar factor ${indice}`} onClick={() => { setItems((actuales) => actuales.filter((_, n) => n !== indice)); setSucio(true); }}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button> : undefined}>{vistaPublicada ? <dl className="space-y-3 text-sm"><div><dt className="text-rel-muted">Escala</dt><dd className="font-semibold text-rel-dark">{nombres[item.tipo]}</dd></div><div><dt className="text-rel-muted">Pregunta</dt><dd className="break-words text-rel-dark">{item.enunciado}</dd></div><div><dt className="text-rel-muted">Respuesta</dt><dd className="text-rel-dark">{item.obligatorio ? "Obligatoria" : "Opcional"}</dd></div></dl> : <div className="grid gap-3"><div><Label htmlFor={`tipo-${indice}`}>Escala</Label><Desplegable id={`tipo-${indice}`} value={item.tipo} disabled={ocupado || indice > 0} onChange={(e) => actualizar(indice, { tipo: e.target.value as TipoItemCx })}>{indice === 0 ? Object.entries(nombres).filter(([tipo]) => tipo !== "FACTOR").map(([tipo, nombre]) => <option key={tipo} value={tipo}>{nombre}</option>) : <option value="FACTOR">{nombres.FACTOR}</option>}</Desplegable></div>{indice > 0 ? <div><Label htmlFor={`factor-${indice}`}>Factor del catálogo *</Label><Desplegable id={`factor-${indice}`} value={item.factor_id || ""} disabled={ocupado || cargandoFactores} onChange={(e) => actualizar(indice, { factor_id: e.target.value || null })}><option value="">Selecciona un factor</option>{item.factor_id && !factores.some((factor) => factor.id === item.factor_id) ? <option value={item.factor_id}>Factor de una versión anterior</option> : null}{factores.map((factor) => <option key={factor.id} value={factor.id}>{factor.nombre}</option>)}</Desplegable>{errorFactores ? <p role="alert" className="mt-1 text-sm text-rel-danger">{errorFactores}</p> : null}{cursorFactores ? <Button type="button" variant="relGhost" size="sm" disabled={cargandoFactores} onClick={() => void cargarFactores(cursorFactores)}>Cargar más factores</Button> : null}</div> : null}<div><Label htmlFor={`enunciado-${indice}`}>Pregunta *</Label><Input id={`enunciado-${indice}`} value={item.enunciado} maxLength={500} disabled={ocupado} onChange={(e) => actualizar(indice, { enunciado: e.target.value })} /></div><Casilla marcada={item.obligatorio} deshabilitada={ocupado || indice === 0} alCambiar={(obligatorio) => actualizar(indice, { obligatorio })} etiqueta={`Respuesta obligatoria${indice === 0 ? " para el indicador" : ""}`} /></div>}</SeccionPlegable></li>)}</ol>
           <div className="mt-5 flex flex-wrap gap-2">{items.length > 0 && items.length < 12 ? <Button type="button" variant="relOutline" disabled={ocupado} onClick={() => { const nuevo: ItemCx = { tipo: "FACTOR", enunciado: "", obligatorio: false }; setItems((actuales) => [...actuales, nuevo]); setSeccionAbierta(claveDe(nuevo)); setSucio(true); }}><Plus className="mr-2 h-4 w-4" aria-hidden="true" />Agregar factor</Button> : null}</div>
         </Panel>
-        <SeccionPlegable idGrupo="texto-libre" titulo="Pregunta abierta opcional" descripcion={preguntaTexto ? "Comentario al final de las calificaciones" : "Sin comentario"}>
+        {vistaPublicada ? <Panel titulo="Configuración de la versión"><dl className="space-y-4 text-sm">
+          <div><dt className="font-semibold text-rel-dark">Comentario opcional</dt><dd className="mt-1 break-words text-rel-muted">{textoVistaPrevia?.enunciado || "Sin pregunta abierta"}</dd></div>
+          <div><dt className="font-semibold text-rel-dark">Datos de contacto</dt><dd className="mt-1 text-rel-muted">{contactoVistaPrevia ? `Nombre y correo requeridos con consentimiento${contactoVistaPrevia.pide_telefono ? "; teléfono opcional" : ""}.` : "Encuesta anónima"}</dd></div>
+        </dl></Panel> : <><SeccionPlegable idGrupo="texto-libre" titulo="Pregunta abierta opcional" descripcion={preguntaTexto ? "Comentario al final de las calificaciones" : "Sin comentario"}>
           <Casilla marcada={preguntaTexto !== null} deshabilitada={ocupado} etiqueta="Permitir un comentario al final"
             alCambiar={marcada => { setPreguntaTexto(marcada ? { enunciado: "¿Qué influyó más en tu calificación?" } : null); setSucio(true); }} />
           {preguntaTexto && <div className="mt-4 space-y-3">
@@ -173,7 +171,7 @@ export default function ConstructorEncuestaCxPage() {
             <Casilla marcada={contacto.pide_telefono} deshabilitada={ocupado} alCambiar={(marcada) => { setContacto({ pide_telefono: marcada }); setSucio(true); setMensaje(""); }} etiqueta="Pedir también el teléfono" descripcion="Opcional para quien responde; es el único campo que puede quedar en blanco." />
             <Caja como="p" tono="hundida" className="mt-4 text-sm text-rel-dark">Para publicar esta versión hace falta un texto vigente de autorización de tratamiento de datos. Si no existe, la publicación se rechaza.</Caja>
           </div> : null}
-        </SeccionPlegable>
+        </SeccionPlegable></>}
         <Panel><div className="flex flex-col gap-3 sm:flex-row"><Button type="submit" variant="rel" disabled={ocupado || !sucio} className="w-full sm:w-auto">{ocupado ? "Guardando…" : "Guardar borrador"}</Button><Button type="button" variant="relOutline" disabled={!publicable} onClick={() => setConfirmar(true)} className="w-full sm:w-auto">Publicar versión</Button></div><p className="mt-3 text-sm text-rel-muted">{items.length === 0 && ultima ? `La versión ${ultima.numero} publicada es inmutable; editar crea la versión ${ultima.numero + 1}.` : sucio ? "Guarda los cambios antes de publicar." : !principalValido ? "Añade un indicador principal obligatorio para publicar." : "La publicación fija las preguntas y su escala. Una edición posterior crea otra versión."}</p></Panel>
       </form>
       </GrupoSeccionesPlegables>

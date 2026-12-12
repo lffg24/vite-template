@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
-import { ArrowLeft, Pencil, Plus, SquareKanban, Users } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, ListTree, Pencil, Plus, SquareKanban, Users } from "lucide-react";
+import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,6 +22,7 @@ import {
   listarHistorialGestion, listarIssuesGestion, obtenerConfiguracionGestion,
   obtenerProyectoGestion, transicionarIssueGestion,
 } from "@/features/gestion/api";
+import type { AmbitoGestion } from "@/features/gestion/api";
 import type { ConfiguracionGestion, DefinicionGestion, IssueGestion, ProyectoGestion } from "@/features/gestion/types";
 
 function mensajeError(error: unknown) {
@@ -52,6 +53,8 @@ function camposDetalle(issue: IssueGestion, definicion?: DefinicionGestion) {
 
 export default function GestionProyectoPage() {
   const { espacioId = "", proyectoId = "" } = useParams();
+  const esPersonal = useMatch("/gestion/personal/espacios/:espacioId/proyectos/:proyectoId") !== null;
+  const ambito: AmbitoGestion = esPersonal ? "personal" : "empresa";
   const [proyecto, setProyecto] = useState<ProyectoGestion | null>(null);
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
@@ -73,6 +76,7 @@ export default function GestionProyectoPage() {
   const [guardandoComentario, setGuardandoComentario] = useState(false);
   const [errorComentario, setErrorComentario] = useState<string | null>(null);
   const controladorActividad = useRef<AbortController | null>(null);
+  const temporizadorFormulario = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [padreId, setPadreId] = useState("");
   const [enVuelo, setEnVuelo] = useState<Set<string>>(() => new Set());
   const [revision, setRevision] = useState(0);
@@ -82,9 +86,9 @@ export default function GestionProyectoPage() {
     setCargando(true); setError(null);
     try {
       const [p, c, i] = await Promise.all([
-        obtenerProyectoGestion(espacioId, proyectoId, signal),
-        obtenerConfiguracionGestion(espacioId, signal),
-        listarIssuesGestion(espacioId, proyectoId, signal),
+        obtenerProyectoGestion(espacioId, proyectoId, signal, ambito),
+        obtenerConfiguracionGestion(espacioId, signal, ambito),
+        listarIssuesGestion(espacioId, proyectoId, signal, ambito),
       ]);
       if (!signal?.aborted) {
         setProyecto(p); setConfiguracion(c); setIssues(i.items);
@@ -94,7 +98,7 @@ export default function GestionProyectoPage() {
     } finally {
       if (!signal?.aborted) setCargando(false);
     }
-  }, [espacioId, proyectoId]);
+  }, [espacioId, proyectoId, ambito]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -111,6 +115,11 @@ export default function GestionProyectoPage() {
       .map((relacion) => relacion.padre) ?? []);
     return issues.filter((issue) => permitidos.has(issue.tipo_codigo) && issue.estado_registro === "ACTIVO");
   }, [configuracion, issues, tipoActual]);
+  const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
+
+  useEffect(() => () => {
+    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
+  }, []);
 
   async function guardarIssue(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -138,7 +147,7 @@ export default function GestionProyectoPage() {
           descripcion: descripcion.trim() || null,
           prioridad,
           campos: valoresPermitidos,
-        });
+        }, ambito);
         setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
       } else {
         const nuevo = await crearIssueGestion(espacioId, proyectoId, {
@@ -148,7 +157,7 @@ export default function GestionProyectoPage() {
           prioridad,
           padre_issue_id: padreId || undefined,
           campos: valoresPermitidos,
-        });
+        }, ambito);
         setIssues((actual) => [...actual, nuevo]);
       }
       setDialogo(false); setIssueEditando(null); setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
@@ -169,8 +178,8 @@ export default function GestionProyectoPage() {
     controladorActividad.current = controller;
     setCargandoActividad(true);
     Promise.all([
-      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal),
-      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal),
+      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
+      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
     ]).then(([comentarios, historial]) => {
       if (controller.signal.aborted) return;
       const items: EventoActividad[] = [
@@ -204,14 +213,14 @@ export default function GestionProyectoPage() {
     }).finally(() => {
       if (!controller.signal.aborted) setCargandoActividad(false);
     });
-  }, [espacioId, proyectoId]);
+  }, [espacioId, proyectoId, ambito]);
 
   async function guardarComentario(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!idIssueAbierto || !textoComentario.trim()) return;
     setGuardandoComentario(true); setErrorComentario(null);
     try {
-      await crearComentarioGestion(espacioId, proyectoId, idIssueAbierto, textoComentario.trim());
+      await crearComentarioGestion(espacioId, proyectoId, idIssueAbierto, textoComentario.trim(), ambito);
       setTextoComentario("");
       cambiarIssueAbierto(idIssueAbierto);
     } catch (e) {
@@ -234,7 +243,7 @@ export default function GestionProyectoPage() {
       const actualizado = await transicionarIssueGestion(espacioId, proyectoId, issue.id, {
         version_esperada: issue.version,
         estado_destino: destino.id,
-      });
+      }, ambito);
       setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
     } catch (e) {
       setError(mensajeError(e));
@@ -253,16 +262,40 @@ export default function GestionProyectoPage() {
     setDialogo(true);
   }
 
-  function abrirEdicion(issue: IssueGestion) {
+  function prepararFormulario(issue: IssueGestion | null, tipoInicial: string, idPadre = "") {
     setError(null);
     setIssueEditando(issue);
-    setTipoCodigo(issue.tipo_codigo);
-    setTitulo(issue.titulo);
-    setDescripcion(issue.descripcion ?? "");
-    setPrioridad(issue.prioridad);
-    setPadreId(issue.padre_issue_id ?? "");
-    setCamposIssue(issue.campos ?? {});
-    setDialogo(true);
+    setTipoCodigo(tipoInicial);
+    setTitulo(issue?.titulo ?? "");
+    setDescripcion(issue?.descripcion ?? "");
+    setPrioridad(issue?.prioridad ?? "MEDIA");
+    setPadreId(issue?.padre_issue_id ?? idPadre);
+    setCamposIssue(issue?.campos ?? {});
+  }
+
+  function abrirFormularioAlCerrarDetalle(issue: IssueGestion | null, tipoInicial: string, cambiarDetalle: (id: string | null) => void, idPadre = "") {
+    prepararFormulario(issue, tipoInicial, idPadre);
+    // El panel de detalle usa un portal propio. Se desmonta primero para que
+    // el diálogo no quede detrás de su capa modal en navegadores móviles.
+    cambiarDetalle(null);
+    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
+    temporizadorFormulario.current = setTimeout(() => {
+      temporizadorFormulario.current = null;
+      setDialogo(true);
+    }, 0);
+  }
+
+  function abrirEdicion(issue: IssueGestion, cambiarDetalle: (id: string | null) => void) {
+    abrirFormularioAlCerrarDetalle(issue, issue.tipo_codigo, cambiarDetalle);
+  }
+
+  function abrirCreacionSubtarea(padre: IssueGestion, cambiarDetalle: (id: string | null) => void) {
+    const hijosPermitidos = configuracion?.definicion.jerarquia
+      .filter((relacion) => relacion.padre === padre.tipo_codigo)
+      .map((relacion) => relacion.hijo) ?? [];
+    const tipoHijo = tiposSubtarea.find((tipo) => hijosPermitidos.includes(tipo.codigo));
+    if (!tipoHijo) return;
+    abrirFormularioAlCerrarDetalle(null, tipoHijo.codigo, cambiarDetalle, padre.id);
   }
 
   function cerrarFormulario(abierto: boolean) {
@@ -275,9 +308,11 @@ export default function GestionProyectoPage() {
       <PageHeader
         antetitulo={proyecto?.clave || "Proyecto"}
         titulo={proyecto?.nombre || (cargando ? "Cargando proyecto…" : "Proyecto")}
-        descripcion={proyecto?.descripcion || "Organiza el trabajo, sus estados y las subtareas del equipo."}
+        descripcion={proyecto?.descripcion || (esPersonal
+          ? "Organiza tus tareas y sigue su avance en tu espacio personal."
+          : "Organiza el trabajo, sus estados y las subtareas del equipo.")}
         icono={SquareKanban}
-        accion={<div className="flex flex-wrap gap-2"><Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />Equipo</Button><Button asChild type="button" variant="relOutline"><Link to="/gestion/proyectos" viewTransition><ArrowLeft aria-hidden="true" />Volver a proyectos</Link></Button></div>}
+        accion={<div className="flex flex-wrap gap-2">{!esPersonal ? <Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />Equipo</Button> : null}<Button asChild type="button" variant="relOutline"><Link to={esPersonal ? "/gestion/personal" : "/gestion/proyectos"} viewTransition><ArrowLeft aria-hidden="true" />{esPersonal ? "Volver a mi espacio" : "Volver a proyectos"}</Link></Button></div>}
       />
 
       {error ? <Aviso titulo="No se pudo completar la operación" acciones={<Button type="button" size="sm" variant="relOutline" onClick={() => setRevision((r) => r + 1)}>Recargar</Button>}>{error}</Aviso> : null}
@@ -298,10 +333,33 @@ export default function GestionProyectoPage() {
             alCambiarTareaAbierta={cambiarIssueAbierto}
             nombreElemento="issues"
             claveMemoria={`abril360.gestion.${espacioId}.${proyectoId}.vista`}
-            detalle={(tarea) => ({
+            detalle={(tarea, cambiarDetalle) => ({
               descripcion: tarea.origen?.descripcion || "Sin descripción.",
-              campos: tarea.origen ? camposDetalle(tarea.origen, configuracion?.definicion) : [],
-              acciones: tarea.origen ? <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!)}><Pencil aria-hidden="true" />Editar issue</Button> : undefined,
+              campos: tarea.origen ? [
+                ...camposDetalle(tarea.origen, configuracion?.definicion).filter((campo) => campo.etiqueta !== "Issue padre"),
+                ...(tarea.origen.padre_issue_id ? (() => {
+                  const padre = issues.find((issue) => issue.id === tarea.origen!.padre_issue_id);
+                  return [{ etiqueta: "Issue padre", valor: padre ? `${padre.clave} · ${padre.titulo}` : "Issue padre" }];
+                })() : []),
+                ...(() => {
+                  const hijos = issues.filter((issue) => issue.padre_issue_id === tarea.origen!.id && issue.estado_registro === "ACTIVO");
+                  if (!hijos.length) return [];
+                  return [{
+                    etiqueta: "Subtareas",
+                    valor: <ul className="space-y-2">{hijos.map((hijo) => (
+                      <li key={hijo.id}>
+                        <button type="button" className="text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => cambiarDetalle(hijo.id)}>
+                          {hijo.clave} · {hijo.titulo} <span className="text-rel-muted">({hijo.estado_nombre})</span>
+                        </button>
+                      </li>
+                    ))}</ul>,
+                  }];
+                })(),
+              ] : [],
+              acciones: tarea.origen ? <div className="flex flex-wrap gap-2">
+                {tiposSubtarea.some((tipo) => configuracion?.definicion.jerarquia.some((relacion) => relacion.padre === tarea.origen!.tipo_codigo && relacion.hijo === tipo.codigo)) ? <Button type="button" variant="relOutline" onClick={() => abrirCreacionSubtarea(tarea.origen!, cambiarDetalle)}><ListTree aria-hidden="true" />Nueva subtarea</Button> : null}
+                <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!, cambiarDetalle)}><Pencil aria-hidden="true" />Editar issue</Button>
+              </div> : undefined,
               actividad,
               cargandoActividad,
               actividadAccion: <form className="space-y-3" onSubmit={guardarComentario}>
@@ -337,7 +395,7 @@ export default function GestionProyectoPage() {
           </form>
         </DialogContent>
       </Dialog>
-      <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} />
+      {!esPersonal ? <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} /> : null}
     </div>
   );
 }

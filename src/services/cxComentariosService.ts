@@ -21,7 +21,15 @@ export type AspectoComentario = { tema: string; tono: TonoComentario; evidencia:
 export type RevisionComentario = { revision_esperada: number; tono: TonoComentario; aspectos: AspectoComentario[];
   intenciones: IntencionComentario[]; sugerencia_explicita: string | null };
 export type DetalleRevision = RevisionComentario & { puede_revisar: boolean; metodo: "REVISION_HUMANA" };
-export type AnaliticaComentarios = { metodo: "REVISION_HUMANA"; ia_habilitada: false; recibidos: number;
+export type DetalleAnalisisIa = { metodo: "GEMINI" | "PENDIENTE"; estado: "PENDIENTE" | "PROCESANDO" | "COMPLETADO" | "ERROR" | "AGOTADO" | "VENCIDO";
+  motivo: string | null; modelo: string | null; politica: string | null; analizado_en: string | null;
+  modo: "FREE_SYNTHETIC" | "PAID_STANDARD" | "SIN_CONFIGURAR"; sintetico: boolean;
+  resultado: { tono: TonoComentario; evidencia_tono: string; aspectos: AspectoComentario[]; intenciones: IntencionComentario[];
+    sugerencia_explicita: string | null; oportunidades: { propuesta: string; evidencia: string }[] } | null };
+export async function obtenerAnalisisComentario(id: string): Promise<DetalleAnalisisIa> {
+  return (await api.get<DetalleAnalisisIa>(`/cx/resultados/comentarios/${id}/analisis`)).data;
+}
+export type AnaliticaComentarios = { metodo: "GEMINI"; ia_habilitada: boolean; modo: DetalleAnalisisIa["modo"]; errores: number; agotados: number; oportunidades: number; recibidos: number;
   elegibles: number; caducados: number; revisados: number; pendientes: number; cobertura: number | null;
   sugerencias: number; n_minimo: number;
   tonos: { tono: TonoComentario; n: number; porcentaje: number | null }[];

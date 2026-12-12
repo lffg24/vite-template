@@ -268,6 +268,7 @@ const enrutador = createBrowserRouter(
               <Route index element={<Navigate to="/gestion/proyectos" replace />} />
               <Route path="proyectos" element={<GestionProyectosPage />} />
               <Route path="personal" element={<GestionPersonalPage />} />
+              <Route path="personal/espacios/:espacioId/proyectos/:proyectoId" element={<GestionProyectoPage />} />
               <Route path="espacios/:espacioId/proyectos/:proyectoId" element={<GestionProyectoPage />} />
             </Route>
           </Route>

@@ -35,14 +35,15 @@ for (const ancho of [390, 768, 1024, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     });
   }
-  test(`análisis y revisión de comentarios a ${ancho}px`, async ({ page }, info) => {
+  test(`análisis automático de comentarios a ${ancho}px`, async ({ page }, info) => {
     await viewportCss(page, ancho, 1000);
-    let guardados = 0;
+    let escrituras = 0;
     let temaFiltrado = false;
     const errores: string[] = [];
     page.on("pageerror", e => errores.push(e.message));
     await page.route("http://127.0.0.1:8000/**", ruta => {
       const url = new URL(ruta.request().url());
+      if (ruta.request().method() !== "GET") escrituras++;
       let json: unknown = { items: [], siguiente_cursor: null };
       if (url.pathname === "/auth/me") json = { id: 1, nombre: "QA CX", roles: ["SUPER_ADMIN"], permissions: [] };
       if (url.pathname === "/acceso/navegacion") json = { destinos: ["/cx/resultados"] };
@@ -58,18 +59,15 @@ for (const ancho of [390, 768, 1024, 1440]) {
         json = { items: [{ id: "c1", enviado_en: "2026-12-10T12:00:00Z", enunciado: "Qué mejorarías", texto: "La espera fue larga. Más personal.", vencido: false }], siguiente_cursor: null, ofrecidos: 10, con_comentario: 6, participacion: 60, n_minimo: 5 };
       }
       if (url.pathname === "/cx/resultados/comentarios/analitica") json = {
-        metodo: "REVISION_HUMANA", ia_habilitada: false, recibidos: 6, elegibles: 6, caducados: 0, revisados: 5,
+        metodo: "GEMINI", ia_habilitada: true, modo: "FREE_SYNTHETIC", errores: 0, agotados: 0, oportunidades: 2, recibidos: 6, elegibles: 6, caducados: 0, revisados: 5,
         pendientes: 1, cobertura: 83.33, sugerencias: 2, n_minimo: 5,
         tonos: [{ tono: "NEGATIVO", n: 5, porcentaje: 100 }], temas: [{ id: "t1", nombre: "Espera", n: 5, negativos: 5, porcentaje: 100 }],
         intenciones: [{ intencion: "SUGERENCIA", n: 2 }], mensual: [{ mes: "2026-12", comentarios: 6, revisados: 5, negativos: 5, porcentaje_negativo: 100 }],
       };
-      if (url.pathname === "/cx/resultados/comentarios/c1/revision") {
-        if (ruta.request().method() === "PUT") {
-          expect(ruta.request().postDataJSON()).toMatchObject({ revision_esperada: 0, tono: "NEGATIVO", sugerencia_explicita: "Más personal." });
-          guardados++;
-          return ruta.fulfill({ status: 204 });
-        }
-        json = { revision_esperada: 0, tono: "NO_CONCLUYENTE", aspectos: [], intenciones: [], sugerencia_explicita: null, puede_revisar: true, metodo: "REVISION_HUMANA" };
+      if (url.pathname === "/cx/resultados/comentarios/c1/analisis") {
+        json = { metodo: "GEMINI", estado: "COMPLETADO", motivo: null, modelo: "gemini-3.1-flash-lite", politica: "cx-es-v1", modo: "FREE_SYNTHETIC", sintetico: true, analizado_en: "2026-12-11T12:00:00Z",
+          resultado: { tono: "NEGATIVO", evidencia_tono: "La espera fue larga.", aspectos: [{ tema: "Espera", tono: "NEGATIVO", evidencia: "La espera fue larga." }],
+            intenciones: ["SUGERENCIA"], sugerencia_explicita: "Más personal.", oportunidades: [{ propuesta: "Evaluar la capacidad de atención", evidencia: "Más personal." }] } };
       }
       return ruta.fulfill({ json });
     });
@@ -83,11 +81,11 @@ for (const ancho of [390, 768, 1024, 1440]) {
     await page.getByRole("button", { name: "Leer comentario" }).click();
     const panel = page.getByRole("dialog", { name: "Comentario recibido" });
     await expect(panel.getByText("La espera fue larga. Más personal.")).toBeVisible();
-    await panel.getByLabel("Tono general").selectOption("NEGATIVO");
-    await panel.getByLabel("Sugerencia explícita (opcional)").fill("Más personal.");
-    await panel.getByRole("button", { name: "Guardar revisión" }).click();
-    await expect(panel.getByText("Revisión guardada")).toBeVisible();
-    expect(guardados).toBe(1);
+    await expect(panel.getByText("Tono general · Negativo", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Evaluar la capacidad de atención", { exact: true })).toBeVisible();
+    await expect(panel.getByRole("textbox")).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Guardar revisión" })).toHaveCount(0);
+    expect(escrituras).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath(`revision-${ancho}.png`), fullPage: true });
     await page.keyboard.press("Escape");

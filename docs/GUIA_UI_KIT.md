@@ -237,3 +237,28 @@ Los reportes de comentarios reutilizan `IndicadorKpi`, `Panel`,
 `BarrasClasificadas`, `LineaTemporal`, `Pill`, `TablaDatos`, `PanelLateral`,
 `Campo`, `CampoTexto`, `Desplegable` y `Casilla`. Clasificación humana y evidencia
 no son nuevas primitivas del kit: viven en `features/cx/resultados/`.
+
+## 12. Botón de relleno, avisos flotantes y Ambiente (2026-12-11)
+
+**Botón de relleno.** El relleno de marca es el turquesa profundo `--primary`
+(`#008573`) con texto **blanco** (4,6:1; 5,6:1 al pasar el cursor; 6,9:1 al
+pulsar). El turquesa claro sigue en `--brand-turquoise`/`--brand-sky` para
+degradados y acentos sin texto: con él, el blanco da 2,5:1. La pareja correcta es
+`bg-primary text-primary-foreground` o `bg-rel-accent text-rel-accent-foreground`;
+un guardia en `nucleo.test.ts` rechaza texto oscuro sobre el relleno. La clase
+`.boton-relleno` pone relieve, brillo al pasar el cursor (solo con puntero real y
+sin `prefers-reduced-motion`), levantado de 1 px y hundido al pulsar. Va en
+`@layer components` para no pisar el anillo de foco.
+
+**Avisos flotantes (`toast`).** Flotan arriba al centro. Duración por tono, con
+barra de cuenta atrás: éxito 4 s, información 5 s, atención 7 s, error 9 s; más
+tiempo de lectura si el texto es largo y nunca menos de 10 s si trae un botón
+(tope 15 s). Se detienen con el cursor o el foco encima y, en móvil, se quitan
+deslizando hacia arriba. `duration` explícito manda. Qué va dónde: **el resultado
+de una acción** («Se guardó», «No pudimos guardar») es un aviso flotante; **el
+estado de la pantalla o del formulario** (un campo inválido, un módulo sin
+acceso) es un `Aviso` en línea que se queda.
+
+**Ambiente.** Capa decorativa con tokens detrás del contenido
+(`shared/ui/ambiente/Ambiente.tsx` y las formas de `shared/ui/ambiente/formas.tsx`). Ver
+`docs/design/ABRIL360_AMBIENT.md`.

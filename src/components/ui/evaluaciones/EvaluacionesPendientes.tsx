@@ -104,7 +104,6 @@ export default function EvaluacionesPendientes({ evaluaciones }: Props) {
                   {/* Cableamos navegación en el siguiente paso, para mantener diff chico */}
                   <Button
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-700"
                     onClick={() => {
                       const id =
                         ev?.evaluacion_id ?? ev?.id ?? ev?.evaluacionId;

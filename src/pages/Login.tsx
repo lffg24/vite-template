@@ -24,6 +24,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Marca } from "@/components/brand/Marca";
 import { ALTO_CONTROL } from "@/shared/ui/controles";
+import { Ambiente } from "@/shared/ui/ambiente";
 import { Casilla } from "@/shared/ui/Casilla";
 
 type FieldErrors = { email?: string; password?: string };
@@ -116,9 +117,8 @@ export default function Login() {
   };
 
   return (
-    <main className="relative h-screen overflow-hidden bg-background text-foreground">
-      <div className="pointer-events-none absolute -right-24 -top-36 h-[360px] w-[360px] rounded-full bg-brand-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-brand-turquoise/15 blur-3xl" />
+    <main className="relative isolate h-screen overflow-hidden bg-background text-foreground">
+      <Ambiente composicion="esquina" intensidad="media" />
 
       <div className="grid h-full lg:grid-cols-[0.92fr_1.08fr]">
         <section className="relative hidden overflow-hidden bg-sidebar text-sidebar-foreground lg:block">
