@@ -92,3 +92,13 @@ describe("EditorCuadro", () => {
     expect(screen.getByRole("button", { name: "Volver al tablero base" })).toBeInTheDocument();
   });
 });
+
+describe("CuadroDeMando · reordenar", () => {
+  it("muestra un asa por cifra solo cuando es ordenable", () => {
+    const cifras = [cifra({ id: "a" }), cifra({ id: "b", tipo: "composicion", ancho: 2, estado: "sin_datos", valor: null })];
+    const { rerender } = render(<CuadroDeMando cifras={cifras} etiqueta="las cifras" />);
+    expect(screen.queryByRole("button", { name: /^Mover/ })).not.toBeInTheDocument();
+    rerender(<CuadroDeMando cifras={cifras} etiqueta="las cifras" ordenable alReordenar={vi.fn()} />);
+    expect(screen.getAllByRole("button", { name: /^Mover/ })).toHaveLength(2);
+  });
+});

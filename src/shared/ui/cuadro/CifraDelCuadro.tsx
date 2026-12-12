@@ -89,6 +89,7 @@ export function CifraDelCuadro({ cifra, alAbrir }: { cifra: CifraCalculada; alAb
       return (
         <LineaTemporal
           etiqueta={nombre}
+          compacta
           puntos={cifra.serie.map((p) => ({ clave: p.clave, etiqueta: p.etiqueta, valor: p.valor, n: p.n }))}
           dominio={unidad === "porcentaje" ? [0, 100] : [0, Math.ceil(maximo)]}
           formatear={(v) => formatearUnidad(v, unidad)}
