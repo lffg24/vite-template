@@ -27,3 +27,5 @@ test-results
 *.njsproj
 *.sln
 *.sw?
+# Caché de Vite exclusiva de cada worktree.
+.cache/
