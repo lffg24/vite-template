@@ -164,7 +164,8 @@ test("Gestión personal crea espacio, abre proyecto, crea issue, transiciona y c
   await expect(page.getByRole("button", { name: "Confirmar fecha de seguimiento", exact: true })).toBeVisible();
   expect(rutasUsadas).toContain("SUBTAREA padre=issue-1");
   await page.getByRole("button", { name: "Seguimiento personal actualizado", exact: true }).click();
-  await expect(page.getByRole("button", { name: /PER-2 · Confirmar fecha de seguimiento/ })).toBeVisible();
+  await page.getByRole("button", { name: /PER-2 · Confirmar fecha de seguimiento/ }).click();
+  await expect(page.getByRole("heading", { name: "Confirmar fecha de seguimiento" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(rutasUsadas.some((ruta) => ruta.includes("/gestion/espacios/"))).toBe(false);
   expect(rutasUsadas).toContain(`POST /gestion/personal/espacios/${espacioId}/proyectos/${proyectoId}/issues/issue-1/transiciones`);
