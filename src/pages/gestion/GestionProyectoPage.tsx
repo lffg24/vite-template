@@ -273,11 +273,11 @@ export default function GestionProyectoPage() {
     setCamposIssue(issue?.campos ?? {});
   }
 
-  function abrirFormularioAlCerrarDetalle(issue: IssueGestion | null, tipoInicial: string, cerrarDetalle: () => void, idPadre = "") {
+  function abrirFormularioAlCerrarDetalle(issue: IssueGestion | null, tipoInicial: string, cambiarDetalle: (id: string | null) => void, idPadre = "") {
     prepararFormulario(issue, tipoInicial, idPadre);
     // El panel de detalle usa un portal propio. Se desmonta primero para que
     // el diálogo no quede detrás de su capa modal en navegadores móviles.
-    cerrarDetalle();
+    cambiarDetalle(null);
     if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
     temporizadorFormulario.current = setTimeout(() => {
       temporizadorFormulario.current = null;
@@ -285,17 +285,17 @@ export default function GestionProyectoPage() {
     }, 0);
   }
 
-  function abrirEdicion(issue: IssueGestion, cerrarDetalle: () => void) {
-    abrirFormularioAlCerrarDetalle(issue, issue.tipo_codigo, cerrarDetalle);
+  function abrirEdicion(issue: IssueGestion, cambiarDetalle: (id: string | null) => void) {
+    abrirFormularioAlCerrarDetalle(issue, issue.tipo_codigo, cambiarDetalle);
   }
 
-  function abrirCreacionSubtarea(padre: IssueGestion, cerrarDetalle: () => void) {
+  function abrirCreacionSubtarea(padre: IssueGestion, cambiarDetalle: (id: string | null) => void) {
     const hijosPermitidos = configuracion?.definicion.jerarquia
       .filter((relacion) => relacion.padre === padre.tipo_codigo)
       .map((relacion) => relacion.hijo) ?? [];
     const tipoHijo = tiposSubtarea.find((tipo) => hijosPermitidos.includes(tipo.codigo));
     if (!tipoHijo) return;
-    abrirFormularioAlCerrarDetalle(null, tipoHijo.codigo, cerrarDetalle, padre.id);
+    abrirFormularioAlCerrarDetalle(null, tipoHijo.codigo, cambiarDetalle, padre.id);
   }
 
   function cerrarFormulario(abierto: boolean) {
@@ -333,7 +333,7 @@ export default function GestionProyectoPage() {
             alCambiarTareaAbierta={cambiarIssueAbierto}
             nombreElemento="issues"
             claveMemoria={`abril360.gestion.${espacioId}.${proyectoId}.vista`}
-            detalle={(tarea, cerrarDetalle) => ({
+            detalle={(tarea, cambiarDetalle) => ({
               descripcion: tarea.origen?.descripcion || "Sin descripción.",
               campos: tarea.origen ? [
                 ...camposDetalle(tarea.origen, configuracion?.definicion).filter((campo) => campo.etiqueta !== "Issue padre"),
@@ -348,7 +348,7 @@ export default function GestionProyectoPage() {
                     etiqueta: "Subtareas",
                     valor: <ul className="space-y-2">{hijos.map((hijo) => (
                       <li key={hijo.id}>
-                        <button type="button" className="text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => cambiarIssueAbierto(hijo.id)}>
+                        <button type="button" className="text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => cambiarDetalle(hijo.id)}>
                           {hijo.clave} · {hijo.titulo} <span className="text-rel-muted">({hijo.estado_nombre})</span>
                         </button>
                       </li>
@@ -357,8 +357,8 @@ export default function GestionProyectoPage() {
                 })(),
               ] : [],
               acciones: tarea.origen ? <div className="flex flex-wrap gap-2">
-                {tiposSubtarea.some((tipo) => configuracion?.definicion.jerarquia.some((relacion) => relacion.padre === tarea.origen!.tipo_codigo && relacion.hijo === tipo.codigo)) ? <Button type="button" variant="relOutline" onClick={() => abrirCreacionSubtarea(tarea.origen!, cerrarDetalle)}><ListTree aria-hidden="true" />Nueva subtarea</Button> : null}
-                <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!, cerrarDetalle)}><Pencil aria-hidden="true" />Editar issue</Button>
+                {tiposSubtarea.some((tipo) => configuracion?.definicion.jerarquia.some((relacion) => relacion.padre === tarea.origen!.tipo_codigo && relacion.hijo === tipo.codigo)) ? <Button type="button" variant="relOutline" onClick={() => abrirCreacionSubtarea(tarea.origen!, cambiarDetalle)}><ListTree aria-hidden="true" />Nueva subtarea</Button> : null}
+                <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!, cambiarDetalle)}><Pencil aria-hidden="true" />Editar issue</Button>
               </div> : undefined,
               actividad,
               cargandoActividad,

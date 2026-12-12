@@ -76,7 +76,7 @@ export function VistaTareas<T>({
   tareas: TareaVista<T>[];
   alSolicitarMovimiento?: SolicitudMovimiento<T>;
   /** Lo que el panel muestra de cada tarea. Sin esto ni `alAbrirTarea`, las tarjetas no abren. */
-  detalle?: (tarea: TareaVista<T>, alCerrar: () => void) => DetalleDeTarea;
+  detalle?: (tarea: TareaVista<T>, alCambiarAbierta: (id: string | null) => void) => DetalleDeTarea;
   /**
    * Para quien ya tiene SU propio detalle (carga asíncrona, formularios): se
    * llama al abrir una tarea y el panel genérico no se dibuja.
@@ -125,7 +125,7 @@ export function VistaTareas<T>({
   // consumidor la mueve, el panel muestra el estado nuevo sin pedirlo.
   const abierta = abiertaId ? (tareas.find((t) => t.id === abiertaId) ?? null) : null;
   const abrir = alAbrirTarea ?? (detalle ? (t: TareaVista<T>) => setAbiertaId(t.id) : undefined);
-  const extra = abierta && detalle ? detalle(abierta, () => setAbiertaId(null)) : undefined;
+  const extra = abierta && detalle ? detalle(abierta, setAbiertaId) : undefined;
   const hayFiltro = busqueda.trim() !== "" || prioridad !== "todas";
 
   useEffect(() => {
