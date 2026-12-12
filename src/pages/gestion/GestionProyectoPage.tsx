@@ -348,9 +348,9 @@ export default function GestionProyectoPage() {
                     etiqueta: "Subtareas",
                     valor: <ul className="space-y-2">{hijos.map((hijo) => (
                       <li key={hijo.id}>
-                        <button type="button" className="text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => cambiarDetalle(hijo.id)}>
+                        <Button type="button" variant="link" className="h-auto min-h-11 justify-start whitespace-normal px-0 py-1 text-left font-medium" onClick={() => cambiarDetalle(hijo.id)}>
                           {hijo.clave} · {hijo.titulo} <span className="text-rel-muted">({hijo.estado_nombre})</span>
-                        </button>
+                        </Button>
                       </li>
                     ))}</ul>,
                   }];

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const e2ePort = process.env.PLAYWRIGHT_PORT ?? "4173";
+const qaLocal = process.env.PLAYWRIGHT_QA_LOCAL === "1";
+if (qaLocal && e2ePort !== "5173") throw new Error("Las pruebas QA usan únicamente el servidor local 5173.");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,7 +32,9 @@ export default defineConfig({
   // esperando en una dirección donde no había nadie, y el síntoma era un
   // «timeout» que no decía nada de la causa. Con `--strictPort` falla en el
   // acto y dice que el puerto está ocupado.
-  webServer: {
+  // Una certificación sobre QA usa su instancia ya iniciada. No intenta abrir
+  // otra si la comprobación de disponibilidad coincide con el arranque de Vite.
+  webServer: qaLocal ? undefined : {
     command: "npm run dev:e2e",
     url: `http://127.0.0.1:${e2ePort}`,
     reuseExistingServer: !process.env.CI,

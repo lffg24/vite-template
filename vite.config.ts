@@ -4,6 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
+  // Los worktrees pueden compartir node_modules para ahorrar recursos. La
+  // caché de optimización debe pertenecer al checkout: compartirla producía
+  // 504 Outdated Optimize Dep y páginas vacías mientras se ejecutaban pruebas.
+  cacheDir: ".cache/vite",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

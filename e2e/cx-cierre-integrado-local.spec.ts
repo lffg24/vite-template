@@ -19,9 +19,16 @@ test.describe("CX real: escalas, avance, comentario y contacto", () => {
       expect(url.pathname).toMatch(/^\/cx\/[A-Za-z0-9_-]{43}$/);
       const errores: string[] = [];
       page.on("pageerror", e => errores.push(e.message));
+      page.on('console', m => { if (m.type()==='error') errores.push(m.text()); });
+      test.info().attach('diagnostico', { body: 'Captura local sin respuestas HTTP simuladas.', contentType: 'text/plain' });
       await page.setViewportSize({ width: valor === instrumento.minimo ? 390 : 1440, height: 900 });
       await page.goto(instrumento.url);
-      await expect(page.getByRole("heading", { name: instrumento.titulo, exact: true })).toBeVisible({ timeout: 30_000 });
+      try {
+        await expect(page.getByRole("heading", { name: instrumento.titulo, exact: true })).toBeVisible({ timeout: 30_000 });
+      } catch (error) {
+        await info.attach('errores-arranque', {body: JSON.stringify(errores),contentType:'application/json'});
+        throw error;
+      }
       await page.getByRole("group", { name: new RegExp(instrumento.pregunta) })
         .getByRole("radio", { name: `${valor} de ${instrumento.escala}`, exact: true }).click();
       await expect(page.getByText("QA factor opcional", { exact: true })).toBeVisible();
