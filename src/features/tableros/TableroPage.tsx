@@ -4,7 +4,7 @@
 // el servidor; aquí solo se colocan.
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { SlidersHorizontal } from "lucide-react";
+import { Check, Move, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,8 @@ export default function TableroPage({
   const [metricas, setMetricas] = useState<FichaMetrica[]>([]);
   const [puedeConfigurar, setPuedeConfigurar] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [ordenando, setOrdenando] = useState(false);
+  const [aviso, setAviso] = useState("");
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
 
@@ -64,6 +66,25 @@ export default function TableroPage({
   }, [clave, anio, intento]);
 
   const recargar = useCallback(() => setIntento((n) => n + 1), []);
+
+  // Reordenar se ve al instante y se guarda sin pedir más: si falla, vuelve al orden anterior.
+  const reordenar = async (ids: string[]) => {
+    if (!tablero || !cifras) return;
+    const anteriorCifras = cifras;
+    const anteriorTablero = tablero;
+    const orden = (l: { id: string }[]) => [...l].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    setCifras(orden(cifras) as CifraCalculada[]);
+    const nuevo = { ...tablero.definicion, widgets: orden(tablero.definicion.widgets) as typeof tablero.definicion.widgets };
+    setTablero({ ...tablero, definicion: nuevo });
+    setAviso("");
+    try {
+      setTablero(await guardarTablero(clave, tablero.nombre, nuevo));
+    } catch (e) {
+      setCifras(anteriorCifras);
+      setTablero(anteriorTablero);
+      setAviso(e instanceof Error ? e.message : "No se pudo guardar el orden.");
+    }
+  };
   const anios = [hoy, hoy - 1, hoy - 2];
 
   return (
@@ -74,10 +95,16 @@ export default function TableroPage({
         descripcion={descripcion}
         accion={
           puedeConfigurar && tablero ? (
-            <Button type="button" variant="outline" onClick={() => setEditando(true)}>
-              <SlidersHorizontal aria-hidden="true" />
-              Personalizar
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" aria-pressed={ordenando} onClick={() => setOrdenando((o) => !o)}>
+                {ordenando ? <Check aria-hidden="true" /> : <Move aria-hidden="true" />}
+                {ordenando ? "Listo" : "Reordenar"}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setEditando(true)}>
+                <SlidersHorizontal aria-hidden="true" />
+                Personalizar
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -87,6 +114,13 @@ export default function TableroPage({
         </Desplegable>
       </div>
 
+      {ordenando ? (
+        <p role="status" className="text-sm text-rel-muted">
+          Arrastra cada cifra por su asa a donde la quieras. Con teclado: enfoca el asa, pulsa espacio, mueve con las flechas y suelta con espacio. Se guarda solo.
+        </p>
+      ) : null}
+      {aviso ? <p role="alert" className="text-sm text-rel-danger">{aviso}</p> : null}
+
       {error ? (
         <ErrorDeCarga mensaje={error} reintentar={recargar} />
       ) : (
@@ -95,6 +129,8 @@ export default function TableroPage({
           cargando={calculando}
           etiqueta="las cifras del tablero"
           alAbrir={(ruta) => navegar(ruta)}
+          ordenable={ordenando && puedeConfigurar}
+          alReordenar={(ids) => void reordenar(ids)}
           vacio={
             <EstadoVacio
               escena="sgsstIndicadores"
