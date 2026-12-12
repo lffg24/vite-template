@@ -129,6 +129,10 @@ import {
   LineaTemporal,
   Mancuerna,
 } from "@/shared/ui/reporte";
+import { CifraDelCuadro } from "@/shared/ui/cuadro/CifraDelCuadro";
+import { CuadroDeMando } from "@/shared/ui/cuadro/CuadroDeMando";
+import { EditorCuadro } from "@/shared/ui/cuadro/EditorCuadro";
+import type { CifraCalculada, FichaMetrica } from "@/services/tablerosService";
 import DemoTablero from "@/pages/dev/DemoTablero";
 import { Illustration, IllustrationSurface } from "@/shared/ui/illustration";
 import {
@@ -371,6 +375,29 @@ function EjemploPanelFirma() {
       </Button>
       {abierto ? (
         <PanelFirma abierto alCerrar={() => setAbierto(false)} documento={{ codigo: "SST-PR-001", titulo: "Documento de ejemplo", version: "1" }} rol="Aprobó" acuerdo="Texto del acuerdo de firma." alPedirCodigo={() => {}} alFirmar={() => setAbierto(false)} />
+      ) : null}
+    </>
+  );
+}
+
+const METRICA_DEMO: FichaMetrica = { clave: "demo.cumplimiento", nombre: "Cumplimiento del plan", descripcion: "Actividades hechas frente a las que ya debían estar.", grupo: "Ejemplo", unidad: "porcentaje", formas: ["valor", "serie", "desglose"], ruta: null, sentido: "mas_es_mejor" };
+const CIFRAS_DEMO: CifraCalculada[] = [
+  { id: "a", tipo: "kpi", titulo: null, ancho: 1, meta: { valor: 90, sentido: "minimo" }, metrica: METRICA_DEMO, anio: 2026, estado: "ok", valor: 82.5, n: 40, contexto: "33 hechas de 40" },
+  { id: "b", tipo: "kpi", titulo: null, ancho: 1, meta: null, metrica: { ...METRICA_DEMO, nombre: "Casos abiertos", unidad: "conteo" }, anio: 2026, estado: "sin_permiso" },
+  { id: "c", tipo: "composicion", titulo: "Estado de las actividades", ancho: 2, meta: null, metrica: METRICA_DEMO, anio: 2026, estado: "ok", valor: 82.5, n: 40,
+    desglose: [{ clave: "h", etiqueta: "Hechas", valor: 33, tono: "exito" }, { clave: "a", etiqueta: "Atrasadas", valor: 7, tono: "peligro" }] },
+  { id: "d", tipo: "tendencia", titulo: "Evolución", ancho: 2, meta: null, metrica: METRICA_DEMO, anio: 2026, estado: "sin_datos", valor: null, n: 0 },
+];
+function DemoEditorCuadro() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={() => setAbierto(true)}>Abrir el editor de ejemplo</Button>
+      {abierto ? (
+        <EditorCuadro
+          definicion={{ version: 1, widgets: [{ id: "a", tipo: "kpi", metrica: METRICA_DEMO.clave, titulo: null, ancho: 1, meta: null }] }}
+          metricas={[METRICA_DEMO]} personalizado={false} alGuardar={async () => undefined} alCerrar={() => setAbierto(false)}
+        />
       ) : null}
     </>
   );
@@ -1104,6 +1131,27 @@ export default function CatalogoUiKitPage() {
                   { clave: "4", etiqueta: "nov", valor: 43, n: 30 },
                 ]}
               />
+            </Pieza>
+            <Pieza
+              nombre="CuadroDeMando"
+              archivo="shared/ui/cuadro/CuadroDeMando.tsx"
+              cuando="Un tablero de cifras parametrizable: la rejilla recibe cifras ya calculadas por el servidor y las coloca."
+            >
+              <CuadroDeMando cifras={CIFRAS_DEMO} etiqueta="las cifras de ejemplo" />
+            </Pieza>
+            <Pieza
+              nombre="CifraDelCuadro"
+              archivo="shared/ui/cuadro/CifraDelCuadro.tsx"
+              cuando="Una sola cifra de un cuadro, dibujada según su tipo (kpi, tendencia, composición o ranking). Dice sin permiso, error y sin datos con dibujo."
+            >
+              <CifraDelCuadro cifra={CIFRAS_DEMO[0]} />
+            </Pieza>
+            <Pieza
+              nombre="EditorCuadro"
+              archivo="shared/ui/cuadro/EditorCuadro.tsx"
+              cuando="El panel para que cada empresa arme su tablero: elegir cifras del catálogo, tipo, ancho, meta y orden."
+            >
+              <DemoEditorCuadro />
             </Pieza>
             <div className="grid min-w-0 gap-4 lg:grid-cols-2">
               <Pieza

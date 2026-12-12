@@ -137,7 +137,7 @@ export default function InicioSgsstPage() {
               ))}
             </ul>
           ) : (
-            <EstadoVacio escena="ninguna" titulo="Nada urgente por ahora" descripcion="No hay exámenes vencidos, actividades atrasadas ni documentos esperando respuesta." />
+            <EstadoVacio escena="sgsstCheckSatisfactorio" titulo="Nada urgente por ahora" descripcion="No hay exámenes vencidos, actividades atrasadas ni documentos esperando respuesta." />
           )}
         </Panel>
 

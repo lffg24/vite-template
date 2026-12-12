@@ -47,6 +47,7 @@ const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const InicioSgsstReal = lazy(() => import("@/features/inicio/InicioSgsstPage"));
 const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const CasosPage = lazy(() => import("@/features/casos/CasosPage"));
+const TableroPage = lazy(() => import("@/features/tableros/TableroPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
 const ConstructorEncuestaCxPage = lazy(() => import("@/pages/cx/ConstructorEncuestaCxPage"));
@@ -304,6 +305,7 @@ const enrutador = createBrowserRouter(
               <Route path="examenes" element={<ExamenesPage />} />
               <Route path="formacion" element={<FormacionPage />} />
               <Route path="casos" element={<CasosPage />} />
+              <Route path="tablero" element={<TableroPage clave="resumen" antetitulo="Seguridad y salud" descripcion="Las cifras del sistema de un vistazo. Cada una sale del módulo donde se trabaja y la puedes abrir para ver el detalle." />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId/imprimir" element={<CopiaImpresaPage base="/sgsst/documentos" />} />

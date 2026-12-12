@@ -165,7 +165,7 @@ export function PanelCaso({
             <section aria-labelledby="caso-soportes">
               <h3 id="caso-soportes" className="text-sm font-semibold text-rel-dark">Soportes</h3>
               {caso.soportes.length === 0 ? (
-                <EstadoVacio escena="ninguna" titulo="Todavía no hay soportes" className="mt-2" />
+                <EstadoVacio escena="sgsstRevisionCumplimiento" titulo="Todavía no hay soportes" descripcion="Agrega el informe o el documento que respalda este caso." className="mt-2" />
               ) : (
                 <div className="mt-2">
                   <ListaEnlaces
