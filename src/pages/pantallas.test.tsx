@@ -5,10 +5,11 @@
 //
 //   · con el servidor respondiendo error, no se cae y dice algo;
 //   · mientras el servidor no responde, no se cae y dice algo;
-//   · en ninguno de los dos casos muestra `undefined`, `NaN` ni `[object Object]`.
+//   · al pulsar sus botones con el servidor caído, no se cae;
+//   · en ningún caso muestra `undefined`, `NaN` ni `[object Object]`.
 //
 // Es el mínimo: no sustituye las pruebas de comportamiento de cada pantalla.
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { Component, Suspense, type ComponentType, type ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -42,6 +43,8 @@ const modulos = import.meta.glob<Record<string, unknown>>([
   "!./**/*.test.tsx", "!../features/**/*.test.tsx",
   // Maquetas y catálogo interno: no los usa ningún cliente.
   "!./maquetas/**", "!./dev/**",
+  // Paneles y diálogos: necesitan propiedades de la pantalla que los abre; no son pantallas.
+  "!./**/*{Sheet,Dialog,Dialogo,Panel,Modal}.tsx",
 ]);
 
 let fallar = true;
@@ -89,6 +92,11 @@ class Guardia extends Component<{ children: ReactNode; alCaer: (e: Error) => voi
  */
 const CONOCIDAS: Record<string, string> = {};
 
+/** Pantallas cuyos botones no se pulsan, por un defecto que hoy existe. */
+const SIN_PULSAR: Record<string, string> = {
+  "./GestionPreguntas.tsx": "DEFECTO CONOCIDO: con el servidor caído, una acción deja el error sin atender (preguntaService).",
+};
+
 /** Cada trozo de texto por separado: unidos sin espacio, «NaN» seguido de otra palabra pasaría inadvertido. */
 function textoVisible(): string {
   const caminante = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -97,7 +105,7 @@ function textoVisible(): string {
   return trozos.join(" ");
 }
 
-async function montar(ruta: string, fallando: boolean) {
+async function montar(ruta: string, fallando: boolean, pulsar = false) {
   fallar = fallando;
   const modulo = await modulos[ruta]();
   const Pantalla = (modulo.default ?? Object.entries(modulo).find(([n]) => /Page$/.test(n))?.[1]) as ComponentType | undefined;
@@ -123,6 +131,15 @@ async function montar(ruta: string, fallando: boolean) {
   // Deja correr efectos y promesas rechazadas antes de mirar.
   await new Promise((r) => setTimeout(r, fallando ? 60 : 10));
   await waitFor(() => expect(document.body).toBeTruthy());
+  if (pulsar) {
+    // Hasta veinte botones, en orden; cada pulsación puede abrir un panel con botones nuevos.
+    for (let i = 0; i < 20 && !caida; i++) {
+      const boton = [...document.body.querySelectorAll<HTMLButtonElement>("button:not([disabled])")][i];
+      if (!boton) break;
+      fireEvent.click(boton);
+      await new Promise((r) => setTimeout(r, 5));
+    }
+  }
   return { caida: caida as Error | null, texto: textoVisible(), nodos: document.body.querySelectorAll("*").length };
 }
 
@@ -140,12 +157,16 @@ const rutas = Object.keys(modulos).sort();
 describe("contrato de las pantallas", () => {
   it("se descubren las pantallas", () => {
     expect(rutas.length).toBeGreaterThan(0);
-    expect(Object.keys(CONOCIDAS).filter((r) => !rutas.includes(r))).toEqual([]);
+    expect([...Object.keys(CONOCIDAS), ...Object.keys(SIN_PULSAR)].filter((r) => !rutas.includes(r))).toEqual([]);
   });
 
-  describe.each([["con error del servidor", true], ["mientras carga", false]] as const)("%s", (_estado, fallando) => {
+  describe.each([
+    ["con error del servidor", true, false],
+    ["mientras carga", false, false],
+    ["al pulsar los botones con el servidor caído", true, true],
+  ] as const)("%s", (_estado, fallando, pulsar) => {
     it.each(rutas)("%s", async (ruta) => {
-      const r = await montar(ruta, fallando);
+      const r = await montar(ruta, fallando, pulsar && !SIN_PULSAR[ruta]);
       if (!r) return;
       const hallados = problemas(r);
       if (CONOCIDAS[ruta]) return;
