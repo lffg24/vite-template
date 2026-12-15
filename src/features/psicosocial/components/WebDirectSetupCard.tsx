@@ -37,9 +37,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   getWebDirectStatus,
   regenerateWebDirectAccess,
+  configureWebDirectAccess,
   type WebDirectStatusResponse,
 } from "@/features/psicosocial/api/psicoAccessService";
 import type { AplicacionDetalleEmpleado } from "@/features/psicosocial/api/psicoAdminService";
@@ -115,7 +117,9 @@ export function WebDirectSetupCard({
     setRegenerating(true);
     setStatusError(null);
     try {
-      const result = await regenerateWebDirectAccess(applicationId);
+      const result = status?.activo
+        ? await regenerateWebDirectAccess(applicationId)
+        : await configureWebDirectAccess(applicationId, []);
       setPublicUrl(result.public_url);
       setCopied(false);
       setStatus({
@@ -128,11 +132,23 @@ export function WebDirectSetupCard({
         public_url: result.public_url,
       });
       setRegenerateOpen(false);
+      const refreshed = await getWebDirectStatus(applicationId);
+      setStatus((current) => current ? { ...current, participantes_habilitados: refreshed.participantes_habilitados } : current);
     } catch (reason) {
       setStatusError(reason instanceof Error ? reason.message : "No fue posible regenerar el enlace virtual.");
     } finally {
       setRegenerating(false);
     }
+  };
+
+  const openOrGenerateAccess = () => {
+    if (active) {
+      openAccessDetails();
+      return;
+    }
+    setMenuOpen(false);
+    setAccessOpen(true);
+    void regenerate();
   };
 
   const copyLink = async () => {
@@ -191,13 +207,13 @@ export function WebDirectSetupCard({
           </button>
           <button
             type="button"
-            disabled={!active || statusLoading}
-            onClick={openAccessDetails}
+            disabled={disabled || statusLoading || regenerating}
+            onClick={openOrGenerateAccess}
             className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              <strong className="block text-sm text-foreground">Ver enlace y código QR</strong>
+              <strong className="block text-sm text-foreground">{active ? "Ver enlace y código QR" : "Generar enlace y código QR"}</strong>
               <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">Copia, descarga o regenera el acceso público.</span>
             </span>
           </button>
@@ -278,7 +294,7 @@ export function WebDirectSetupCard({
                   <section className="rounded-2xl border border-border bg-surface p-4" aria-labelledby="web-direct-info-title">
                     <h3 id="web-direct-info-title" className="font-heading font-black text-foreground">Información del enlace</h3>
                     <dl className="mt-3 space-y-2.5 text-sm">
-                      <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Users className="h-4 w-4" aria-hidden="true" /> Colaboradores habilitados</dt><dd className="font-bold text-foreground">{status?.participantes_habilitados ?? 0}</dd></div>
+                      <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Users className="h-4 w-4" aria-hidden="true" /> Colaboradores que pueden responder <TooltipProvider><Tooltip><TooltipTrigger asChild><button type="button" aria-label="Requisitos para responder" className="rounded-full text-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Info className="h-4 w-4" /></button></TooltipTrigger><TooltipContent className="max-w-xs">Cuenta a quienes tienen acceso habilitado, formulario A/B y fecha de nacimiento registrados, y aún no han enviado la aplicación. Sin formulario o fecha de nacimiento, el colaborador no podrá responder.</TooltipContent></Tooltip></TooltipProvider></dt><dd className="font-bold text-foreground">{status?.participantes_habilitados ?? 0}</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><CalendarClock className="h-4 w-4" aria-hidden="true" /> Fecha de generación</dt><dd className="text-right font-bold text-foreground">{formatGenerationDate(status?.enlace_generado_en ?? null)}</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><Link2 className="h-4 w-4" aria-hidden="true" /> Tipo de acceso</dt><dd className="text-right font-bold text-foreground">Público, sin inicio de sesión</dd></div>
                       <div className="flex items-start justify-between gap-4"><dt className="flex items-center gap-2 text-muted-foreground"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Validación</dt><dd className="text-right font-bold text-foreground">Documento y fecha de nacimiento</dd></div>
@@ -289,14 +305,14 @@ export function WebDirectSetupCard({
 
                 <div className="flex gap-3 rounded-2xl border border-info/25 bg-info/5 p-3 text-sm leading-5 text-foreground-soft">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-info" aria-hidden="true" />
-                  <p><strong className="block text-foreground">Importante</strong>Si regeneras el enlace, el anterior dejará de funcionar. Comparte el nuevo acceso con quienes aún no hayan completado la aplicación.</p>
+                  <p><strong className="block text-foreground">Importante</strong>Solo pueden responder los colaboradores con formulario y fecha de nacimiento registrados. Si regeneras el enlace, el anterior dejará de funcionar.</p>
                 </div>
               </>
             ) : (
               <section className="grid gap-5 rounded-2xl border border-info/25 bg-info/5 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div>
-                  <h3 className="font-heading text-lg font-black text-foreground">El acceso está activo</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Este enlace fue creado antes de habilitar su consulta segura. Regénéralo una sola vez para poder verlo, copiarlo y descargar su QR desde aquí.</p>
+                  <h3 className="font-heading text-lg font-black text-foreground">{regenerating ? "Generando acceso…" : "Acceso de la aplicación"}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Genera el enlace para compartir la aplicación. Cada colaborador necesita su formulario y fecha de nacimiento registrados para poder responder.</p>
                   <Button type="button" className="mt-4" disabled={disabled || regenerating} onClick={() => setRegenerateOpen(true)}><RefreshCw aria-hidden="true" /> Habilitar consulta del enlace</Button>
                 </div>
                 <Illustration name="psicoWebCompartirQr" size="sm" className="mx-auto w-32" />

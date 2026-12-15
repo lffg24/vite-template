@@ -43,6 +43,7 @@ export type DatePickerProps = {
   disabled?: boolean;
   required?: boolean;
   describedBy?: string;
+  initialMonth?: string;
 };
 
 /** Selector común de fecha para módulos actuales y futuros de ABRIL360. */
@@ -58,13 +59,13 @@ export function DatePicker({
   disabled = false,
   required = false,
   describedBy,
+  initialMonth,
 }: DatePickerProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  // Birth-date fields commonly span a century. When no value exists, opening
-  // on the latest permitted day keeps the user near the expected adult range
-  // instead of forcing a jump from the minimum year.
-  const initial = parseIso(value) ?? parseIso(max) ?? parseIso(min) ?? new Date();
+  // Una fecha elegida prevalece sobre el mes sugerido. Sin sugerencia, el
+  // límite superior evita abrir en el año mínimo de un campo de nacimiento.
+  const initial = parseIso(value) ?? parseIso(initialMonth) ?? parseIso(max) ?? parseIso(min) ?? new Date();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
 
