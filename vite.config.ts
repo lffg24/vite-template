@@ -43,5 +43,15 @@ export default defineConfig({
     // arranque antes de ejecutar una sola asercion; limitar la concurrencia
     // mantiene el mismo conjunto de pruebas y tambien reduce variabilidad en CI.
     maxWorkers: 4,
+    // Cobertura. Se mide TODO `src` (también lo que ninguna prueba toca: si no, la cifra
+    // sale inflada), sin las maquetas ni el catálogo interno, que no usa ningún cliente.
+    // Los umbrales son el piso de hoy: solo se suben, nunca se bajan para pasar.
+    coverage: {
+      provider: "v8" as const,
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/pages/maquetas/**", "src/pages/dev/**"],
+      reporter: ["text-summary", "json-summary"],
+      thresholds: { lines: 60, statements: 56, branches: 47, functions: 48 },
+    },
   },
 });
