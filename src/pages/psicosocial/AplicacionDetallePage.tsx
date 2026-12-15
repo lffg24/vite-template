@@ -2056,7 +2056,7 @@ export default function AplicacionDetallePage() {
             <section className="rounded-3xl border border-slate-200 bg-white p-4">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-black text-slate-950">Información base</h3>
-                <button type="button" aria-label="Editar datos del colaborador" title="Editar datos del colaborador" onClick={() => navigate(`/psicosocial/empleados/${employeeDetailTarget.id}?editar=1`)} className="rounded-xl p-2 text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Pencil className="h-5 w-5" /></button>
+                <button type="button" aria-label="Editar datos del colaborador" title="Editar datos del colaborador" onClick={() => navigate(`/psicosocial/empleados/${employeeDetailTarget.id}?editar=1`)} className="rounded-xl p-2 text-primary hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><Pencil className="h-5 w-5" aria-hidden="true" /></button>
               </div>
               <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                 <EmployeeDetailField label="Documento" value={`CC ${employeeDetailTarget.cedula}`} />
@@ -2127,7 +2127,6 @@ export default function AplicacionDetallePage() {
                     initialMonth="2000-01-01"
                     label="Fecha de nacimiento"
                     value={detailBirthDate}
-                    min="1900-01-01"
                     onChange={(value) => {
                       setDetailBirthDate(value);
                       setDetailAssignmentError(null);
@@ -2363,7 +2362,6 @@ export default function AplicacionDetallePage() {
                       initialMonth="2000-01-01"
                       label="Fecha de nacimiento"
                       value={employeeForm.fecha_nacimiento}
-                      min="1900-01-01"
                       onChange={(value) =>
                         updateEmployeeForm("fecha_nacimiento", value)
                       }
