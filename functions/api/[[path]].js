@@ -43,22 +43,29 @@ function stripInvalidCookieDomain(responseHeaders, frontendHost) {
 export async function onRequest(context) {
   const { request, env } = context;
   const target = proxiedUrl(request, env);
+  const headers = proxyHeaders(request);
+  if (!(await firmarIdentidad(headers, request, target, env))) {
+    return new Response("Captura pública no disponible.", {
+      status: 503, headers: { "Cache-Control": "no-store" },
+    });
+  }
   const init = {
     method: request.method,
-    headers: proxyHeaders(request),
+    headers,
     body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
     redirect: "manual",
   };
 
   const backendResponse = await fetch(target, init);
-  const headers = new Headers(backendResponse.headers);
-  stripInvalidCookieDomain(headers, new URL(request.url).hostname);
-  headers.delete("access-control-allow-origin");
-  headers.delete("access-control-allow-credentials");
+  const responseHeaders = new Headers(backendResponse.headers);
+  stripInvalidCookieDomain(responseHeaders, new URL(request.url).hostname);
+  responseHeaders.delete("access-control-allow-origin");
+  responseHeaders.delete("access-control-allow-credentials");
 
   return new Response(backendResponse.body, {
     status: backendResponse.status,
     statusText: backendResponse.statusText,
-    headers,
+    headers: responseHeaders,
   });
 }
+import { firmarIdentidad } from "../../edge/identidad.js";
