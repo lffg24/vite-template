@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { issueDePrueba } from "../src/features/gestion/pruebas";
 
 const espacioId = "22222222-2222-4222-8222-222222222222";
 const proyectoId = "33333333-3333-4333-8333-333333333333";
@@ -71,6 +72,7 @@ async function simularApiPersonal(page: Page) {
       if (payload.padre_issue_id) rutasUsadas.push(`SUBTAREA padre=${payload.padre_issue_id}`);
       numeroIssue += 1;
       const creada = {
+        ...issueDePrueba(),
         id: `issue-${numeroIssue}`, espacio_id: espacioId, proyecto_id: proyectoId, clave: `PER-${numeroIssue}`, numero: numeroIssue,
         tipo_codigo: payload.tipo_codigo, tipo_nombre: payload.tipo_codigo === "SUBTAREA" ? "Subtarea" : "Tarea", estado_codigo: "POR_HACER", estado_nombre: "Por hacer",
         estado_categoria: "POR_HACER", padre_issue_id: payload.padre_issue_id ?? null, titulo: payload.titulo, descripcion: null,
@@ -79,10 +81,15 @@ async function simularApiPersonal(page: Page) {
         actualizado_en: "2026-12-01T12:00:00Z",
       };
       issues.push(creada); status = 201; body = creada;
-      historial.push({ id: "evento-1", tipo: "CREADO", actor_id: 7, nombre: "QA personal", anterior: null, nuevo: { titulo: payload.titulo }, creado_en: "2026-12-01T12:00:00Z" });
+      historial.push({ id: `evento-creado-${numeroIssue}`, tipo: "CREADO", actor_id: 7, nombre: "QA personal", anterior: null, nuevo: { titulo: payload.titulo }, creado_en: "2026-12-01T12:00:00Z" });
     } else if (pathname.endsWith("/issues/issue-1") && request.method() === "PATCH") {
-      const payload = request.postDataJSON() as { titulo: string };
-      issues[0].titulo = payload.titulo;
+      const payload = request.postDataJSON() as { titulo?: string; version_esperada: number };
+      if (payload.version_esperada !== issues[0].version) {
+        await route.fulfill({ status: 409, json: { detail: "La versión del issue cambió." } });
+        return;
+      }
+      const { version_esperada: _, ...enviados } = payload;
+      Object.assign(issues[0], enviados);
       issues[0].version += 1;
       body = issues[0];
       historial.push({ id: "evento-edicion", tipo: "EDITADO", actor_id: 7, nombre: "QA personal", anterior: { titulo: "Preparar seguimiento personal" }, nuevo: { titulo: payload.titulo }, creado_en: "2026-12-01T12:00:30Z" });
@@ -137,34 +144,35 @@ test("Gestión personal crea espacio, abre proyecto, crea issue, transiciona y c
   await page.getByLabel("Resumen").fill("Preparar seguimiento personal");
   await page.getByRole("button", { name: "Crear issue" }).click();
   await page.getByRole("button", { name: "Preparar seguimiento personal", exact: true }).click();
-  await page.getByLabel("Estado").selectOption("EN_CURSO");
+  await page.getByLabel("Estado", { exact: true }).selectOption("EN_CURSO");
   await expect(page.getByText("En curso").first()).toBeVisible();
-  await page.getByRole("tab", { name: "Actividad" }).click();
+  await expect(page.getByRole("heading", { name: "Actividad", exact: true })).toBeVisible();
   await page.getByLabel("Agregar comentario").fill("Avance personal registrado");
   await page.getByRole("button", { name: "Comentar" }).click();
   await expect(page.getByText("comentó: “Avance personal registrado”")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).click();
 
   await page.getByRole("button", { name: "Preparar seguimiento personal", exact: true }).click();
-  await page.getByRole("button", { name: "Editar issue" }).click();
-  await expect(page.getByRole("heading", { name: "Editar PER-1" })).toBeVisible();
+  await page.getByRole("button", { name: "Preparar seguimiento personal — editar Resumen", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(1);
-  await expect(page.getByRole("dialog", { name: /PER-1/ })).toBeVisible();
   await page.getByLabel("Resumen").fill("Seguimiento personal actualizado");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("button", { name: "Seguimiento personal actualizado", exact: true })).toBeVisible();
+  const edicion = page.waitForRequest(request => request.method() === "PATCH" && request.url().endsWith("/issues/issue-1"));
+  await page.getByLabel("Resumen").press("Enter");
+  expect((await edicion).postDataJSON()).toEqual({ titulo: "Seguimiento personal actualizado", version_esperada: expect.any(Number) });
+  await expect(page.getByRole("heading", { name: "Seguimiento personal actualizado", exact: true })).toBeVisible();
+  await page.reload();
 
   await page.getByRole("button", { name: "Seguimiento personal actualizado", exact: true }).click();
   await page.getByRole("button", { name: "Nueva subtarea" }).click();
-  await expect(page.getByRole("heading", { name: "Crear issue" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nueva subtarea", exact: true })).toBeVisible();
   await expect(page.getByLabel("Tipo de issue")).toHaveValue("SUBTAREA");
   await expect(page.getByLabel("Issue padre")).toHaveValue("issue-1");
   await page.getByLabel("Resumen").fill("Confirmar fecha de seguimiento");
-  await page.getByRole("button", { name: "Crear issue" }).click();
-  await expect(page.getByRole("button", { name: "Confirmar fecha de seguimiento", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Crear subtarea", exact: true }).click();
+  const fichaPadre = page.getByRole("dialog", { name: "Seguimiento personal actualizado", exact: true });
+  await expect(fichaPadre.getByText("Confirmar fecha de seguimiento", { exact: true })).toBeVisible();
   expect(rutasUsadas).toContain("SUBTAREA padre=issue-1");
-  await page.getByRole("button", { name: "Seguimiento personal actualizado", exact: true }).click();
-  await page.getByRole("button", { name: /PER-2 · Confirmar fecha de seguimiento/ }).click();
+  await fichaPadre.getByText("Confirmar fecha de seguimiento", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Confirmar fecha de seguimiento" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(rutasUsadas.some((ruta) => ruta.includes("/gestion/espacios/"))).toBe(false);
