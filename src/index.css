@@ -925,7 +925,7 @@
 
    La flecha la dibuja el componente (`ChevronDown`), así que se oculta la nativa.
    --------------------------------------------------------------------------- */
-@supports (appearance: base-select) {
+@supports (appearance: base-select) and selector(select:open::picker(select)) {
   .desplegable-casa select,
   .desplegable-casa select::picker(select) {
     appearance: base-select;
@@ -948,22 +948,24 @@
     color: var(--color-rel-dark);
     box-shadow: var(--shadow-rel-floating);
     max-height: 18rem;
-    /* Entra desde un poco más arriba y se asienta; sale más rápido. */
-    opacity: 0;
-    translate: 0 -0.375rem;
+    /* Visible por omisión: una diferencia de soporte no debe ocultar opciones.
+       La entrada animada se define exclusivamente en @starting-style. */
+    opacity: 1;
+    translate: 0 0;
     transition:
       opacity var(--motion-exit) var(--rel-ease-out),
       translate var(--motion-exit) var(--rel-ease-out),
       display var(--motion-exit) allow-discrete,
       overlay var(--motion-exit) allow-discrete;
   }
-  .desplegable-casa select::picker(select):popover-open {
+  /* El estado abierto pertenece al select, no al pseudoelemento del picker. */
+  .desplegable-casa select:open::picker(select) {
     opacity: 1;
     translate: 0 0;
     transition-duration: var(--motion-enter);
   }
   @starting-style {
-    .desplegable-casa select::picker(select):popover-open {
+    .desplegable-casa select:open::picker(select) {
       opacity: 0;
       translate: 0 -0.375rem;
     }
