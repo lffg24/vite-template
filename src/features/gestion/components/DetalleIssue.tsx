@@ -19,6 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
+import { documentoDesdeTexto } from "@/shared/ui/documentoTexto";
+import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
+import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
 import { Desplegable } from "@/shared/ui/Desplegable";
 import { DialogoTransicion } from "@/shared/ui/tablero";
 import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
@@ -26,6 +29,7 @@ import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { cn } from "@/lib/utils";
 import { fechaCorta, horas, numeroParaEditar } from "../formatos";
 import { iconoDeTipo } from "../iconosTipo";
+import { MAX_CORREOS_CLIENTE, validarCorreo } from "../validacion";
 import { TablaSubtareas } from "./TablaSubtareas";
 import type {
   CampoConfiguradoGestion, ClienteGestion, DefinicionGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
@@ -220,11 +224,21 @@ export function DetalleIssue({
             alGuardar={(v) => guardarCampo(campo.codigo, v === null ? null : v === "true")}
           />
         );
-      default:
-        // Selección múltiple y evidencias: por ahora solo se muestran.
+      case "seleccion_multiple":
         return (
-          <p className="min-h-11 whitespace-pre-wrap break-words py-2 text-sm text-rel-dark">
-            {Array.isArray(valor) ? valor.join(", ") : comoTexto || <span className="text-rel-muted">Sin valor</span>}
+          <EtiquetasEnLinea
+            etiqueta={campo.etiqueta}
+            valores={Array.isArray(valor) ? valor.map(String) : []}
+            opciones={campo.opciones ?? []}
+            vacio="Sin valores"
+            alGuardar={(lista) => guardarCampo(campo.codigo, lista.length ? lista : null)}
+          />
+        );
+      default:
+        // Evidencia: referencia a un archivo ya cargado; adjuntar llega en una próxima versión.
+        return (
+          <p className="min-h-11 break-words py-2 text-sm text-rel-dark">
+            {comoTexto ? "Evidencia adjunta" : <span className="text-rel-muted">Sin evidencia (se adjunta en una próxima versión)</span>}
           </p>
         );
     }
@@ -342,6 +356,20 @@ export function DetalleIssue({
           />
         )}
       </Fila>
+      {!esSubtarea ? (
+        <Fila etiqueta="Correos del cliente">
+          <EtiquetasEnLinea
+            etiqueta="Correos del cliente"
+            valores={issue.cliente_correos}
+            validar={validarCorreo}
+            normalizar={(v) => v.trim().toLowerCase()}
+            maximo={MAX_CORREOS_CLIENTE}
+            placeholder="correo@cliente.com"
+            vacio="Sin correos"
+            alGuardar={(lista) => alEditar({ cliente_correos: lista })}
+          />
+        </Fila>
+      ) : null}
       {camposDelTipo.map(({ campo, requerido }) => (
         <Fila key={campo.codigo} etiqueta={`${campo.etiqueta}${requerido ? " *" : ""}`}>
           {campoPersonalizado(campo, requerido)}
@@ -356,13 +384,13 @@ export function DetalleIssue({
   const principal = (
     <div className="min-w-0 space-y-6">
       <Fila etiqueta="Descripción">
-        <CampoEnLinea
+        <TextoEnriquecidoEnLinea
           etiqueta="Descripción"
-          tipo="textoLargo"
-          valor={issue.descripcion ?? ""}
+          valor={issue.descripcion_rica ?? (issue.descripcion ? documentoDesdeTexto(issue.descripcion) : null)}
           vacio="Agrega una descripción…"
-          maxCaracteres={12000}
-          alGuardar={(v) => alEditar({ descripcion: v === "" ? null : v })}
+          alGuardar={(documento) => alEditar(
+            documento ? { descripcion_rica: documento } : { descripcion_rica: null, descripcion: null },
+          )}
         />
       </Fila>
 

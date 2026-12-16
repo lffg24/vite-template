@@ -9,6 +9,7 @@ export function issueDePrueba(cambios: Partial<IssueGestion> = {}): IssueGestion
     prioridad: "MEDIA", asignado_a: 7, fecha_inicio: "2026-12-01", fecha_vencimiento: "2026-12-30",
     horas_estimadas: 20.5, link_entrega: null, servicio_id: null, servicio_codigo: null, servicio_nombre: null,
     cliente_empresa_id: null, cliente_empresa_nombre: null, cliente_empresa_disponible: true, cliente_etiqueta: null,
+    cliente_correos: [], descripcion_rica: null,
     campos: {}, orden: "a", version: 3, estado_registro: "ACTIVO", creado_por: 7,
     creado_en: "2026-11-20T10:00:00Z", actualizado_en: "2026-11-21T10:00:00Z",
     ...cambios,

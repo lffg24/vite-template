@@ -158,4 +158,70 @@ describe("DetalleIssue", () => {
     expect(await screen.findByText("No tienes permiso para comentar.")).toBeInTheDocument();
     expect(campo).toHaveValue("Hola");
   });
+
+  describe("descripción con formato, correos y selección múltiple", () => {
+    const conNormas = {
+      ...DEFINICION,
+      campos: [{
+        codigo: "normas", tipo: "seleccion_multiple" as const, etiqueta: "Normas", opciones: ["ISO 9001", "ISO 45001"],
+        archivado: false, orden: 1, asignaciones: [{ tipo: "SGSST", requerido: false, orden: 1 }],
+      }],
+    };
+
+    it("la descripción antigua en texto plano se muestra con formato y se puede editar", async () => {
+      montar();
+      expect(await screen.findByText("Revisar con el COPASST.")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Editar Descripción" }));
+      expect(await screen.findByRole("toolbar", { name: /formato de descripción/i })).toBeInTheDocument();
+    });
+
+    it("la descripción con formato tiene prioridad sobre el texto plano", async () => {
+      montar(issueDePrueba({
+        descripcion: "texto plano",
+        descripcion_rica: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Texto con formato" }] }] },
+      }));
+      expect(await screen.findByText("Texto con formato")).toBeInTheDocument();
+      expect(screen.queryByText("texto plano")).toBeNull();
+    });
+
+    it("agregar un correo guarda la lista completa, normalizada", async () => {
+      const p = montar(issueDePrueba({ cliente_correos: ["ana@cliente.com"] }));
+      const campo = screen.getByRole("textbox", { name: /agregar correos del cliente/i });
+      fireEvent.change(campo, { target: { value: "Luis@Cliente.co" } });
+      fireEvent.keyDown(campo, { key: "Enter" });
+      await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ cliente_correos: ["ana@cliente.com", "luis@cliente.co"] }));
+    });
+
+    it("un correo inválido se explica y no se envía", async () => {
+      const p = montar();
+      const campo = screen.getByRole("textbox", { name: /agregar correos del cliente/i });
+      fireEvent.change(campo, { target: { value: "no-es-correo" } });
+      fireEvent.keyDown(campo, { key: "Enter" });
+      expect(await screen.findByRole("alert")).toHaveTextContent("no parece un correo");
+      expect(p.alEditar).not.toHaveBeenCalled();
+    });
+
+    it("quitar un correo guarda la lista sin él", async () => {
+      const p = montar(issueDePrueba({ cliente_correos: ["a@x.co", "b@x.co"] }));
+      fireEvent.click(screen.getByRole("button", { name: "Quitar a@x.co" }));
+      await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ cliente_correos: ["b@x.co"] }));
+    });
+
+    it("la subtarea no pide correos del cliente", () => {
+      montar(issueDePrueba({ tipo_codigo: "SUBTAREA", padre_issue_id: "i-0" }), { padre: issueDePrueba({ id: "i-0" }) });
+      expect(screen.queryByRole("group", { name: "Correos del cliente" })).toBeNull();
+    });
+
+    it("una selección múltiple se edita agregando y quitando opciones", async () => {
+      const p = montar(issueDePrueba({ campos: { normas: ["ISO 9001"] } }), { definicion: conNormas });
+      fireEvent.change(screen.getByRole("combobox", { name: /agregar normas/i }), { target: { value: "ISO 45001" } });
+      await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ campos: { normas: ["ISO 9001", "ISO 45001"] } }));
+    });
+
+    it("al quitar la última opción el campo queda sin valor", async () => {
+      const p = montar(issueDePrueba({ campos: { normas: ["ISO 9001"] } }), { definicion: conNormas });
+      fireEvent.click(screen.getByRole("button", { name: "Quitar ISO 9001" }));
+      await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ campos: {} }));
+    });
+  });
 });

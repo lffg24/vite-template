@@ -1,3 +1,5 @@
+import type { JSONContent } from "@tiptap/react";
+
 export type Pagina<T> = { items: T[]; siguiente: number | null };
 
 export type EspacioGestion = {
@@ -48,6 +50,10 @@ export type IssueGestion = {
   cliente_empresa_nombre: string | null;
   cliente_empresa_disponible: boolean;
   cliente_etiqueta: string | null;
+  /** Correos de contacto del cliente, para notificaciones futuras. */
+  cliente_correos: string[];
+  /** Descripción con formato (documento del editor). `descripcion` es su texto plano. */
+  descripcion_rica: JSONContent | null;
   campos: Record<string, unknown>;
   orden: string;
   version: number;
@@ -121,5 +127,7 @@ export type FichaIssueEditable = Partial<{
   servicio_id: string | null;
   cliente_empresa_id: string | null;
   cliente_etiqueta: string | null;
+  cliente_correos: string[];
+  descripcion_rica: JSONContent | null;
   campos: Record<string, unknown>;
 }>;

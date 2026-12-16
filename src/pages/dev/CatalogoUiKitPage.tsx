@@ -97,8 +97,11 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
+import type { JSONContent } from "@tiptap/react";
 import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
 import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
+import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
+import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
 import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { CabeceraParticipante } from "@/shared/ui/CabeceraParticipante";
@@ -318,6 +321,12 @@ function EjemploEdicionEnLinea() {
   const [resumen, setResumen] = useState("Revisar la matriz de peligros");
   const [vence, setVence] = useState("2026-12-30");
   const [persona, setPersona] = useState("7");
+  const [correos, setCorreos] = useState<string[]>(["compras@cliente.com"]);
+  const [normas, setNormas] = useState<string[]>(["ISO 45001"]);
+  const [texto, setTexto] = useState<JSONContent | null>({
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text: "Visita de campo y levantamiento de la matriz." }] }],
+  });
   return (
     <div className="grid max-w-md gap-4">
       <CampoEnLinea etiqueta="Resumen" valor={resumen} obligatorio alGuardar={(v) => setResumen(v)} />
@@ -329,6 +338,16 @@ function EjemploEdicionEnLinea() {
         textoSinValor="Sin asignar"
         alGuardar={(v) => setPersona(v ?? "")}
       />
+      <EtiquetasEnLinea
+        etiqueta="Correos del cliente"
+        valores={correos}
+        alGuardar={setCorreos}
+        validar={(v) => (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) ? null : `«${v}» no parece un correo.`)}
+        normalizar={(v) => v.trim().toLowerCase()}
+        placeholder="correo@cliente.com"
+      />
+      <EtiquetasEnLinea etiqueta="Normas" valores={normas} opciones={["ISO 9001", "ISO 14001", "ISO 45001"]} alGuardar={setNormas} />
+      <TextoEnriquecidoEnLinea etiqueta="Descripción" valor={texto} alGuardar={setTexto} vacio="Agrega una descripción…" />
     </div>
   );
 }
@@ -979,6 +998,20 @@ export default function CatalogoUiKitPage() {
               cuando="Elegir una opción de una lista y que se guarde al elegir (persona asignada, servicio, cliente). Ver el ejemplo de arriba."
             >
               <p className="text-sm text-rel-muted">Se muestra junto a CampoEnLinea en el ejemplo anterior.</p>
+            </Pieza>
+            <Pieza
+              nombre="EtiquetasEnLinea"
+              archivo="shared/ui/EtiquetasEnLinea.tsx"
+              cuando="Varios valores cortos como etiquetas (correos de contacto, opciones múltiples): se agregan con Enter o coma, se pegan en lista y se quitan con ×. Ver el ejemplo de edición en línea."
+            >
+              <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, con correos y con opciones.</p>
+            </Pieza>
+            <Pieza
+              nombre="TextoEnriquecidoEnLinea"
+              archivo="shared/ui/TextoEnriquecidoEnLinea.tsx"
+              cuando="Un texto largo con formato (títulos, listas, tablas) que se edita donde se lee, con Guardar y Cancelar. Reutiliza el editor de documentos."
+            >
+              <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, la descripción.</p>
             </Pieza>
             <Pieza
               nombre="VistaEnlace"

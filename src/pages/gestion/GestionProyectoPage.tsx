@@ -1,20 +1,15 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Aviso } from "@/shared/ui/Aviso";
-import { Desplegable } from "@/shared/ui/Desplegable";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
 import { VistaTareas } from "@/shared/ui/tablero";
 import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/features/gestion/adaptador";
-import { CamposIssueForm, camposRequeridosCompletos } from "@/features/gestion/components/CamposIssueForm";
+import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
@@ -35,15 +30,10 @@ export default function GestionProyectoPage() {
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState(false);
   const [dialogoMiembros, setDialogoMiembros] = useState(false);
   const [tipoCodigo, setTipoCodigo] = useState("");
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [prioridad, setPrioridad] = useState<IssueGestion["prioridad"]>("MEDIA");
-  const [camposIssue, setCamposIssue] = useState<Record<string, unknown>>({});
   // Qué issue está abierto en cada ventana: el padre en el modal central y la
   // subtarea en el panel lateral. Pueden estar las dos a la vez.
   const [modalId, setModalId] = useState<string | null>(null);
@@ -87,47 +77,12 @@ export default function GestionProyectoPage() {
   }, [cargar, revision]);
 
   const tipos = useMemo(() => configuracion?.definicion.tipos.filter((tipo) => !tipo.archivado) ?? [], [configuracion]);
-  const tipoActual = tipos.find((tipo) => tipo.codigo === tipoCodigo);
-  const padresElegibles = useMemo(() => {
-    if (!tipoActual) return [];
-    const permitidos = new Set(configuracion?.definicion.jerarquia
-      .filter((relacion) => relacion.hijo === tipoActual.codigo)
-      .map((relacion) => relacion.padre) ?? []);
-    return issues.filter((issue) => permitidos.has(issue.tipo_codigo) && issue.estado_registro === "ACTIVO");
-  }, [configuracion, issues, tipoActual]);
   const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
 
-  async function guardarIssue(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (!configuracion || !tipoActual) return;
-    const camposDelTipo = configuracion.definicion.campos.filter((campo) =>
-      !campo.archivado && campo.asignaciones.some((asignacion) => asignacion.tipo === tipoCodigo),
-    );
-    if (!camposRequeridosCompletos(camposDelTipo, tipoCodigo, camposIssue)) {
-      setError("Completa los campos adicionales obligatorios para guardar este issue.");
-      return;
-    }
-    if (tipoActual.es_subtarea && !padreId) {
-      setError("Selecciona el issue padre para crear una subtarea.");
-      return;
-    }
-    setGuardando(true); setError(null);
-    try {
-      const valoresPermitidos = Object.fromEntries(camposDelTipo
-        .filter((campo) => Object.prototype.hasOwnProperty.call(camposIssue, campo.codigo))
-        .map((campo) => [campo.codigo, camposIssue[campo.codigo]]));
-      const nuevo = await crearIssueGestion(espacioId, proyectoId, {
-        tipo_codigo: tipoCodigo,
-        titulo: titulo.trim(),
-        descripcion: descripcion.trim() || undefined,
-        prioridad,
-        padre_issue_id: padreId || undefined,
-        campos: valoresPermitidos,
-      }, ambito);
-      setIssues((actual) => [...actual, nuevo]);
-      setDialogo(false); setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
-    } catch (e) { setError(mensajeError(e)); }
-    finally { setGuardando(false); }
+  async function crearIssue(datos: NuevoIssue) {
+    const nuevo = await crearIssueGestion(espacioId, proyectoId, datos, ambito);
+    setIssues((actual) => [...actual, nuevo]);
+    setDialogo(false);
   }
 
   async function moverIssue(tarea: ReturnType<typeof adaptarIssueATarea>, destino: { id: string }) {
@@ -157,8 +112,7 @@ export default function GestionProyectoPage() {
   const tareas = issues.map((issue) => adaptarIssueATarea(issue));
 
   function abrirCreacion() {
-    setError(null); setTipoCodigo(tipos[0]?.codigo ?? "");
-    setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
+    setError(null); setTipoCodigo(tipos.find((t) => !t.es_subtarea)?.codigo ?? tipos[0]?.codigo ?? ""); setPadreId("");
     setDialogo(true);
   }
 
@@ -169,7 +123,6 @@ export default function GestionProyectoPage() {
     const tipoHijo = tiposSubtarea.find((tipo) => hijosPermitidos.includes(tipo.codigo));
     if (!tipoHijo) return;
     setError(null); setTipoCodigo(tipoHijo.codigo); setPadreId(padre.id);
-    setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setCamposIssue({});
     setDialogo(true);
   }
 
@@ -194,10 +147,6 @@ export default function GestionProyectoPage() {
     alAbrirIssue: abrirIssue,
     alNuevaSubtarea: abrirCreacionSubtarea,
   } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, actualizarIssue, abrirIssue]);
-
-  function cerrarFormulario(abierto: boolean) {
-    setDialogo(abierto);
-  }
 
   return (
     <div className="space-y-5">
@@ -242,20 +191,20 @@ export default function GestionProyectoPage() {
         ) : null}
       </Panel>
 
-      <Dialog open={dialogo} onOpenChange={cerrarFormulario}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Crear issue</DialogTitle><DialogDescription>Completa la información según los campos definidos para este tipo. Los campos configurables obligatorios deben tener un valor.</DialogDescription></DialogHeader>
-          <form className="space-y-4" onSubmit={guardarIssue}>
-            <div className="space-y-2"><Label htmlFor="gestion-issue-tipo">Tipo de issue</Label><Desplegable id="gestion-issue-tipo" value={tipoCodigo} onChange={(e) => { setTipoCodigo(e.target.value); setPadreId(""); setCamposIssue({}); }} required>{tipos.map((tipo) => <option key={tipo.codigo} value={tipo.codigo}>{tipo.nombre}</option>)}</Desplegable></div>
-            {tipoActual?.es_subtarea ? <div className="space-y-2"><Label htmlFor="gestion-issue-padre">Issue padre</Label><Desplegable id="gestion-issue-padre" value={padreId} onChange={(e) => setPadreId(e.target.value)} required><option value="">Seleccionar issue padre</option>{padresElegibles.map((issue) => <option key={issue.id} value={issue.id}>{issue.clave} · {issue.titulo}</option>)}</Desplegable>{padresElegibles.length === 0 ? <p className="text-sm text-rel-muted">No hay issues compatibles. Primero crea un issue padre permitido por la jerarquía.</p> : null}</div> : null}
-            <div className="space-y-2"><Label htmlFor="gestion-issue-titulo">Resumen</Label><Input id="gestion-issue-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={240} required autoFocus /></div>
-            <div className="space-y-2"><Label htmlFor="gestion-issue-descripcion">Descripción (opcional)</Label><Textarea id="gestion-issue-descripcion" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={12000} /></div>
-            <div className="space-y-2"><Label htmlFor="gestion-issue-prioridad">Prioridad</Label><Desplegable id="gestion-issue-prioridad" value={prioridad} onChange={(e) => setPrioridad(e.target.value as IssueGestion["prioridad"])}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option></Desplegable></div>
-            <CamposIssueForm campos={configuracion?.definicion.campos ?? []} tipoCodigo={tipoCodigo} valores={camposIssue} alCambiar={(codigo, valor) => setCamposIssue((actual) => ({ ...actual, [codigo]: valor }))} />
-            <DialogFooter><Button type="button" variant="relOutline" onClick={() => cerrarFormulario(false)}>Cancelar</Button><Button type="submit" variant="rel" disabled={guardando || (Boolean(tipoActual?.es_subtarea) && padresElegibles.length === 0)}>{guardando ? "Guardando…" : "Crear issue"}</Button></DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {configuracion ? (
+        <FormularioNuevoIssue
+          abierto={dialogo}
+          alCerrar={() => setDialogo(false)}
+          alCrear={crearIssue}
+          definicion={configuracion.definicion}
+          issues={issues}
+          miembros={miembros}
+          servicios={servicios}
+          clientes={clientes}
+          tipoInicial={tipoCodigo}
+          padreInicial={padreId}
+        />
+      ) : null}
       {contextoVentana ? (
         <>
           <VentanaIssue
