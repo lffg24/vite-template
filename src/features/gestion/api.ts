@@ -1,7 +1,7 @@
 import { api } from "@/lib/apiClient";
 import type {
-  CandidatoMiembroGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, IssueGestion, MiembroGestion,
-  Pagina, ProyectoGestion,
+  CandidatoMiembroGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
+  Pagina, ProyectoGestion, ServicioGestion,
 } from "./types";
 
 const BASE = "/gestion/espacios";
@@ -104,7 +104,7 @@ export async function crearIssueGestion(
     prioridad: IssueGestion["prioridad"];
     padre_issue_id?: string;
     campos?: Record<string, unknown>;
-  },
+  } & Omit<FichaIssueEditable, "titulo" | "descripcion" | "prioridad" | "campos">,
   ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.post<IssueGestion>(
@@ -117,13 +117,8 @@ export async function editarIssueGestion(
   espacioId: string,
   proyectoId: string,
   issueId: string,
-  payload: {
-    version_esperada: number;
-    titulo: string;
-    descripcion: string | null;
-    prioridad: IssueGestion["prioridad"];
-    campos: Record<string, unknown>;
-  },
+  /** Solo se envía lo que cambia; `null` borra el valor. */
+  payload: { version_esperada: number } & FichaIssueEditable,
   ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.patch<IssueGestion>(
@@ -134,7 +129,7 @@ export async function editarIssueGestion(
 
 export async function transicionarIssueGestion(
   espacioId: string, proyectoId: string, issueId: string,
-  payload: { version_esperada: number; estado_destino: string },
+  payload: { version_esperada: number; estado_destino: string; comentario?: string },
   ambito: AmbitoGestion = "empresa",
 ) {
   const { data } = await api.post<IssueGestion>(
@@ -198,4 +193,32 @@ export async function listarHistorialGestion(
     { params: { limite: LIMITE }, signal },
   );
   return data;
+}
+
+/** Servicios prestados: lista global de la plataforma (solo lectura por ahora). */
+export async function listarServiciosGestion(signal?: AbortSignal) {
+  const { data } = await api.get<{ items: ServicioGestion[] }>("/gestion/catalogos/servicios", { signal });
+  return data.items;
+}
+
+/** Empresas del sistema a las que la persona tiene acceso hoy. */
+export async function buscarClientesGestion(consulta: string, signal?: AbortSignal) {
+  const { data } = await api.get<{ items: ClienteGestion[] }>("/gestion/catalogos/clientes", {
+    params: { q: consulta || undefined, limite: 20 }, signal,
+  });
+  return data.items;
+}
+
+/**
+ * Quién puede quedar a cargo de un issue. En un proyecto de empresa son sus
+ * miembros; en el espacio personal, solo la persona dueña.
+ */
+export async function listarAsignablesGestion(
+  espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
+) {
+  const ruta = ambito === "personal"
+    ? `${PERSONAL}/${espacioId}/proyectos/${proyectoId}/asignables`
+    : `${rutaProyecto(espacioId, proyectoId)}/miembros`;
+  const { data } = await api.get<Pagina<MiembroGestion>>(ruta, { params: { limite: LIMITE }, signal });
+  return data.items;
 }

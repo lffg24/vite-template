@@ -18,6 +18,7 @@ import { useCallback, useState, type CSSProperties, type ReactNode } from "react
 
 import { Marca } from "@/components/brand/Marca";
 import { logosPublicos, type MarcaPublica } from "@/features/marca/marcaPublica";
+import { Ambiente } from "@/shared/ui/ambiente";
 import { Caja } from "@/shared/ui/Caja";
 import { cn } from "@/lib/utils";
 import { BotonAccion } from "@/shared/ui/BotonAccion";
@@ -49,9 +50,11 @@ export function ParticipanteLayout({
   return (
     <BarraAccionesContext.Provider value={registrarAlturaBarra}>
       <div
-        className="rel-scope flex min-h-screen min-h-[100dvh] flex-col bg-rel-canvas font-rel-body text-rel-dark"
+        className="rel-scope relative isolate flex min-h-screen min-h-[100dvh] flex-col overflow-x-clip bg-rel-canvas font-rel-body text-rel-dark"
         style={variablesCss}
       >
+        {/* ABRIL Ambient: fondo decorativo de la experiencia del participante. */}
+        <Ambiente composicion="orbita" intensidad="media" />
         {progreso !== undefined ? (
           <div
             className="h-1 w-full bg-rel-border"

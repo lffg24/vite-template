@@ -16,6 +16,8 @@
 // que, al abrir el detalle o mover la tarjeta, el consumidor recupere lo suyo
 // sin tener que buscarlo por id.
 
+import type { LucideIcon } from "lucide-react";
+
 import type { TonoPill } from "@/shared/ui/Pill";
 
 export type PrioridadTarea = "critica" | "alta" | "media" | "baja";
@@ -54,6 +56,12 @@ export interface TareaVista<T = unknown> {
   /** La clave corta, estilo `LIC-142`. Es lo que la gente nombra al hablar. */
   clave?: string;
   titulo: string;
+  /**
+   * Icono que distingue el TIPO de tarea de un vistazo (Jira: bug, historia,
+   * subtarea). Es decorativo: el tipo siempre se dice también con texto (la
+   * etiqueta), nunca solo con el icono.
+   */
+  icono?: LucideIcon;
   /** `id` de la columna donde está hoy. */
   columna: string;
   prioridad?: PrioridadTarea;

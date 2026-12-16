@@ -1,4 +1,5 @@
 import type { ColumnaTablero, PrioridadTarea, TareaVista } from "@/shared/ui/tablero";
+import { iconoDeTipo } from "./iconosTipo";
 import type { DefinicionGestion, IssueGestion } from "./types";
 
 const PRIORIDAD: Record<IssueGestion["prioridad"], PrioridadTarea> = {
@@ -9,11 +10,15 @@ const TONO_POR_CATEGORIA: Record<string, NonNullable<ColumnaTablero["tono"]>> = 
   POR_HACER: "neutro", EN_CURSO: "info", HECHO: "exito",
 };
 
-export function adaptarIssueATarea(issue: IssueGestion): TareaVista<IssueGestion> {
+export function adaptarIssueATarea(
+  issue: IssueGestion, esSubtarea = issue.padre_issue_id !== null,
+): TareaVista<IssueGestion> {
   return {
     id: issue.id,
     clave: issue.clave,
     titulo: issue.titulo,
+    icono: iconoDeTipo(issue.tipo_codigo, esSubtarea),
+    ...(issue.fecha_vencimiento ? { vence: issue.fecha_vencimiento } : {}),
     columna: issue.estado_codigo,
     prioridad: PRIORIDAD[issue.prioridad],
     etiquetas: [{ texto: issue.tipo_nombre, tono: "marca" }],

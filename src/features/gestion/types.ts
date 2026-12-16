@@ -1,3 +1,5 @@
+import type { JSONContent } from "@tiptap/react";
+
 export type Pagina<T> = { items: T[]; siguiente: number | null };
 
 export type EspacioGestion = {
@@ -33,6 +35,25 @@ export type IssueGestion = {
   descripcion: string | null;
   prioridad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
   asignado_a: number | null;
+  /** Fechas ISO `AAAA-MM-DD`. */
+  fecha_inicio: string | null;
+  fecha_vencimiento: string | null;
+  horas_estimadas: number | null;
+  /** https, hasta 4096 caracteres. */
+  link_entrega: string | null;
+  servicio_id: string | null;
+  servicio_codigo: string | null;
+  servicio_nombre: string | null;
+  /** Cliente: una empresa del sistema O una etiqueta libre, nunca las dos. */
+  cliente_empresa_id: string | null;
+  /** `null` si la empresa existe pero la persona ya no tiene acceso a ella. */
+  cliente_empresa_nombre: string | null;
+  cliente_empresa_disponible: boolean;
+  cliente_etiqueta: string | null;
+  /** Correos de contacto del cliente, para notificaciones futuras. */
+  cliente_correos: string[];
+  /** Descripción con formato (documento del editor). `descripcion` es su texto plano. */
+  descripcion_rica: JSONContent | null;
   campos: Record<string, unknown>;
   orden: string;
   version: number;
@@ -89,3 +110,24 @@ export type EventoGestion = {
   nuevo: Record<string, unknown> | null;
   creado_en: string;
 };
+
+export type ServicioGestion = { id: string; codigo: string; nombre: string; orden: number };
+export type ClienteGestion = { id: string; nombre: string };
+
+/** Campos de la ficha que se editan de a uno. `null` borra el valor. */
+export type FichaIssueEditable = Partial<{
+  titulo: string;
+  descripcion: string | null;
+  prioridad: IssueGestion["prioridad"];
+  asignado_a: number | null;
+  fecha_inicio: string | null;
+  fecha_vencimiento: string | null;
+  horas_estimadas: number | null;
+  link_entrega: string | null;
+  servicio_id: string | null;
+  cliente_empresa_id: string | null;
+  cliente_etiqueta: string | null;
+  cliente_correos: string[];
+  descripcion_rica: JSONContent | null;
+  campos: Record<string, unknown>;
+}>;

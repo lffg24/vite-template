@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "dev:e2e": "vite --host 127.0.0.1 --strictPort",
     "test:e2e": "playwright test",

@@ -97,6 +97,12 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
+import type { JSONContent } from "@tiptap/react";
+import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
+import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
+import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
+import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
+import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { CabeceraParticipante } from "@/shared/ui/CabeceraParticipante";
 import { LogoEmpresa } from "@/shared/ui/LogoEmpresa";
@@ -310,6 +316,41 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploEdicionEnLinea() {
+  const [resumen, setResumen] = useState("Revisar la matriz de peligros");
+  const [vence, setVence] = useState("2026-12-30");
+  const [persona, setPersona] = useState("7");
+  const [correos, setCorreos] = useState<string[]>(["compras@cliente.com"]);
+  const [normas, setNormas] = useState<string[]>(["ISO 45001"]);
+  const [texto, setTexto] = useState<JSONContent | null>({
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text: "Visita de campo y levantamiento de la matriz." }] }],
+  });
+  return (
+    <div className="grid max-w-md gap-4">
+      <CampoEnLinea etiqueta="Resumen" valor={resumen} obligatorio alGuardar={(v) => setResumen(v)} />
+      <CampoEnLinea etiqueta="Fecha de vencimiento" tipo="fecha" valor={vence} alGuardar={(v) => setVence(v)} />
+      <SeleccionEnLinea
+        etiqueta="Persona asignada"
+        opciones={[{ valor: "7", etiqueta: "Luis Freitez" }, { valor: "9", etiqueta: "Ana Pérez" }]}
+        valor={persona}
+        textoSinValor="Sin asignar"
+        alGuardar={(v) => setPersona(v ?? "")}
+      />
+      <EtiquetasEnLinea
+        etiqueta="Correos del cliente"
+        valores={correos}
+        alGuardar={setCorreos}
+        validar={(v) => (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) ? null : `«${v}» no parece un correo.`)}
+        normalizar={(v) => v.trim().toLowerCase()}
+        placeholder="correo@cliente.com"
+      />
+      <EtiquetasEnLinea etiqueta="Normas" valores={normas} opciones={["ISO 9001", "ISO 14001", "ISO 45001"]} alGuardar={setNormas} />
+      <TextoEnriquecidoEnLinea etiqueta="Descripción" valor={texto} alGuardar={setTexto} vacio="Agrega una descripción…" />
+    </div>
+  );
+}
 
 function EjemploSecciones() {
   const [secciones, setSecciones] = useState<SeccionDocumento[]>([
@@ -943,6 +984,41 @@ export default function CatalogoUiKitPage() {
               <SeccionPlegable titulo="Datos del curso" descripcion="Nombre, categoría y duración." abiertaPorDefecto={false}>
                 <p className="text-sm text-rel-muted">El contenido anima su altura y, cerrado, no se puede enfocar.</p>
               </SeccionPlegable>
+            </Pieza>
+            <Pieza
+              nombre="CampoEnLinea"
+              archivo="shared/ui/CampoEnLinea.tsx"
+              cuando="Un dato que se edita donde se lee: clic, escribir, Enter guarda y Escape cancela. Si guardar falla, el campo sigue abierto con lo escrito."
+            >
+              <EjemploEdicionEnLinea />
+            </Pieza>
+            <Pieza
+              nombre="SeleccionEnLinea"
+              archivo="shared/ui/SeleccionEnLinea.tsx"
+              cuando="Elegir una opción de una lista y que se guarde al elegir (persona asignada, servicio, cliente). Ver el ejemplo de arriba."
+            >
+              <p className="text-sm text-rel-muted">Se muestra junto a CampoEnLinea en el ejemplo anterior.</p>
+            </Pieza>
+            <Pieza
+              nombre="EtiquetasEnLinea"
+              archivo="shared/ui/EtiquetasEnLinea.tsx"
+              cuando="Varios valores cortos como etiquetas (correos de contacto, opciones múltiples): se agregan con Enter o coma, se pegan en lista y se quitan con ×. Ver el ejemplo de edición en línea."
+            >
+              <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, con correos y con opciones.</p>
+            </Pieza>
+            <Pieza
+              nombre="TextoEnriquecidoEnLinea"
+              archivo="shared/ui/TextoEnriquecidoEnLinea.tsx"
+              cuando="Un texto largo con formato (títulos, listas, tablas) que se edita donde se lee, con Guardar y Cancelar. Reutiliza el editor de documentos."
+            >
+              <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, la descripción.</p>
+            </Pieza>
+            <Pieza
+              nombre="VistaEnlace"
+              archivo="shared/ui/VistaEnlace.tsx"
+              cuando="Una URL como lo que es (carpeta, hoja, documento) con «Abrir» y vista previa de Google bajo demanda."
+            >
+              <VistaEnlace url="https://drive.google.com/drive/folders/1PZYu8t7kyJ5SbU9iMyFN6pwsr9_biHGE?usp=sharing" />
             </Pieza>
           </Seccion>
 

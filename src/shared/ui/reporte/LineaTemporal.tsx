@@ -20,6 +20,7 @@ export function LineaTemporal({
   dominio,
   marcas,
   formatear,
+  compacta = false,
 }: {
   etiqueta: string;
   puntos: PuntoTemporal[];
@@ -27,7 +28,10 @@ export function LineaTemporal({
   /** Valores del eje. Por omisión, mínimo, centro y máximo. */
   marcas?: number[];
   formatear: (valor: number) => string;
+  /** Más baja (8 rem en vez de 12) para tableros donde varias gráficas comparten fila. */
+  compacta?: boolean;
 }) {
+  const alto = compacta ? "h-32" : "h-48";
   const ejes = marcas ?? [dominio[0], (dominio[0] + dominio[1]) / 2, dominio[1]];
   const x = (i: number) => ((i + 0.5) / puntos.length) * 100;
   const y = (valor: number) => 100 - posicion(valor, dominio);
@@ -41,7 +45,7 @@ export function LineaTemporal({
   return (
     <figure aria-label={etiqueta} className="min-w-0">
       <div aria-hidden="true" className="flex min-w-0 gap-2">
-        <div className="relative mt-6 h-48 w-9 shrink-0 text-right text-xs tabular-nums text-rel-muted">
+        <div className={`relative mt-6 ${alto} w-9 shrink-0 text-right text-xs tabular-nums text-rel-muted`}>
           {ejes.map((marca) => (
             <span key={marca} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(marca)}%` }}>
               {marca}
@@ -50,7 +54,7 @@ export function LineaTemporal({
         </div>
         <div className="min-w-0 flex-1 overflow-x-auto">
           <div className="pt-6" style={{ minWidth: `${puntos.length * 3.5}rem` }}>
-            <div className="relative h-48">
+            <div className={`relative ${alto}`}>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
                 {ejes.map((marca) => (
                   <line

@@ -1,55 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { isAxiosError } from "axios";
-import { ArrowLeft, ListTree, Pencil, Plus, SquareKanban, Users } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Aviso } from "@/shared/ui/Aviso";
-import { Desplegable } from "@/shared/ui/Desplegable";
 import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
-import { VistaTareas, type EventoActividad } from "@/shared/ui/tablero";
+import { VistaTareas } from "@/shared/ui/tablero";
 import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/features/gestion/adaptador";
-import { CamposIssueForm, camposRequeridosCompletos } from "@/features/gestion/components/CamposIssueForm";
+import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
+import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
-  crearComentarioGestion, crearIssueGestion, editarIssueGestion, listarComentariosGestion,
-  listarHistorialGestion, listarIssuesGestion, obtenerConfiguracionGestion,
-  obtenerProyectoGestion, transicionarIssueGestion,
+  buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion,
+  listarServiciosGestion, obtenerConfiguracionGestion, obtenerProyectoGestion, transicionarIssueGestion,
 } from "@/features/gestion/api";
 import type { AmbitoGestion } from "@/features/gestion/api";
-import type { ConfiguracionGestion, DefinicionGestion, IssueGestion, ProyectoGestion } from "@/features/gestion/types";
-
-function mensajeError(error: unknown) {
-  if (isAxiosError(error)) {
-    const detail = error.response?.data?.detail;
-    if (typeof detail === "string") return detail;
-    if (error.response?.status === 403) return "No tienes acceso a este proyecto o no puedes realizar esta acción.";
-    if (error.response?.status === 409) return "Otra persona actualizó este issue. Recargamos el estado actual; vuelve a intentar si hace falta.";
-    return "No pudimos completar la solicitud. Inténtalo de nuevo.";
-  }
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
-
-function camposDetalle(issue: IssueGestion, definicion?: DefinicionGestion) {
-  const etiquetas = new Map(definicion?.campos.map((campo) => [campo.codigo, campo.etiqueta]) ?? []);
-  return [
-    { etiqueta: "Tipo", valor: issue.tipo_nombre },
-    { etiqueta: "Prioridad", valor: issue.prioridad },
-    { etiqueta: "Estado", valor: issue.estado_nombre },
-    { etiqueta: "Creado", valor: new Date(issue.creado_en).toLocaleDateString("es-CO") },
-    ...(issue.padre_issue_id ? [{ etiqueta: "Issue padre", valor: issue.padre_issue_id }] : []),
-    ...Object.entries(issue.campos ?? {}).map(([etiqueta, valor]) => ({
-      etiqueta: etiquetas.get(etiqueta) ?? etiqueta,
-      valor: typeof valor === "string" ? valor : JSON.stringify(valor),
-    })),
-  ];
-}
+import { mensajeError } from "@/features/gestion/errores";
+import type {
+  ClienteGestion, ConfiguracionGestion, IssueGestion, MiembroGestion, ProyectoGestion, ServicioGestion,
+} from "@/features/gestion/types";
 
 export default function GestionProyectoPage() {
   const { espacioId = "", proyectoId = "" } = useParams();
@@ -59,24 +30,17 @@ export default function GestionProyectoPage() {
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState(false);
   const [dialogoMiembros, setDialogoMiembros] = useState(false);
-  const [issueEditando, setIssueEditando] = useState<IssueGestion | null>(null);
   const [tipoCodigo, setTipoCodigo] = useState("");
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [prioridad, setPrioridad] = useState<IssueGestion["prioridad"]>("MEDIA");
-  const [camposIssue, setCamposIssue] = useState<Record<string, unknown>>({});
-  const [actividad, setActividad] = useState<EventoActividad[]>([]);
-  const [cargandoActividad, setCargandoActividad] = useState(false);
-  const [idIssueAbierto, setIdIssueAbierto] = useState<string | null>(null);
-  const [textoComentario, setTextoComentario] = useState("");
-  const [guardandoComentario, setGuardandoComentario] = useState(false);
-  const [errorComentario, setErrorComentario] = useState<string | null>(null);
-  const controladorActividad = useRef<AbortController | null>(null);
-  const temporizadorFormulario = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Qué issue está abierto en cada ventana: el padre en el modal central y la
+  // subtarea en el panel lateral. Pueden estar las dos a la vez.
+  const [modalId, setModalId] = useState<string | null>(null);
+  const [lateralId, setLateralId] = useState<string | null>(null);
+  const [miembros, setMiembros] = useState<MiembroGestion[]>([]);
+  const [servicios, setServicios] = useState<ServicioGestion[]>([]);
+  const [clientes, setClientes] = useState<ClienteGestion[]>([]);
   const [padreId, setPadreId] = useState("");
   const [enVuelo, setEnVuelo] = useState<Set<string>>(() => new Set());
   const [revision, setRevision] = useState(0);
@@ -85,13 +49,19 @@ export default function GestionProyectoPage() {
     if (!espacioId || !proyectoId) return;
     setCargando(true); setError(null);
     try {
-      const [p, c, i] = await Promise.all([
+      const [p, c, i, personas, servicioLista, clienteLista] = await Promise.all([
         obtenerProyectoGestion(espacioId, proyectoId, signal, ambito),
         obtenerConfiguracionGestion(espacioId, signal, ambito),
         listarIssuesGestion(espacioId, proyectoId, signal, ambito),
+        // Los catálogos mejoran la ficha pero no son imprescindibles: si fallan,
+        // el tablero se ve igual y los selectores quedan vacíos.
+        listarAsignablesGestion(espacioId, proyectoId, signal, ambito).catch(() => []),
+        listarServiciosGestion(signal).catch(() => []),
+        buscarClientesGestion("", signal).catch(() => []),
       ]);
       if (!signal?.aborted) {
         setProyecto(p); setConfiguracion(c); setIssues(i.items);
+        setMiembros(personas); setServicios(servicioLista); setClientes(clienteLista);
       }
     } catch (e) {
       if (!signal?.aborted) setError(mensajeError(e));
@@ -107,127 +77,12 @@ export default function GestionProyectoPage() {
   }, [cargar, revision]);
 
   const tipos = useMemo(() => configuracion?.definicion.tipos.filter((tipo) => !tipo.archivado) ?? [], [configuracion]);
-  const tipoActual = tipos.find((tipo) => tipo.codigo === tipoCodigo);
-  const padresElegibles = useMemo(() => {
-    if (!tipoActual) return [];
-    const permitidos = new Set(configuracion?.definicion.jerarquia
-      .filter((relacion) => relacion.hijo === tipoActual.codigo)
-      .map((relacion) => relacion.padre) ?? []);
-    return issues.filter((issue) => permitidos.has(issue.tipo_codigo) && issue.estado_registro === "ACTIVO");
-  }, [configuracion, issues, tipoActual]);
   const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
 
-  useEffect(() => () => {
-    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
-  }, []);
-
-  async function guardarIssue(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (!configuracion || !tipoActual) return;
-    const camposDelTipo = configuracion.definicion.campos.filter((campo) =>
-      !campo.archivado && campo.asignaciones.some((asignacion) => asignacion.tipo === tipoCodigo),
-    );
-    if (!camposRequeridosCompletos(camposDelTipo, tipoCodigo, camposIssue)) {
-      setError("Completa los campos adicionales obligatorios para guardar este issue.");
-      return;
-    }
-    if (tipoActual.es_subtarea && !padreId) {
-      setError("Selecciona el issue padre para crear una subtarea.");
-      return;
-    }
-    setGuardando(true); setError(null);
-    try {
-      const valoresPermitidos = Object.fromEntries(camposDelTipo
-        .filter((campo) => Object.prototype.hasOwnProperty.call(camposIssue, campo.codigo))
-        .map((campo) => [campo.codigo, camposIssue[campo.codigo]]));
-      if (issueEditando) {
-        const actualizado = await editarIssueGestion(espacioId, proyectoId, issueEditando.id, {
-          version_esperada: issueEditando.version,
-          titulo: titulo.trim(),
-          descripcion: descripcion.trim() || null,
-          prioridad,
-          campos: valoresPermitidos,
-        }, ambito);
-        setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
-      } else {
-        const nuevo = await crearIssueGestion(espacioId, proyectoId, {
-          tipo_codigo: tipoCodigo,
-          titulo: titulo.trim(),
-          descripcion: descripcion.trim() || undefined,
-          prioridad,
-          padre_issue_id: padreId || undefined,
-          campos: valoresPermitidos,
-        }, ambito);
-        setIssues((actual) => [...actual, nuevo]);
-      }
-      setDialogo(false); setIssueEditando(null); setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
-    } catch (e) { setError(mensajeError(e)); }
-    finally { setGuardando(false); }
-  }
-
-  const cambiarIssueAbierto = useCallback((issueId: string | null) => {
-    controladorActividad.current?.abort();
-    setIdIssueAbierto(issueId);
-    setErrorComentario(null);
-    setTextoComentario("");
-    if (!issueId) {
-      setActividad([]); setCargandoActividad(false);
-      return;
-    }
-    const controller = new AbortController();
-    controladorActividad.current = controller;
-    setCargandoActividad(true);
-    Promise.all([
-      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
-      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
-    ]).then(([comentarios, historial]) => {
-      if (controller.signal.aborted) return;
-      const items: EventoActividad[] = [
-        ...comentarios.items.map((item) => ({
-          id: `comentario-${item.id}`,
-          autor: item.nombre ?? `Usuario ${item.autor_id}`,
-          texto: `comentó: “${item.contenido}”`,
-          cuando: new Date(item.creado_en).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }),
-          instante: Date.parse(item.creado_en),
-        })),
-        ...historial.items.filter((item) => !["COMENTARIO_CREADO", "COMENTARIO_EDITADO"].includes(item.tipo)).map((item) => {
-          const detalle = item.nuevo?.estado ?? item.nuevo?.prioridad ?? item.nuevo?.valor;
-          const accion = item.tipo === "CREADO" ? "creó el issue."
-            : item.tipo === "TRANSICION" ? `cambió el estado a ${String(detalle ?? "otro estado")}.`
-              : item.tipo === "ASIGNACION" ? "actualizó la asignación."
-                : item.tipo === "PRIORIDAD" ? `cambió la prioridad a ${String(detalle ?? "otra prioridad")}.`
-                  : item.tipo === "ARCHIVADO" ? "archivó el issue."
-                    : item.tipo === "REORDENADO" ? "cambió el orden del issue."
-                      : item.tipo === "PADRE" ? "actualizó su relación de subtarea."
-                        : "actualizó el issue.";
-          return {
-            id: `evento-${item.id}`, autor: item.nombre ?? `Usuario ${item.actor_id}`, texto: accion,
-            cuando: new Date(item.creado_en).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }),
-            instante: Date.parse(item.creado_en),
-          };
-        }),
-      ].sort((a, b) => b.instante - a.instante).map(({ instante: _instante, ...item }) => item);
-      setActividad(items);
-    }).catch((e: unknown) => {
-      if (!controller.signal.aborted) setErrorComentario(mensajeError(e));
-    }).finally(() => {
-      if (!controller.signal.aborted) setCargandoActividad(false);
-    });
-  }, [espacioId, proyectoId, ambito]);
-
-  async function guardarComentario(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (!idIssueAbierto || !textoComentario.trim()) return;
-    setGuardandoComentario(true); setErrorComentario(null);
-    try {
-      await crearComentarioGestion(espacioId, proyectoId, idIssueAbierto, textoComentario.trim(), ambito);
-      setTextoComentario("");
-      cambiarIssueAbierto(idIssueAbierto);
-    } catch (e) {
-      setErrorComentario(mensajeError(e));
-    } finally {
-      setGuardandoComentario(false);
-    }
+  async function crearIssue(datos: NuevoIssue) {
+    const nuevo = await crearIssueGestion(espacioId, proyectoId, datos, ambito);
+    setIssues((actual) => [...actual, nuevo]);
+    setDialogo(false);
   }
 
   async function moverIssue(tarea: ReturnType<typeof adaptarIssueATarea>, destino: { id: string }) {
@@ -254,54 +109,44 @@ export default function GestionProyectoPage() {
   }
 
   const columnas = configuracion ? columnasDeGestion(configuracion.definicion) : [];
-  const tareas = issues.map(adaptarIssueATarea);
+  const tareas = issues.map((issue) => adaptarIssueATarea(issue));
 
   function abrirCreacion() {
-    setError(null); setIssueEditando(null); setTipoCodigo(tipos[0]?.codigo ?? "");
-    setTitulo(""); setDescripcion(""); setPrioridad("MEDIA"); setPadreId(""); setCamposIssue({});
+    setError(null); setTipoCodigo(tipos.find((t) => !t.es_subtarea)?.codigo ?? tipos[0]?.codigo ?? ""); setPadreId("");
     setDialogo(true);
   }
 
-  function prepararFormulario(issue: IssueGestion | null, tipoInicial: string, idPadre = "") {
-    setError(null);
-    setIssueEditando(issue);
-    setTipoCodigo(tipoInicial);
-    setTitulo(issue?.titulo ?? "");
-    setDescripcion(issue?.descripcion ?? "");
-    setPrioridad(issue?.prioridad ?? "MEDIA");
-    setPadreId(issue?.padre_issue_id ?? idPadre);
-    setCamposIssue(issue?.campos ?? {});
-  }
-
-  function abrirFormularioAlCerrarDetalle(issue: IssueGestion | null, tipoInicial: string, cambiarDetalle: (id: string | null) => void, idPadre = "") {
-    prepararFormulario(issue, tipoInicial, idPadre);
-    // El panel de detalle usa un portal propio. Se desmonta primero para que
-    // el diálogo no quede detrás de su capa modal en navegadores móviles.
-    cambiarDetalle(null);
-    if (temporizadorFormulario.current) clearTimeout(temporizadorFormulario.current);
-    temporizadorFormulario.current = setTimeout(() => {
-      temporizadorFormulario.current = null;
-      setDialogo(true);
-    }, 0);
-  }
-
-  function abrirEdicion(issue: IssueGestion, cambiarDetalle: (id: string | null) => void) {
-    abrirFormularioAlCerrarDetalle(issue, issue.tipo_codigo, cambiarDetalle);
-  }
-
-  function abrirCreacionSubtarea(padre: IssueGestion, cambiarDetalle: (id: string | null) => void) {
+  function abrirCreacionSubtarea(padre: IssueGestion) {
     const hijosPermitidos = configuracion?.definicion.jerarquia
       .filter((relacion) => relacion.padre === padre.tipo_codigo)
       .map((relacion) => relacion.hijo) ?? [];
     const tipoHijo = tiposSubtarea.find((tipo) => hijosPermitidos.includes(tipo.codigo));
     if (!tipoHijo) return;
-    abrirFormularioAlCerrarDetalle(null, tipoHijo.codigo, cambiarDetalle, padre.id);
+    setError(null); setTipoCodigo(tipoHijo.codigo); setPadreId(padre.id);
+    setDialogo(true);
   }
 
-  function cerrarFormulario(abierto: boolean) {
-    setDialogo(abierto);
-    if (!abierto) setIssueEditando(null);
-  }
+  /** Una subtarea se abre en el panel lateral; cualquier otro issue, en el modal central. */
+  const abrirIssue = useCallback((issue: IssueGestion) => {
+    if (issue.padre_issue_id) {
+      setLateralId(issue.id);
+    } else {
+      setModalId(issue.id);
+      setLateralId(null);
+    }
+  }, []);
+
+  const actualizarIssue = useCallback((actualizado: IssueGestion) => {
+    setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
+  }, []);
+
+  const contextoVentana = useMemo(() => configuracion ? {
+    espacioId, proyectoId, ambito, definicion: configuracion.definicion, issues, miembros, servicios, clientes,
+    alActualizar: actualizarIssue,
+    alConflicto: () => setRevision((r) => r + 1),
+    alAbrirIssue: abrirIssue,
+    alNuevaSubtarea: abrirCreacionSubtarea,
+  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, actualizarIssue, abrirIssue]);
 
   return (
     <div className="space-y-5">
@@ -330,44 +175,9 @@ export default function GestionProyectoPage() {
             alSolicitarMovimiento={moverIssue}
             cargando={cargando}
             enVuelo={enVuelo}
-            alCambiarTareaAbierta={cambiarIssueAbierto}
             nombreElemento="issues"
             claveMemoria={`abril360.gestion.${espacioId}.${proyectoId}.vista`}
-            detalle={(tarea, cambiarDetalle) => ({
-              descripcion: tarea.origen?.descripcion || "Sin descripción.",
-              campos: tarea.origen ? [
-                ...camposDetalle(tarea.origen, configuracion?.definicion).filter((campo) => campo.etiqueta !== "Issue padre"),
-                ...(tarea.origen.padre_issue_id ? (() => {
-                  const padre = issues.find((issue) => issue.id === tarea.origen!.padre_issue_id);
-                  return [{ etiqueta: "Issue padre", valor: padre ? `${padre.clave} · ${padre.titulo}` : "Issue padre" }];
-                })() : []),
-                ...(() => {
-                  const hijos = issues.filter((issue) => issue.padre_issue_id === tarea.origen!.id && issue.estado_registro === "ACTIVO");
-                  if (!hijos.length) return [];
-                  return [{
-                    etiqueta: "Subtareas",
-                    valor: <ul className="space-y-2">{hijos.map((hijo) => (
-                      <li key={hijo.id}>
-                        <Button type="button" variant="link" className="h-auto min-h-11 justify-start whitespace-normal px-0 py-1 text-left font-medium" onClick={() => cambiarDetalle(hijo.id)}>
-                          {hijo.clave} · {hijo.titulo} <span className="text-rel-muted">({hijo.estado_nombre})</span>
-                        </Button>
-                      </li>
-                    ))}</ul>,
-                  }];
-                })(),
-              ] : [],
-              acciones: tarea.origen ? <div className="flex flex-wrap gap-2">
-                {tiposSubtarea.some((tipo) => configuracion?.definicion.jerarquia.some((relacion) => relacion.padre === tarea.origen!.tipo_codigo && relacion.hijo === tipo.codigo)) ? <Button type="button" variant="relOutline" onClick={() => abrirCreacionSubtarea(tarea.origen!, cambiarDetalle)}><ListTree aria-hidden="true" />Nueva subtarea</Button> : null}
-                <Button type="button" variant="relOutline" onClick={() => abrirEdicion(tarea.origen!, cambiarDetalle)}><Pencil aria-hidden="true" />Editar issue</Button>
-              </div> : undefined,
-              actividad,
-              cargandoActividad,
-              actividadAccion: <form className="space-y-3" onSubmit={guardarComentario}>
-                <div className="space-y-2"><Label htmlFor="gestion-comentario">Agregar comentario</Label><Textarea id="gestion-comentario" value={textoComentario} onChange={(event) => setTextoComentario(event.target.value)} maxLength={8000} required placeholder="Escribe una actualización para el equipo…" /></div>
-                {errorComentario ? <p role="alert" className="text-sm text-rel-danger">{errorComentario}</p> : null}
-                <div className="flex justify-end"><Button type="submit" variant="rel" disabled={guardandoComentario || !textoComentario.trim()}>{guardandoComentario ? "Publicando…" : "Comentar"}</Button></div>
-              </form>,
-            })}
+            alAbrirTarea={(tarea) => { if (tarea.origen) abrirIssue(tarea.origen); }}
           />
         ) : cargando ? (
           <div className="space-y-3" aria-label="Cargando proyecto"><div className="h-5 animate-pulse rounded bg-rel-neutral-subtle" /><div className="h-40 animate-pulse rounded-rel-card bg-rel-neutral-subtle" /></div>
@@ -381,20 +191,40 @@ export default function GestionProyectoPage() {
         ) : null}
       </Panel>
 
-      <Dialog open={dialogo} onOpenChange={cerrarFormulario}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{issueEditando ? `Editar ${issueEditando.clave}` : "Crear issue"}</DialogTitle><DialogDescription>Completa la información según los campos definidos para este tipo. Los campos configurables obligatorios deben tener un valor.</DialogDescription></DialogHeader>
-          <form className="space-y-4" onSubmit={guardarIssue}>
-            {!issueEditando ? <div className="space-y-2"><Label htmlFor="gestion-issue-tipo">Tipo de issue</Label><Desplegable id="gestion-issue-tipo" value={tipoCodigo} onChange={(e) => { setTipoCodigo(e.target.value); setPadreId(""); setCamposIssue({}); }} required>{tipos.map((tipo) => <option key={tipo.codigo} value={tipo.codigo}>{tipo.nombre}</option>)}</Desplegable></div> : null}
-            {!issueEditando && tipoActual?.es_subtarea ? <div className="space-y-2"><Label htmlFor="gestion-issue-padre">Issue padre</Label><Desplegable id="gestion-issue-padre" value={padreId} onChange={(e) => setPadreId(e.target.value)} required><option value="">Seleccionar issue padre</option>{padresElegibles.map((issue) => <option key={issue.id} value={issue.id}>{issue.clave} · {issue.titulo}</option>)}</Desplegable>{padresElegibles.length === 0 ? <p className="text-sm text-rel-muted">No hay issues compatibles. Primero crea un issue padre permitido por la jerarquía.</p> : null}</div> : null}
-            <div className="space-y-2"><Label htmlFor="gestion-issue-titulo">Resumen</Label><Input id="gestion-issue-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={240} required autoFocus /></div>
-            <div className="space-y-2"><Label htmlFor="gestion-issue-descripcion">Descripción (opcional)</Label><Textarea id="gestion-issue-descripcion" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={12000} /></div>
-            <div className="space-y-2"><Label htmlFor="gestion-issue-prioridad">Prioridad</Label><Desplegable id="gestion-issue-prioridad" value={prioridad} onChange={(e) => setPrioridad(e.target.value as IssueGestion["prioridad"])}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option></Desplegable></div>
-            <CamposIssueForm campos={configuracion?.definicion.campos ?? []} tipoCodigo={tipoCodigo} valores={camposIssue} alCambiar={(codigo, valor) => setCamposIssue((actual) => ({ ...actual, [codigo]: valor }))} />
-            <DialogFooter><Button type="button" variant="relOutline" onClick={() => cerrarFormulario(false)}>Cancelar</Button><Button type="submit" variant="rel" disabled={guardando || (!issueEditando && Boolean(tipoActual?.es_subtarea) && padresElegibles.length === 0)}>{guardando ? "Guardando…" : issueEditando ? "Guardar cambios" : "Crear issue"}</Button></DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {configuracion ? (
+        <FormularioNuevoIssue
+          abierto={dialogo}
+          alCerrar={() => setDialogo(false)}
+          alCrear={crearIssue}
+          definicion={configuracion.definicion}
+          issues={issues}
+          miembros={miembros}
+          servicios={servicios}
+          clientes={clientes}
+          tipoInicial={tipoCodigo}
+          padreInicial={padreId}
+        />
+      ) : null}
+      {contextoVentana ? (
+        <>
+          <VentanaIssue
+            issue={issues.find((i) => i.id === modalId) ?? null}
+            disposicion="modal"
+            alCerrar={() => { setModalId(null); setLateralId(null); }}
+            contexto={contextoVentana}
+          />
+          <VentanaIssue
+            issue={issues.find((i) => i.id === lateralId) ?? null}
+            disposicion="lateral"
+            alCerrar={() => setLateralId(null)}
+            contexto={{
+              ...contextoVentana,
+              // Desde una subtarea, «Subtarea de…» abre el padre en el modal y cierra el panel.
+              alAbrirIssue: (issue) => { if (!issue.padre_issue_id) setLateralId(null); abrirIssue(issue); },
+            }}
+          />
+        </>
+      ) : null}
       {!esPersonal ? <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} /> : null}
     </div>
   );

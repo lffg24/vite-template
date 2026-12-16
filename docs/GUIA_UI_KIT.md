@@ -80,6 +80,11 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Firmar con acuerdo y código de un solo uso (opt-in: `sinCodigo` para tipos que no se firman, `children` + `listoExtra` para datos adicionales, `aviso` tras pedir el código) | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
+| Un dato que se edita donde se lee (texto, número, fecha) | `CampoEnLinea` | `shared/ui/CampoEnLinea.tsx` |
+| Elegir de una lista y guardar al elegir | `SeleccionEnLinea` | `shared/ui/SeleccionEnLinea.tsx` |
+| Varios valores cortos como etiquetas (correos, opciones múltiples), guardados al instante | `EtiquetasEnLinea` | `shared/ui/EtiquetasEnLinea.tsx` |
+| Un texto largo con formato (títulos, listas, tablas) que se edita donde se lee | `TextoEnriquecidoEnLinea` | `shared/ui/TextoEnriquecidoEnLinea.tsx` |
+| Una URL con su tipo, «Abrir» y vista previa de Google | `VistaEnlace` | `shared/ui/VistaEnlace.tsx` |
 | Cuánto (porcentaje) | `BarraProgreso` / `AnilloProgreso` | `shared/ui/Progreso.tsx` |
 | Cuántos y cuál (pasos) | `PasosCurso` | `shared/ui/PasosCurso.tsx` |
 | Una cifra que acaba de resultar | `NumeroQueCuenta` | `shared/ui/NumeroQueCuenta.tsx` |

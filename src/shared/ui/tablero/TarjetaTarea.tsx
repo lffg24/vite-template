@@ -72,6 +72,7 @@ export function TarjetaTarea<T>({
       )}
     >
       <div className="flex items-center gap-2">
+        {tarea.icono ? <tarea.icono className="h-4 w-4 shrink-0 text-rel-primary" aria-hidden="true" /> : null}
         {tarea.clave ? (
           <span className="text-xs font-semibold tabular-nums text-rel-muted">{tarea.clave}</span>
         ) : null}
