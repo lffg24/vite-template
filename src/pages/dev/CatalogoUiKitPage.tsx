@@ -97,6 +97,9 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { PasosCurso } from "@/shared/ui/PasosCurso";
 import { Pestanas } from "@/shared/ui/Pestanas";
+import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
+import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
+import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
 import { CabeceraParticipante } from "@/shared/ui/CabeceraParticipante";
 import { LogoEmpresa } from "@/shared/ui/LogoEmpresa";
@@ -310,6 +313,25 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploEdicionEnLinea() {
+  const [resumen, setResumen] = useState("Revisar la matriz de peligros");
+  const [vence, setVence] = useState("2026-12-30");
+  const [persona, setPersona] = useState("7");
+  return (
+    <div className="grid max-w-md gap-4">
+      <CampoEnLinea etiqueta="Resumen" valor={resumen} obligatorio alGuardar={(v) => setResumen(v)} />
+      <CampoEnLinea etiqueta="Fecha de vencimiento" tipo="fecha" valor={vence} alGuardar={(v) => setVence(v)} />
+      <SeleccionEnLinea
+        etiqueta="Persona asignada"
+        opciones={[{ valor: "7", etiqueta: "Luis Freitez" }, { valor: "9", etiqueta: "Ana Pérez" }]}
+        valor={persona}
+        textoSinValor="Sin asignar"
+        alGuardar={(v) => setPersona(v ?? "")}
+      />
+    </div>
+  );
+}
 
 function EjemploSecciones() {
   const [secciones, setSecciones] = useState<SeccionDocumento[]>([
@@ -943,6 +965,27 @@ export default function CatalogoUiKitPage() {
               <SeccionPlegable titulo="Datos del curso" descripcion="Nombre, categoría y duración." abiertaPorDefecto={false}>
                 <p className="text-sm text-rel-muted">El contenido anima su altura y, cerrado, no se puede enfocar.</p>
               </SeccionPlegable>
+            </Pieza>
+            <Pieza
+              nombre="CampoEnLinea"
+              archivo="shared/ui/CampoEnLinea.tsx"
+              cuando="Un dato que se edita donde se lee: clic, escribir, Enter guarda y Escape cancela. Si guardar falla, el campo sigue abierto con lo escrito."
+            >
+              <EjemploEdicionEnLinea />
+            </Pieza>
+            <Pieza
+              nombre="SeleccionEnLinea"
+              archivo="shared/ui/SeleccionEnLinea.tsx"
+              cuando="Elegir una opción de una lista y que se guarde al elegir (persona asignada, servicio, cliente). Ver el ejemplo de arriba."
+            >
+              <p className="text-sm text-rel-muted">Se muestra junto a CampoEnLinea en el ejemplo anterior.</p>
+            </Pieza>
+            <Pieza
+              nombre="VistaEnlace"
+              archivo="shared/ui/VistaEnlace.tsx"
+              cuando="Una URL como lo que es (carpeta, hoja, documento) con «Abrir» y vista previa de Google bajo demanda."
+            >
+              <VistaEnlace url="https://drive.google.com/drive/folders/1PZYu8t7kyJ5SbU9iMyFN6pwsr9_biHGE?usp=sharing" />
             </Pieza>
           </Seccion>
 
