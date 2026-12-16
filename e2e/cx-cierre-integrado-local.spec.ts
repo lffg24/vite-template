@@ -18,15 +18,21 @@ test.describe("CX real: escalas, avance, comentario y contacto", () => {
       expect(url.origin).toBe("http://127.0.0.1:5173");
       expect(url.pathname).toMatch(/^\/cx\/[A-Za-z0-9_-]{43}$/);
       const errores: string[] = [];
+      const diagnosticos: string[] = [];
       page.on("pageerror", e => errores.push(e.message));
-      page.on('console', m => { if (m.type()==='error') errores.push(m.text()); });
-      test.info().attach('diagnostico', { body: 'Captura local sin respuestas HTTP simuladas.', contentType: 'text/plain' });
+      page.on('console', m => { if (m.type()==='error') diagnosticos.push(m.text()); });
+      page.on('response', r => {
+        const ruta = new URL(r.url()).pathname;
+        // La sesión anónima consulta /auth/me y recibe 401 de forma esperada;
+        // cualquier fallo de la API pública o de los recursos sí hace fallar.
+        if (r.status()>=400 && !(r.status()===401 && ruta==='/auth/me')) errores.push(`${r.status()} ${ruta}`);
+      });
       await page.setViewportSize({ width: valor === instrumento.minimo ? 390 : 1440, height: 900 });
       await page.goto(instrumento.url);
       try {
         await expect(page.getByRole("heading", { name: instrumento.titulo, exact: true })).toBeVisible({ timeout: 30_000 });
       } catch (error) {
-        await info.attach('errores-arranque', {body: JSON.stringify(errores),contentType:'application/json'});
+        await info.attach('errores-arranque', {body: JSON.stringify({errores,diagnosticos}),contentType:'application/json'});
         throw error;
       }
       await page.getByRole("group", { name: new RegExp(instrumento.pregunta) })
@@ -36,6 +42,7 @@ test.describe("CX real: escalas, avance, comentario y contacto", () => {
       await page.getByRole("button", { name: "Anterior", exact: true }).click();
       await expect(page.getByRole("radio", { name: `${valor} de ${instrumento.escala}`, exact: true })).toBeChecked();
       await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+      await expect(page.getByRole('group',{name:'QA factor opcional',exact:true})).toBeVisible();
       if (valor === instrumento.minimo) await page.getByRole("button", { name: "Siguiente", exact: true }).click();
       else await page.getByRole("group", { name: "QA factor opcional", exact: true }).getByRole("radio", { name: "3 de 5", exact: true }).click();
       await expect(page.getByText(/disponible durante 90 días/)).toBeVisible();

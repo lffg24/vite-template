@@ -112,8 +112,10 @@ test("contacto habilitado exige identificación y autorización antes del envío
   await expect(page.getByLabel(/^Nombre/)).toHaveValue("Persona de prueba");
   await expect(page.getByLabel(/^Correo electrónico/)).toHaveValue("persona@example.test");
   await expect(page.getByRole("checkbox")).not.toBeChecked();
-  await page.getByText("Leer la autorización de esta encuesta").click();
-  await expect(page.getByText("Autorización de prueba para este recorrido.")).toBeVisible();
+  // La política institucional es la referencia visible; no se repite el
+  // contenido de prueba de una autorización anterior en la pantalla pública.
+  await expect(page.getByText("Leer la autorización de esta encuesta")).toHaveCount(0);
+  await expect(page.getByText("Autorización de prueba para este recorrido.")).toHaveCount(0);
   await page.getByRole("button", { name: "Enviar con mis datos" }).click();
   await expect(page.getByRole("alert")).toContainText("autorización");
   expect(envios).toHaveLength(0);
