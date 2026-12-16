@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { issueDePrueba } from "../src/features/gestion/pruebas";
 
 const empresaId = "11111111-1111-4111-8111-111111111111";
 const espacioId = "22222222-2222-4222-8222-222222222222";
@@ -43,14 +44,14 @@ const definicion = {
 };
 
 function issue(id: string, numero: number, titulo: string, campos: Record<string, unknown> = {}) {
-  return {
+  return issueDePrueba({
     id, clave: `REL-${numero}`, numero, tipo_codigo: "SGSST", tipo_nombre: "SG-SST",
     estado_codigo: "POR_HACER", estado_nombre: "Por hacer", estado_categoria: "POR_HACER",
     padre_issue_id: null, titulo, descripcion: "Descripción de prueba", prioridad: "MEDIA",
     asignado_a: null, campos, orden: String(numero).padStart(4, "0"), version: 1,
     estado_registro: "ACTIVO", creado_por: 1,
     creado_en: "2026-12-01T12:00:00Z", actualizado_en: "2026-12-01T12:00:00Z",
-  };
+  });
 }
 
 async function simularApi(page: Page) {
@@ -130,14 +131,18 @@ async function simularApi(page: Page) {
       status = 201;
       body = creado;
     } else if (url.pathname.startsWith(`/gestion/espacios/${espacioId}/proyectos/${proyectoId}/issues/`) && request.method() === "PATCH") {
-      const cambios = request.postDataJSON() as { titulo: string; campos: Record<string, unknown>; version_esperada: number };
+      const cambios = request.postDataJSON() as Partial<ReturnType<typeof issue>> & { version_esperada: number };
       const issueId = url.pathname.split("/").at(-1);
       const indice = issues.findIndex((item) => item.id === issueId);
       if (indice < 0) {
         status = 404;
         body = { detail: "Issue no encontrado" };
+      } else if (cambios.version_esperada !== issues[indice].version) {
+        status = 409;
+        body = { detail: "La versión del issue cambió." };
       } else {
-        const actualizado = { ...issues[indice], titulo: cambios.titulo, campos: { ...issues[indice].campos, ...cambios.campos }, version: cambios.version_esperada + 1 };
+        const { version_esperada: _, ...enviados } = cambios;
+        const actualizado = { ...issues[indice], ...enviados, campos: { ...issues[indice].campos, ...enviados.campos }, version: issues[indice].version + 1 };
         issues[indice] = actualizado;
         body = actualizado;
       }
@@ -193,17 +198,34 @@ test("Gestión abre un proyecto y crea un issue en móvil y escritorio", async (
     await page.getByRole("button", { name: "Crear issue" }).click();
     await expect(page.getByText(`Seguimiento ${width}`)).toBeVisible();
     await page.getByRole("button", { name: `Seguimiento ${width}`, exact: true }).click();
-    await page.getByRole("tab", { name: "Actividad" }).click();
+    await expect(page.getByRole("heading", { name: "Actividad", exact: true })).toBeVisible();
     await expect(page.getByText("creó el issue.")).toBeVisible();
     await page.getByLabel("Agregar comentario").fill(`Nota de QA ${width}`);
     await page.getByRole("button", { name: "Comentar" }).click();
     await expect(page.getByText(`comentó: “Nota de QA ${width}”`)).toBeVisible();
-    await page.getByRole("button", { name: "Editar issue" }).click();
+    await page.getByRole("button", { name: `Seguimiento ${width} — editar Resumen`, exact: true }).click();
     await page.getByLabel("Resumen").fill(`Seguimiento actualizado ${width}`);
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    const peticion = page.waitForRequest(request => request.method() === "PATCH" && request.url().includes("/issues/"));
+    await page.getByLabel("Resumen").press("Enter");
+    const enviado = (await peticion).postDataJSON();
+    expect(enviado).toEqual({ titulo: `Seguimiento actualizado ${width}`, version_esperada: expect.any(Number) });
     await expect(page.getByRole("heading", { name: `Seguimiento actualizado ${width}` })).toBeVisible();
-    await page.getByRole("tab", { name: "Detalle" }).click();
-    await expect(page.getByText("Alto")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Impacto", exact: true })).toHaveText("Alto");
+    const otroImpacto = definicion.campos[0].opciones.find(opcion => opcion !== "Alto")!;
+    const peticionParcial = page.waitForRequest(request => request.method() === "PATCH" && request.url().includes("/issues/"));
+    await page.getByRole("combobox", { name: "Impacto", exact: true }).click();
+    await page.getByRole("option", { name: otroImpacto, exact: true }).click();
+    expect((await peticionParcial).postDataJSON()).toEqual({
+      campos: { impacto: otroImpacto }, version_esperada: enviado.version_esperada + 1,
+    });
+    await expect(page.getByRole("combobox", { name: "Impacto", exact: true })).toHaveText(otroImpacto);
+    await expect(page.getByRole("heading", { name: `Seguimiento actualizado ${width}` })).toBeVisible();
+    // Una recarga vuelve a leer el servidor simulado: conservar solo el estado
+    // local del componente no puede satisfacer esta aserción.
+    await page.reload();
+    await page.getByRole("button", { name: `Seguimiento actualizado ${width}`, exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Seguimiento actualizado ${width}` })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Impacto", exact: true })).toHaveText(otroImpacto);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
