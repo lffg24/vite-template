@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getWebDirectStatus,
   regenerateWebDirectAccess,
+  configureWebDirectAccess,
 } from "@/features/psicosocial/api/psicoAccessService";
 
 import { WebDirectSetupCard } from "./WebDirectSetupCard";
@@ -11,6 +12,7 @@ import { WebDirectSetupCard } from "./WebDirectSetupCard";
 vi.mock("@/features/psicosocial/api/psicoAccessService", () => ({
   getWebDirectStatus: vi.fn(),
   regenerateWebDirectAccess: vi.fn(),
+  configureWebDirectAccess: vi.fn(),
   previewWebDirectBulkImport: vi.fn(),
   importWebDirectBulkParticipants: vi.fn(),
 }));
@@ -33,9 +35,34 @@ const employees = [{
 }];
 
 describe("WebDirectSetupCard", () => {
+  const configurar = vi.mocked(configureWebDirectAccess);
+
+  it("refresca el contador cuando cambia la asignación de colaboradores", async () => {
+    const { rerender } = render(<WebDirectSetupCard applicationId={7} employees={employees} />);
+    await waitFor(() => expect(getStatus).toHaveBeenCalledTimes(1));
+    getStatus.mockResolvedValue({ ok: true, configurado: true, activo: true, enlace_generado_en: null, datos_certificados_en: null, participantes_habilitados: 1, public_url: "https://example.com/ready" });
+    rerender(<WebDirectSetupCard applicationId={7} employees={[...employees]} />);
+    await waitFor(() => expect(getStatus).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: /Opciones de aplicación web/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Ver enlace y código QR/i }));
+    expect(await screen.findByText("1", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Requisitos para responder" })).toBeInTheDocument();
+  });
+  it("genera enlace sin carga masiva ni colaboradores habilitados", async () => {
+    getStatus.mockResolvedValue({ ok: true, configurado: false, activo: false, enlace_generado_en: null, datos_certificados_en: null, participantes_habilitados: 0 });
+    vi.mocked(configureWebDirectAccess).mockResolvedValue({ ok: true, aplicacion_id: 7, participantes_habilitados: 0, public_url: "https://example.com/public/new-token" });
+    render(<WebDirectSetupCard applicationId={7} employees={employees} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Opciones de aplicación web/i }));
+    const generate = await screen.findByRole("button", { name: /Generar enlace y código QR/i });
+    await waitFor(() => expect(generate).toBeEnabled());
+    fireEvent.click(generate);
+    expect(await screen.findByDisplayValue(/new-token/)).toBeInTheDocument();
+    expect(configureWebDirectAccess).toHaveBeenCalledWith(7, []);
+  });
   beforeEach(() => {
     getStatus.mockReset();
     regenerate.mockReset();
+    configurar.mockReset();
     getStatus.mockResolvedValue({
       ok: true,
       configurado: false,
@@ -44,6 +71,16 @@ describe("WebDirectSetupCard", () => {
       datos_certificados_en: null,
       participantes_habilitados: 0,
     });
+  });
+
+  it("no genera un enlace cuando la aplicación no permite cambios", async () => {
+    render(<WebDirectSetupCard applicationId={employees[0].id} employees={employees} disabled />);
+    fireEvent.click(await screen.findByRole("button", { name: /Opciones de aplicación web/i }));
+    const generar = await screen.findByRole("button", { name: /Generar enlace y código QR/i });
+    expect(generar).toBeDisabled();
+    fireEvent.click(generar);
+    expect(configurar).not.toHaveBeenCalled();
+    expect(regenerate).not.toHaveBeenCalled();
   });
 
   it("encapsula la carga web en un único menú de acciones", async () => {

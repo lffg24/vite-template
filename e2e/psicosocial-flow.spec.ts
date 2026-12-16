@@ -208,6 +208,44 @@ test.describe("Flujos psicosociales críticos", () => {
     expect(tenantHeader).toBe("empresa-1");
   });
 
+  test("guardar asignación cierra el panel y el lápiz lleva a edición", async ({ page }) => {
+    await mockPsicologoSession(page, { initiallyAuthenticated: true });
+    const empresa = applicationDetail.empresa.id;
+    const aplicacion = applicationDetail.aplicacion.id;
+    const empleado = applicationDetail.empleados[0];
+    const [nombres, apellidos] = empleado.nombre.split(" ");
+    const fechaNacimiento = `${new Date().getFullYear() - 30}-05-12`;
+    const asignacion = { forma_asignada: "A", fecha_nacimiento: fechaNacimiento, habilitado: true };
+    await page.route(`${API_ORIGIN}/psicosocial/admin/empresas/${empresa}/aplicaciones/${aplicacion}`, (route) =>
+      fulfillJson(route, { ...applicationDetail, empleados: [{ ...empleado, web_direct_assignment: asignacion }] }),
+    );
+    await page.route(`${API_ORIGIN}/psicosocial/access/aplicaciones/${aplicacion}/web-direct/participants`, async (route) => {
+      expect(route.request().postDataJSON()).toMatchObject({
+        empleado_id: empleado.id, forma_asignada: asignacion.forma_asignada, fecha_nacimiento: fechaNacimiento,
+      });
+      await fulfillJson(route, { ok: true, aplicacion_id: aplicacion, empleado_id: empleado.id, ...asignacion });
+    });
+    await page.route(`${API_ORIGIN}/psicosocial/empleados/${empleado.id}/perfil`, (route) =>
+      fulfillJson(route, {
+        empleado_id: empleado.id, empresa_id: empresa, cedula: empleado.cedula, nombre_completo: empleado.nombre,
+        nombres, apellidos, fecha_nacimiento: fechaNacimiento, correo: empleado.email,
+      }),
+    );
+    for (const catalogo of ["areas", "cargos"]) {
+      await page.route(`${API_ORIGIN}/psicosocial/admin/empresas/${empresa}/${catalogo}`, (route) => fulfillJson(route, { ok: true, items: [] }));
+    }
+    await page.goto(`/psicosocial/empresas/${empresa}/aplicaciones/${aplicacion}`);
+    await page.getByRole("button", { name: `Ver datos de ${empleado.nombre}` }).click();
+    await page.getByRole("button", { name: "Guardar asignación" }).click();
+    await expect(page.getByRole("complementary", { name: `Datos de ${empleado.nombre}` })).toHaveCount(0);
+    await expect(page.getByText("Formulario actualizado", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: `Ver datos de ${empleado.nombre}` }).click();
+    await page.getByRole("button", { name: "Editar datos del colaborador" }).click();
+    await expect(page).toHaveURL(`/psicosocial/empleados/${empleado.id}?editar=1`);
+    await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Nombres *" })).toHaveValue(nombres);
+  });
+
   test("detalle de aplicacion ajusta la tabla al ancho disponible con el menu abierto", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await mockPsicologoSession(page, { initiallyAuthenticated: true });

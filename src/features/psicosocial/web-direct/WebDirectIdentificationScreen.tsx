@@ -120,6 +120,7 @@ export function WebDirectIdentificationScreen({
 
               <AbrilDatePicker
                 id="web-direct-birth-date"
+                initialMonth="2000-01-01"
                 label="Fecha de nacimiento"
                 value={birthDate}
                 min="1900-01-01"
