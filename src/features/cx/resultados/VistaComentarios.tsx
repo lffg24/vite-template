@@ -4,18 +4,20 @@ import { Button } from "@/components/ui/button";
 import { useListadoCursor } from "@/hooks/useListadoCursor";
 import { obtenerComentariosCx, type ComentarioCx, type PaginaComentariosCx } from "@/services/cxComentariosService";
 import { Aviso } from "@/shared/ui/Aviso";
-import { AnalisisComentarios } from "./AnalisisComentarios";
+import { AnalisisComentarios, type VistaAnalitica } from "./AnalisisComentarios";
 import { RevisionComentario } from "./RevisionComentario";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import type { FiltrosResultadoCx } from "@/types/cxResultados";
 
-export function VistaComentarios({ filtros, temaId, temaNombre, alCambiarTema }: {
+export function VistaComentarios({ filtros, temaId, temaNombre, alCambiarTema, vistaAnalisis, alCambiarVistaAnalisis }: {
   filtros: FiltrosResultadoCx; temaId?: string; temaNombre?: string;
   alCambiarTema?: (id?: string, nombre?: string) => void;
+  vistaAnalisis?: string; alCambiarVistaAnalisis?: (vista: VistaAnalitica) => void;
 }) {
   const [resumen, setResumen] = useState<PaginaComentariosCx | null>(null);
   const [seleccion, setSeleccion] = useState<ComentarioCx | null>(null);
+  const [analisisId, setAnalisisId] = useState<string | null>(null);
   const [temaLocal, setTemaLocal] = useState<{ id: string; nombre: string } | null>(null);
   const [actualizacion, setActualizacion] = useState(0);
   const tema = alCambiarTema ? (temaId ? { id: temaId, nombre: temaNombre || "Tema seleccionado" } : null) : temaLocal;
@@ -38,7 +40,9 @@ export function VistaComentarios({ filtros, temaId, temaNombre, alCambiarTema }:
   if (lista.error) return <Aviso tono="atencion" titulo="Comentarios no disponibles" acciones={<Button variant="relOutline" onClick={lista.recargar}>Reintentar</Button>}>{lista.error}</Aviso>;
   return <div className="min-w-0 space-y-5">
     {resumen && !lista.cargando && <p className="text-sm text-rel-muted">Participación en comentarios: <strong>{resumen.participacion === null ? "Sin muestra suficiente" : `${resumen.participacion.toLocaleString("es-CO")}%`}</strong>. <span>{resumen.con_comentario} de {resumen.ofrecidos} envíos · mínimo {resumen.n_minimo}</span>. La cantidad recibida se conserva tras retirar el texto.</p>}
-    <AnalisisComentarios filtros={filtros} actualizacion={actualizacion} alElegirTema={cambiarTema} />
+    <AnalisisComentarios filtros={filtros} actualizacion={actualizacion} alElegirTema={cambiarTema} alAbrirAnalisis={setAnalisisId}
+      vista={vistaAnalisis && ["resumen", "aspectos", "temas", "oportunidades"].includes(vistaAnalisis) ? vistaAnalisis as VistaAnalitica : undefined}
+      alCambiarVista={alCambiarVistaAnalisis} />
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-heading text-lg font-bold text-rel-dark">Evidencia: comentarios recibidos</h2>
       {tema && <Button variant="relOutline" onClick={() => cambiarTema()}>Quitar filtro: {tema.nombre}</Button>}
     </div>
@@ -46,9 +50,9 @@ export function VistaComentarios({ filtros, temaId, temaNombre, alCambiarTema }:
     <TablaDatos filas={lista.filas} columnas={columnas} claveFila={f => f.id} control={lista.control}
       cargando={lista.cargando} etiquetaTabla="Comentarios de clientes" etiquetaElemento="comentarios"
       escenaVacio="feedbackRating" vacio="Aún no hay comentarios en este corte. La pregunta debe estar habilitada en la versión publicada." />
-    <PanelLateral abierto={Boolean(seleccion)} alCerrar={() => setSeleccion(null)} titulo="Comentario recibido" descripcion={seleccion?.enunciado}>
-      <p className="whitespace-pre-wrap break-words text-rel-dark">{seleccion?.texto}</p>
-      {seleccion && <RevisionComentario key={seleccion.id} id={seleccion.id} alGuardar={() => setActualizacion(n => n + 1)} />}
+    <PanelLateral abierto={Boolean(seleccion || analisisId)} alCerrar={() => { setSeleccion(null); setAnalisisId(null); }} titulo={seleccion ? "Comentario recibido" : "Análisis y evidencia del comentario"} descripcion={seleccion?.enunciado}>
+      {seleccion && <p className="whitespace-pre-wrap break-words text-rel-dark">{seleccion.texto}</p>}
+      {(seleccion || analisisId) && <RevisionComentario key={seleccion?.id ?? analisisId!} id={seleccion?.id ?? analisisId!} alGuardar={() => setActualizacion(n => n + 1)} />}
     </PanelLateral>
   </div>;
 }

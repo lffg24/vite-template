@@ -101,3 +101,56 @@ it("el fallo temporal permite reconsultar y no le pide configurar el motor al cl
   expect(screen.queryByRole("button", { name: /procesar|activar|clasificar/i })).toBeNull();
   expect(obtenerAnaliticaComentarios).toHaveBeenCalledTimes(2);
 });
+
+it("las vistas muestran aspectos con base real y propuestas con evidencia sin volver a consultar", async () => {
+  vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue({ ...datos,
+    aspectos: [{ id: "t1", nombre: "Atención", n_comentarios: 5, n_valoraciones: 6,
+      tonos: [{ tono: "POSITIVO", n: 4, porcentaje: 66.67 }, { tono: "NEGATIVO", n: 2, porcentaje: 33.33 }] }],
+    propuestas_total: 2, propuestas_recientes: [{ comentario_id: "c1", envio_id: "e1", numero: 1, enviado_en: "2026-12-17T12:00:00Z",
+      propuesta: "Evaluar capacidad de atención", evidencia: "Más personal" }],
+  });
+  const abrir = vi.fn(), elegir = vi.fn();
+  render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={elegir} alAbrirAnalisis={abrir} />);
+  await screen.findByText("Qué dicen los comentarios");
+  fireEvent.click(screen.getByRole("tab", { name: "Aspectos (ABSA)" }));
+  expect(screen.getByText("5 comentarios · 6 valoraciones · mínimo 5 comentarios")).toBeInTheDocument();
+  expect(screen.getByLabelText("Valoraciones de Atención")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Ver evidencia de Atención" }));
+  expect(elegir).toHaveBeenCalledWith("t1", "Atención");
+  fireEvent.click(screen.getByRole("tab", { name: "Oportunidades" }));
+  expect(screen.queryByLabelText("Valoraciones de Atención")).toBeNull();
+  expect(screen.getByText("Evaluar capacidad de atención")).toBeInTheDocument();
+  expect(screen.getByText("«Más personal»")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Abrir análisis y evidencia" }));
+  expect(abrir).toHaveBeenCalledWith("c1");
+  expect(obtenerAnaliticaComentarios).toHaveBeenCalledTimes(1);
+});
+
+it("varias valoraciones no saltan el mínimo de comentarios y no se dibuja una distribución incompleta", async () => {
+  vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue({ ...datos, aspectos: [
+    { id: "a", nombre: "Sin muestra", n_comentarios: 2, n_valoraciones: 8, tonos: [{ tono: "POSITIVO", n: 8, porcentaje: null }] },
+    { id: "b", nombre: "Incompleto", n_comentarios: 5, n_valoraciones: 8, tonos: [{ tono: "POSITIVO", n: 3, porcentaje: 37.5 }] },
+  ] });
+  render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={vi.fn()} />);
+  await screen.findByText("Qué dicen los comentarios");
+  fireEvent.click(screen.getByRole("tab", { name: "Aspectos (ABSA)" }));
+  expect(screen.getByText("Sin muestra suficiente")).toBeInTheDocument();
+  expect(screen.getByText("Distribución no disponible")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Valoraciones de Sin muestra")).toBeNull();
+  expect(screen.queryByLabelText("Valoraciones de Incompleto")).toBeNull();
+});
+
+it("la selección del tono modifica la serie con porcentajes del servidor y conserva los huecos", async () => {
+  vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue({ ...datos, mensual: [
+    { ...datos.mensual[0], tonos: [{ tono: "POSITIVO", n: 3, porcentaje: 60 }, { tono: "NEGATIVO", n: 1, porcentaje: 20 }] },
+    { mes: "2027-01", comentarios: 1, revisados: 1, negativos: 0, porcentaje_negativo: null,
+      tonos: [{ tono: "POSITIVO", n: 1, porcentaje: null }] },
+  ] });
+  render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={vi.fn()} />);
+  await screen.findByText("Qué dicen los comentarios");
+  fireEvent.change(screen.getByLabelText("Tono de la evolución"), { target: { value: "POSITIVO" } });
+  const grafica = screen.getByLabelText("Evolución del tono positivo");
+  expect(grafica).toHaveTextContent("60,0 %");
+  expect(grafica).toHaveTextContent("2027-01: sin muestra suficiente, n=1");
+  expect(screen.queryByLabelText("Evolución del tono negativo")).toBeNull();
+});

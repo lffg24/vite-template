@@ -19,6 +19,17 @@ import {
 
 const cifra = (v: number) => formatearCifra(v);
 
+it("la composición compacta conserva etiquetas, cantidades y proporciones accesibles", () => {
+  render(<ComposicionBarra compacta etiqueta="Distribución compacta" segmentos={[
+    { clave: "p", etiqueta: "Positivo", valor: 4, tono: "exito" },
+    { clave: "n", etiqueta: "Negativo", valor: 1, tono: "peligro" },
+  ]} />);
+  expect(screen.getByRole("figure", { name: "Distribución compacta" })).toBeInTheDocument();
+  expect(screen.getByText("Positivo")).toBeVisible();
+  expect(screen.getByText("4 · 80,0 %")).toBeVisible();
+  expect(screen.getByText("1 · 20,0 %")).toBeVisible();
+});
+
 describe("formato de reportes", () => {
   it("escribe en es-CO y no inventa ceros cuando no hay dato", () => {
     expect(formatearCifra(22.86, { signo: true })).toBe("+22,86");

@@ -63,6 +63,10 @@ for (const ancho of [390, 768, 1024, 1440]) {
         pendientes: 1, cobertura: 83.33, sugerencias: 2, n_minimo: 5,
         tonos: [{ tono: "NEGATIVO", n: 5, porcentaje: 100 }], temas: [{ id: "t1", nombre: "Espera", n: 5, negativos: 5, porcentaje: 100 }],
         intenciones: [{ intencion: "SUGERENCIA", n: 2 }], mensual: [{ mes: "2026-12", comentarios: 6, revisados: 5, negativos: 5, porcentaje_negativo: 100 }],
+        aspectos: [{ id: "t1", nombre: "Atención del personal", n_comentarios: 5, n_valoraciones: 6,
+          tonos: [{ tono: "POSITIVO", n: 4, porcentaje: 66.67 }, { tono: "NEGATIVO", n: 2, porcentaje: 33.33 }] }],
+        propuestas_total: 2, propuestas_recientes: [{ comentario_id: "c1", envio_id: "envio1", numero: 1, enviado_en: "2026-12-10T12:00:00Z",
+          propuesta: "Evaluar la capacidad de atención", evidencia: "Más personal." }],
       };
       if (url.pathname === "/cx/resultados/comentarios/c1/analisis") {
         json = { metodo: "GEMINI", estado: "COMPLETADO", motivo: null, modelo: "gemini-3.1-flash-lite", politica: "cx-es-v1", modo: "FREE_SYNTHETIC", sintetico: true, analizado_en: "2026-12-11T12:00:00Z",
@@ -80,6 +84,23 @@ for (const ancho of [390, 768, 1024, 1440]) {
     await page.screenshot({ path: info.outputPath(`analisis-${ancho}.png`), fullPage: true });
     await page.getByLabel("Comentarios disponibles por mes").scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`tablero-viewport-${ancho}.png`) });
+    await page.getByRole("tab", { name: "Aspectos (ABSA)" }).click();
+    await expect(page).toHaveURL(/analisis=aspectos/);
+    await expect(page.getByRole("tab", { name: "Aspectos (ABSA)" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByLabel("Comentarios disponibles por mes")).toHaveCount(0);
+    await expect(page.getByLabel("Valoraciones de Atención del personal")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath(`aspectos-${ancho}.png`), fullPage: true });
+    await page.getByRole("tab", { name: "Oportunidades", exact: true }).click();
+    await expect(page).toHaveURL(/analisis=oportunidades/);
+    await expect(page.getByRole("tab", { name: "Oportunidades", exact: true })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: "Abrir análisis y evidencia" }).click();
+    const evidenciaPropuesta = page.getByRole("dialog", { name: "Análisis y evidencia del comentario" });
+    await expect(evidenciaPropuesta.getByText("Evaluar la capacidad de atención", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(evidenciaPropuesta).not.toBeVisible();
+    await page.getByRole("tab", { name: "Resumen", exact: true }).last().click();
+    await expect(page.getByRole("tab", { name: "Resumen", exact: true }).last()).toHaveAttribute("aria-selected", "true");
     await page.getByRole("button", { name: /Espera.*Ver evidencia/ }).click();
     await expect.poll(() => temaFiltrado).toBe(true);
     await expect(page).toHaveURL(/tema_comentario=t1/);

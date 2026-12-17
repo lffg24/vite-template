@@ -35,7 +35,12 @@ export type AnaliticaComentarios = { metodo: "GEMINI"; ia_habilitada: boolean; m
   tonos: { tono: TonoComentario; n: number; porcentaje: number | null }[];
   temas: { id: string; nombre: string; n: number; negativos: number; porcentaje: number | null }[];
   intenciones: { intencion: IntencionComentario; n: number }[];
-  mensual: { mes: string; comentarios: number; revisados: number; negativos: number; porcentaje_negativo: number | null }[] };
+  aspectos?: { id: string; nombre: string; n_comentarios: number; n_valoraciones: number;
+    tonos: { tono: TonoComentario; n: number; porcentaje: number | null }[] }[];
+  propuestas_total?: number;
+  propuestas_recientes?: { comentario_id: string; envio_id: string; numero: number; enviado_en: string; propuesta: string; evidencia: string }[];
+  mensual: { mes: string; comentarios: number; revisados: number; negativos: number; porcentaje_negativo: number | null;
+    tonos?: { tono: TonoComentario; n: number; porcentaje: number | null }[] }[] };
 
 export async function obtenerAnaliticaComentarios(filtros: FiltrosResultadoCx): Promise<AnaliticaComentarios> {
   return (await api.get<AnaliticaComentarios>("/cx/resultados/comentarios/analitica", { params: filtros })).data;

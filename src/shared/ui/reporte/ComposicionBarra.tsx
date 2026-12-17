@@ -21,11 +21,14 @@ export function ComposicionBarra({
   segmentos,
   elegido,
   alElegir,
+  compacta = false,
 }: {
   etiqueta: string;
   segmentos: SegmentoComposicion[];
   elegido?: string;
   alElegir?: (clave: string) => void;
+  /** Varias distribuciones comparables en una misma vista, con leyenda que refluye. */
+  compacta?: boolean;
 }) {
   const total = segmentos.reduce((suma, s) => suma + s.valor, 0);
   const clases = "flex w-full items-center justify-between gap-3 rounded-rel-control px-2 text-sm";
@@ -38,7 +41,7 @@ export function ComposicionBarra({
             ))
           : null}
       </div>
-      <ul className="grid gap-1">
+      <ul className={compacta ? "flex flex-wrap gap-x-3 gap-y-1" : "grid gap-1"}>
         {segmentos.map((s) => {
           const contenido = (
             <>
@@ -67,7 +70,7 @@ export function ComposicionBarra({
                   {contenido}
                 </button>
               ) : (
-                <div className={cn(clases, "py-1")}>{contenido}</div>
+                <div className={cn(clases, "py-1", compacta && "inline-flex w-auto flex-wrap justify-start gap-1 px-0 text-xs")}>{contenido}</div>
               )}
             </li>
           );

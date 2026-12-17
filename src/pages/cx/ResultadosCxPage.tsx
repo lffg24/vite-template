@@ -308,6 +308,7 @@ export default function ResultadosCxPage() {
                   <VistaRespuestas key={`${clave}:${intento}`} filtros={filtros} />
                 ) : vista === "comentarios" ? (
                   <VistaComentarios key={`${clave}:${intento}`} filtros={filtros} temaId={url.get("tema_comentario") ?? undefined}
+                    vistaAnalisis={url.get("analisis") ?? undefined} alCambiarVistaAnalisis={analisis => cambiar({ analisis })}
                     temaNombre={url.get("nombre_tema") ?? undefined}
                     alCambiarTema={(id, nombre) => cambiar({ tema_comentario: id, nombre_tema: nombre })} />
                 ) : (

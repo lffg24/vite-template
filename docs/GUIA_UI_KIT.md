@@ -96,6 +96,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Filtros de un reporte y sus fichas | `BarraFiltros` + `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
 | Evolución de un indicador | `LineaTemporal` | `shared/ui/reporte/LineaTemporal.tsx` |
 | Partes de un total | `ComposicionBarra` | `shared/ui/reporte/ComposicionBarra.tsx` |
+| Varias distribuciones de un total, con leyenda que refluye | `ComposicionBarra compacta` (misma semántica y valores accesibles) | `shared/ui/reporte/ComposicionBarra.tsx` |
 | Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |
 | Comparar segmentos | `BarrasClasificadas` | `shared/ui/reporte/BarrasClasificadas.tsx` |
 | Brecha entre grupos | `Mancuerna` | `shared/ui/reporte/Mancuerna.tsx` |

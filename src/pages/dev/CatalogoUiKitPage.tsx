@@ -1258,6 +1258,13 @@ export default function CatalogoUiKitPage() {
                     { clave: "d", etiqueta: "Detractores", valor: 20, tono: "peligro" },
                   ]}
                 />
+                <div className="mt-5">
+                  <ComposicionBarra compacta etiqueta="Composición compacta de ejemplo" segmentos={[
+                    { clave: "positivo", etiqueta: "Positivo", valor: 12, tono: "exito" },
+                    { clave: "negativo", etiqueta: "Negativo", valor: 5, tono: "peligro" },
+                    { clave: "neutro", etiqueta: "Neutro", valor: 3, tono: "neutro" },
+                  ]} />
+                </div>
               </Pieza>
               <Pieza
                 nombre="Histograma"
