@@ -32,7 +32,25 @@ it("el selector cambia las series visibles y conserva la media general", () => {
   expect(within(grafica).queryByText("Detractores")).toBeNull();
   expect(screen.getByLabelText("Medias por factor")).toHaveTextContent("3,20");
 });
-it("etiqueta puntuaciones y personas como unidades distintas", () => {
+it("etiqueta puntuaciones y envíos como unidades distintas", () => {
   render(<VistaFactores datos={datos()} alCambiarGrupo={() => {}} />);
-  expect(screen.getByRole("figure", { name: "Calificaciones de Amabilidad" })).toHaveTextContent("15 personas · 20 calificaciones");
+  expect(screen.getByRole("figure", { name: "Calificaciones de Amabilidad" })).toHaveTextContent("15 envíos · 20 calificaciones");
+});
+
+it("no dibuja el histograma de un factor por debajo del mínimo", () => {
+  const corte = datos();
+  corte.factores[0] = { ...corte.factores[0], media: null, n: 4 };
+  render(<VistaFactores datos={corte} alCambiarGrupo={() => {}} />);
+  expect(screen.queryByRole("figure", { name: "Calificaciones de Amabilidad" })).toBeNull();
+  expect(screen.getByText("Muestra insuficiente para mostrar la distribución")).toBeVisible();
+});
+
+it("cambiar el factor cambia la distribución explorada", () => {
+  const corte = datos();
+  corte.factores.push({ id: "f2", nombre: "Solución", media: 4.8, n: 5, distribucion: { "4": 1, "5": 4 } });
+  render(<VistaFactores datos={corte} alCambiarGrupo={() => {}} />);
+  fireEvent.click(screen.getByRole("combobox", { name: "Factor que quieres explorar" }));
+  fireEvent.click(screen.getByRole("option", { name: "Solución" }));
+  expect(screen.getByRole("figure", { name: "Calificaciones de Solución" })).toHaveTextContent("5 envíos · 5 calificaciones");
+  expect(screen.queryByRole("figure", { name: "Calificaciones de Amabilidad" })).toBeNull();
 });

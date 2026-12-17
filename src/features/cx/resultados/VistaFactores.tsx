@@ -68,7 +68,7 @@ export function VistaFactores({
           formatear={cifra}
           filas={factores.map((f) => ({
             clave: f.id, nombre: f.nombre, valor: f.media,
-            detalle: f.media === null ? `Muestra insuficiente: n=${f.n}` : `n=${f.n} encuestados`,
+            detalle: f.media === null ? `Muestra insuficiente: n=${f.n}` : `n=${f.n} envíos`,
           }))}
         />
         <DatosDeGrafica>
@@ -83,8 +83,8 @@ export function VistaFactores({
       >
         {palancas.length ? (
           <div className="grid min-w-0 gap-4">
-            <Aviso tono="info" titulo={`Se necesitan al menos ${datos.n_minimo} personas por grupo y factor`}>
-              Promotores: NPS 9–10; pasivos: 7–8; detractores: 0–6. Tener cinco respuestas en total no garantiza cinco en cada grupo. No se sustituyen las medias ocultas por cero.
+            <Aviso tono="info" titulo={`Se necesitan al menos ${datos.n_minimo} envíos por grupo y factor`}>
+              Promotores: NPS 9–10; pasivos: 7–8; detractores: 0–6. Tener el mínimo de respuestas en total no garantiza ese mínimo en cada grupo. No se sustituyen las medias ocultas por cero.
             </Aviso>
             <p className="text-sm text-rel-muted">Mostrar grupos en esta comparación. La media general del panel anterior conserva todos los grupos del corte.</p>
             <FiltroChips
@@ -105,7 +105,7 @@ export function VistaFactores({
                 puntos: Object.fromEntries(GRUPOS_NPS.map((g) => [g.clave, { valor: p[g.clave].media, n: p[g.clave].n }])),
               }))}
             /> : <EstadoVacio escena="ninguna" titulo="Todavía no hay muestra suficiente para dibujar esta comparación"
-              descripcion={`El mínimo es ${datos.n_minimo} por grupo y factor. Consulta los tamaños de muestra en la tabla y en la gráfica de personas por grupo; las respuestas recibidas se conservan.`} />}
+              descripcion={`El mínimo es ${datos.n_minimo} por grupo y factor. Consulta los tamaños de muestra en la tabla y en la gráfica de envíos por grupo; las respuestas recibidas se conservan.`} />}
             <DatosDeGrafica>
               <TablaDatos filas={palancas} columnas={columnasPalancas} claveFila={(f) => f.id} etiquetaTabla="Factores por grupo NPS" etiquetaElemento="factores" pieSoloSiExcede />
             </DatosDeGrafica>
@@ -119,11 +119,11 @@ export function VistaFactores({
         <Seleccion id="factor-distribucion" valor={factor.id} alCambiar={setFactorId} opciones={factores.map(f => ({ valor: f.id, etiqueta: f.nombre }))} />
         {factor.media !== null && factor.n >= datos.n_minimo ? <Histograma etiqueta={`Calificaciones de ${factor.nombre}`}
           barras={[1, 2, 3, 4, 5].map(n => ({ clave: String(n), etiqueta: String(n), valor: factor.distribucion[String(n)] ?? 0 }))}
-          nota={`${factor.n} personas · ${Object.values(factor.distribucion).reduce((a, b) => a + b, 0)} calificaciones. Si una persona responde varias preguntas del factor, aporta varias puntuaciones.`} />
+          nota={`${factor.n} envíos · ${Object.values(factor.distribucion).reduce((a, b) => a + b, 0)} calificaciones. Si un envío incluye varias preguntas del factor, aporta varias puntuaciones.`} />
           : <EstadoVacio escena="ninguna" titulo="Muestra insuficiente para mostrar la distribución" descripcion={`n=${factor.n}; mínimo ${datos.n_minimo}.`} />}
       </Panel>
-      {corte ? <Panel className="min-w-0" titulo="Personas por grupo NPS" descripcion={`${factor.nombre}. Solo envíos con respuesta NPS y a este factor; estos conteos explican cuándo puede mostrarse la comparación.`}>
-        <BarrasClasificadas etiqueta={`Personas por grupo en ${factor.nombre}`} dominio={[0, Math.max(1, ...GRUPOS_NPS.map(g => corte[g.clave].n))]} formatear={n => String(n)}
+      {corte ? <Panel className="min-w-0" titulo="Envíos por grupo NPS" descripcion={`${factor.nombre}. Solo envíos con respuesta NPS y a este factor; estos conteos explican cuándo puede mostrarse la comparación.`}>
+        <BarrasClasificadas etiqueta={`Envíos por grupo en ${factor.nombre}`} dominio={[0, Math.max(1, ...GRUPOS_NPS.map(g => corte[g.clave].n))]} formatear={n => String(n)}
           filas={GRUPOS_NPS.map(g => ({ clave: g.clave, nombre: g.nombre, valor: corte[g.clave].n, detalle: estadoMedia(corte[g.clave].media, corte[g.clave].n), tono: g.tono }))} />
       </Panel> : null}
     </div>
