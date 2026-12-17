@@ -6,7 +6,7 @@ import { viewportCss } from "./helpers/viewport";
 const marca = { nombre: "Cliente de prueba", logos: { horizontal: "/marca/logo/fixture.png" } };
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="100"><rect width="480" height="100" rx="12" fill="white"/><text x="8" y="68" font-family="Arial" font-size="56" fill="black">CLIENTE QA</text></svg>';
 
-for (const ancho of [390, 768, 1024, 1440]) {
+for (const ancho of [390, 768, 1024, 1440, 1920]) {
   for (const modulo of ["cx", "capacitaciones"]) {
     test(`marca pública ${modulo} a ${ancho}px`, async ({ page }, info) => {
       await viewportCss(page, ancho, 900);
@@ -60,7 +60,7 @@ for (const ancho of [390, 768, 1024, 1440]) {
       }
       if (url.pathname === "/cx/resultados/comentarios/analitica") json = {
         metodo: "GEMINI", ia_habilitada: true, modo: "FREE_SYNTHETIC", errores: 0, agotados: 0, oportunidades: 2, recibidos: 6, elegibles: 6, caducados: 0, revisados: 5,
-        pendientes: 1, cobertura: 83.33, sugerencias: 2, n_minimo: 5,
+        pendientes: 1, cobertura: 83.33, sugerencias: 2, n_minimo: 5, analizados_sinteticos: 5,
         tonos: [{ tono: "NEGATIVO", n: 5, porcentaje: 100 }], temas: [{ id: "t1", nombre: "Espera", n: 5, negativos: 5, porcentaje: 100 }],
         intenciones: [{ intencion: "SUGERENCIA", n: 2 }], mensual: [{ mes: "2026-12", comentarios: 6, revisados: 5, negativos: 5, porcentaje_negativo: 100 }],
         aspectos: [{ id: "t1", nombre: "Atención del personal", n_comentarios: 5, n_valoraciones: 6,
@@ -77,6 +77,7 @@ for (const ancho of [390, 768, 1024, 1440]) {
     });
     await page.goto("/cx/resultados?vista=comentarios");
     await expect(page.getByRole("heading", { name: "Qué dicen los comentarios" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("5 análisis de prueba", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Distribución del tono")).toBeAttached();
     await expect(page.getByLabel("Comentarios disponibles por mes")).toBeAttached();
     await expect(page.getByRole("button", { name: "Comprobar comentarios del tema" })).toBeAttached();

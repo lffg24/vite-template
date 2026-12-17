@@ -16,7 +16,8 @@ it("explicita método, bases y lleva al tema que sustenta el hallazgo", async ()
   vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue(datos);
   const elegir = vi.fn();
   render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={elegir} />);
-  expect(await screen.findByText("Análisis automático")).toBeInTheDocument();
+  expect(await screen.findByText("Modo de prueba")).toBeInTheDocument();
+  expect(screen.queryByText("Análisis automático")).toBeNull();
   expect(screen.getByText("2 retirados por retención · 8 recibidos")).toBeInTheDocument();
   expect(screen.getByText("5 de 6 disponibles · mínimo 5")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Espera/ }));
@@ -96,10 +97,30 @@ it("el fallo temporal permite reconsultar y no le pide configurar el motor al cl
     .mockResolvedValue({ ...datos, ia_habilitada: false, modo: "SIN_CONFIGURAR", errores: 1 });
   render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: "Reintentar consulta" }));
-  expect(await screen.findByText("Análisis automático no disponible")).toBeInTheDocument();
+  expect(await screen.findByText("Resultados parciales")).toBeInTheDocument();
+  expect(screen.queryByText("Análisis automático no disponible")).toBeNull();
+  fireEvent.click(screen.getByText("Base y alcance del análisis"));
   expect(screen.getByText(/no necesitas configurar ni clasificar/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /procesar|activar|clasificar/i })).toBeNull();
   expect(obtenerAnaliticaComentarios).toHaveBeenCalledTimes(2);
+});
+
+it("el contador sin análisis no promete que existan trabajos en cola y la prueba no aparece como aviso de producción", async () => {
+  vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue({ ...datos, pendientes: 9 });
+  render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={vi.fn()} />);
+  expect(await screen.findByText("9 comentarios sin análisis")).toBeInTheDocument();
+  expect(screen.queryByText("9 pendientes de análisis")).toBeNull();
+  expect(screen.queryByText("Piloto con datos sintéticos")).toBeNull();
+  expect(screen.getByText("Modo de prueba")).toBeInTheDocument();
+});
+
+it("identifica resultados sintéticos por su procedencia y no por el modo vigente", async () => {
+  vi.mocked(obtenerAnaliticaComentarios).mockResolvedValue({ ...datos, modo: "PAID_STANDARD", analizados_sinteticos: 5 });
+  render(<AnalisisComentarios filtros={{}} actualizacion={0} alElegirTema={vi.fn()} />);
+  expect(await screen.findByText("5 análisis de prueba")).toBeInTheDocument();
+  expect(screen.queryByText("Modo de prueba")).toBeNull();
+  fireEvent.click(screen.getByText("Base y alcance del análisis"));
+  expect(screen.getByText(/no representan opiniones reales/)).toBeInTheDocument();
 });
 
 it("las vistas muestran aspectos con base real y propuestas con evidencia sin volver a consultar", async () => {

@@ -164,7 +164,7 @@ export default function ResultadosCxPage() {
     <div className="mx-auto grid w-full max-w-screen-2xl min-w-0 grid-cols-1 gap-5">
       <PageHeader ambiente="puntos"
         antetitulo="Experiencia del cliente"
-        titulo="Resultados CX"
+        titulo={vista === "comentarios" ? "Voz del cliente" : "Resultados CX"}
         icono={BarChart3}
         descripcion="Indicadores calculados desde las respuestas recibidas."
         accion={

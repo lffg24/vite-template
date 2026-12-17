@@ -38,6 +38,7 @@ export type AnaliticaComentarios = { metodo: "GEMINI"; ia_habilitada: boolean; m
   aspectos?: { id: string; nombre: string; n_comentarios: number; n_valoraciones: number;
     tonos: { tono: TonoComentario; n: number; porcentaje: number | null }[] }[];
   propuestas_total?: number;
+  analizados_sinteticos?: number;
   propuestas_recientes?: { comentario_id: string; envio_id: string; numero: number; enviado_en: string; propuesta: string; evidencia: string }[];
   mensual: { mes: string; comentarios: number; revisados: number; negativos: number; porcentaje_negativo: number | null;
     tonos?: { tono: TonoComentario; n: number; porcentaje: number | null }[] }[] };

@@ -13,6 +13,7 @@ import { Desplegable } from "@/shared/ui/Desplegable";
 import { BarrasClasificadas } from "@/shared/ui/reporte/BarrasClasificadas";
 import { ComposicionBarra } from "@/shared/ui/reporte/ComposicionBarra";
 import { HallazgoClave } from "@/shared/ui/reporte/HallazgoClave";
+import { DatosDeGrafica } from "@/shared/ui/reporte/DatosDeGrafica";
 import { LineaTemporal } from "@/shared/ui/reporte/LineaTemporal";
 import { formatearCifra } from "@/shared/ui/reporte/formato";
 import { obtenerAnaliticaComentarios, errorRevisionComentario, type AnaliticaComentarios, type TonoComentario } from "@/services/cxComentariosService";
@@ -56,25 +57,34 @@ export function AnalisisComentarios({ filtros, actualizacion, alElegirTema, alAb
   const periodo = filtros.desde || filtros.hasta
     ? `${filtros.desde ?? "Inicio disponible"} — ${filtros.hasta ?? "Hoy"}` : "Todo el período seleccionado";
   return <div className="min-w-0 space-y-5">
-    <div className="flex flex-wrap items-center gap-3"><h2 className="font-heading text-xl font-bold text-rel-dark">Qué dicen los comentarios</h2><Pill tono="info">Análisis automático</Pill></div>
+    <div className="flex flex-wrap items-center gap-3"><h2 className="font-heading text-base font-bold text-rel-dark">Qué dicen los comentarios</h2>
+      {(datos.analizados_sinteticos ?? 0) > 0 ? <Pill tono="neutro">{datos.analizados_sinteticos} análisis de prueba</Pill>
+        : datos.modo === "FREE_SYNTHETIC" && <Pill tono="neutro">Modo de prueba</Pill>}
+      {datos.pendientes > 0 && <Pill tono="info">Resultados parciales</Pill>}
+    </div>
     <p className="text-sm text-rel-muted">{periodo}. Solo se incluyen comentarios del corte y análisis completados.</p>
-    {datos.modo === "FREE_SYNTHETIC" && <Aviso tono="info" titulo="Piloto con datos sintéticos">El modo gratuito no envía comentarios reales de clientes. Los ejemplos autorizados se analizan automáticamente.</Aviso>}
-    {!datos.ia_habilitada && <Aviso tono="info" titulo="Análisis automático no disponible">La captura y los indicadores numéricos continúan funcionando. Abril360 gestiona la disponibilidad del procesamiento; no necesitas configurar ni clasificar los comentarios.</Aviso>}
-    {(datos.errores > 0 || datos.agotados > 0) && <Aviso tono="atencion" titulo="Procesamiento parcial">Hay comentarios cuyo análisis no ha terminado. Abril360 gestiona su procesamiento; las respuestas originales se conservan y este tablero cuenta solo análisis completos.</Aviso>}
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <IndicadorKpi etiqueta="Texto disponible" valor={datos.elegibles} contexto={`${datos.caducados} retirados por retención · ${datos.recibidos} recibidos`} />
-      <IndicadorKpi etiqueta="Comentarios analizados" valor={datos.revisados} contexto={`${datos.pendientes} pendientes de análisis`} />
+      <IndicadorKpi etiqueta="Comentarios analizados" valor={datos.revisados} contexto={`${datos.pendientes} comentarios sin análisis`} />
       <IndicadorKpi etiqueta="Cobertura automática" valor={datos.cobertura === null ? "Sin muestra suficiente" : porcentaje(datos.cobertura)} contexto={`${datos.revisados} de ${datos.elegibles} disponibles · mínimo ${datos.n_minimo}`} />
       <IndicadorKpi etiqueta="Sugerencias explícitas" valor={datos.sugerencias} contexto="Comentarios analizados con una propuesta citada del texto" />
     </div>
-    <p className="text-sm text-rel-muted">{datos.oportunidades} comentarios con oportunidades para evaluar; disponibles junto a su evidencia en el detalle. Opiniones voluntarias. Los porcentajes de tono y temas usan los comentarios analizados, no todas las respuestas. Un comentario puede mencionar varios temas; sus porcentajes no suman necesariamente 100 %. La clasificación no prueba causas ni representa a toda la clientela.</p>
+    <DatosDeGrafica etiqueta="Base y alcance del análisis">
+      <div className="space-y-2 text-sm text-rel-muted">
+        {(datos.analizados_sinteticos ?? 0) > 0 && <p>El corte incluye {datos.analizados_sinteticos} análisis de ejemplos sintéticos de QA, que no representan opiniones reales de clientes.</p>}
+        {datos.modo === "FREE_SYNTHETIC" && <p>Este entorno admite análisis de ejemplos de prueba. En este modo no se procesan automáticamente comentarios reales.</p>}
+        {!datos.ia_habilitada && <p>El análisis automático no está habilitado para esta empresa. Abril360 gestiona su disponibilidad; no necesitas configurar ni clasificar los comentarios.</p>}
+        {(datos.errores > 0 || datos.agotados > 0) && <p>Hay análisis no completados. Las respuestas originales se conservan.</p>}
+        <p>{datos.oportunidades} comentarios con oportunidades para evaluar. Los porcentajes usan los comentarios analizados. Un comentario puede mencionar varios temas; sus porcentajes no suman necesariamente 100 %. La clasificación no prueba causas ni representa a toda la clientela.</p>
+      </div>
+    </DatosDeGrafica>
     <Pestanas etiqueta="Vistas del análisis de comentarios" pestanas={VISTAS} valor={vista} alCambiar={alCambiarVista ?? setVistaLocal}>
     <div className="space-y-5">
-    {vista === "resumen" && datos.mensual.length > 0 && <Panel titulo="Comentarios disponibles y análisis por mes" descripcion="Cantidades del servidor. Incluye texto vigente, no comentarios retirados por retención ni personas únicas.">
+    {vista === "resumen" && !datos.revisados && datos.mensual.length > 0 && <Panel titulo="Comentarios disponibles y análisis por mes" descripcion="Cantidades del servidor. Incluye texto vigente, no comentarios retirados por retención ni personas únicas.">
       <BarrasClasificadas etiqueta="Comentarios disponibles por mes" dominio={[0, Math.max(1, ...datos.mensual.map(m => m.comentarios))]} formatear={n => formatearCifra(n, { decimales: 0 })}
         filas={datos.mensual.map(m => ({ clave: m.mes, nombre: m.mes, valor: m.comentarios, detalle: `${m.revisados} analizados de ${m.comentarios} disponibles` }))} />
     </Panel>}
-    {!datos.revisados ? <EstadoVacio escena="feedbackRating" titulo="Aún no hay comentarios analizados" descripcion="Los comentarios se procesan en segundo plano cuando la empresa y el consumo están habilitados. El reporte no ejecuta llamadas a Google." /> : <>
+    {!datos.revisados ? <EstadoVacio escena="feedbackRating" titulo="Aún no hay comentarios analizados" descripcion="Aquí aparecerán los resultados cuando existan análisis completados. Los comentarios recibidos permanecen disponibles en la evidencia." /> : <>
       {!suficiente && <Aviso tono="info" titulo="Muestra insuficiente para interpretar el tono">Hay {datos.revisados} análisis completados; el mínimo del corte es {datos.n_minimo}. No se presentan porcentajes de composición ni hallazgos como si hubiera una muestra suficiente.</Aviso>}
       {vista === "resumen" && temaDestacado && <HallazgoClave icono={MessagesSquare} titulo={`Tema recurrente: ${temaDestacado.nombre}`}
         accion={{ etiqueta: "Comprobar comentarios del tema", alActivar: () => alElegirTema(temaDestacado.id, temaDestacado.nombre) }}>
@@ -97,6 +107,7 @@ export function AnalisisComentarios({ filtros, actualizacion, alElegirTema, alAb
             : <EstadoVacio escena="ninguna" titulo={suficiente ? "Composición no disponible" : "Sin muestra suficiente"} descripcion={suficiente ? "La distribución no coincide con la base del corte; no se representan proporciones incompletas." : `Mínimo ${datos.n_minimo} comentarios analizados.`} />}
         </Panel>
       </div>}
+      <div className={vista === "resumen" ? "grid min-w-0 items-start gap-5 xl:grid-cols-2 2xl:grid-cols-3" : "space-y-5"}>
       {(vista === "resumen" || vista === "aspectos") && <AspectosComentarios aspectos={datos.aspectos} minimo={datos.n_minimo} limite={vista === "resumen" ? 5 : 200} alElegir={alElegirTema} />}
       {(vista === "resumen" || vista === "temas") && <div className="min-w-0">
         <Panel titulo="Temas mencionados" descripcion="Un clic abre los comentarios que sustentan el tema. Las menciones repetidas de un tema cuentan una sola vez por comentario.">
@@ -109,6 +120,11 @@ export function AnalisisComentarios({ filtros, actualizacion, alElegirTema, alAb
       {(vista === "resumen" || vista === "oportunidades") && <Panel titulo="Intenciones expresadas" descripcion="Un comentario puede registrar varias intenciones. Son cantidades de comentarios, no puntuaciones NPS, CSAT o CES.">
         {datos.intenciones.length ? <ul className="flex flex-wrap gap-3">{datos.intenciones.map(i => <li key={i.intencion}><Pill tono="neutro">{i.intencion.toLocaleLowerCase("es-CO")} · {i.n}</Pill></li>)}</ul> : <EstadoVacio escena="ninguna" titulo="Sin intenciones identificadas en el análisis" />}
       </Panel>}
+      {vista === "resumen" && datos.mensual.length > 0 && <Panel titulo="Comentarios disponibles y análisis por mes" descripcion="Comentarios vigentes del corte, sin datos de contacto.">
+        <BarrasClasificadas etiqueta="Comentarios disponibles por mes" dominio={[0, Math.max(1, ...datos.mensual.map(m => m.comentarios))]} formatear={n => formatearCifra(n, { decimales: 0 })}
+          filas={datos.mensual.map(m => ({ clave: m.mes, nombre: m.mes, valor: m.comentarios, detalle: `${m.revisados} analizados de ${m.comentarios} disponibles` }))} />
+      </Panel>}
+      </div>
     </>}
     </div>
     </Pestanas>
