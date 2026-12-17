@@ -372,7 +372,7 @@ function EjemploSeleccionDelegada() {
   const elegida = opciones.find(o => o.valor === valor);
   return <Seleccion aria-label="Ejemplo de búsqueda delegada" buscable valor={valor} alCambiar={setValor}
     alBuscar={setBusqueda} longitudMaximaBusqueda={80}
-    opciones={elegida && !filtradas.includes(elegida) ? [elegida, ...filtradas] : filtradas} />;
+    etiquetaSeleccionada={elegida?.etiqueta} opciones={filtradas} />;
 }
 
 function EjemploSeleccionVarios() {

@@ -62,3 +62,32 @@ it("un rechazo al crear no inventa un ID ni anuncia éxito", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("No tienes permiso");
   expect(screen.getByLabelText("Asignación")).toHaveTextContent('"principal_area_id":null');
 });
+
+it("no ofrece resultados anteriores durante la búsqueda e ignora respuestas atrasadas", async () => {
+  const pendientes: Record<string, (pagina: { items: typeof operaciones[]; siguiente_cursor: null }) => void> = {};
+  vi.mocked(listarAreasCx).mockImplementation(filtros => filtros?.buscar
+    ? new Promise(resolver => { pendientes[filtros.buscar!] = resolver; })
+    : Promise.resolve({ items: [operaciones], siguiente_cursor: null }));
+  render(<Ejemplo />);
+  await screen.findByLabelText("Operaciones");
+  fireEvent.click(screen.getByRole("combobox", { name: "Área responsable" }));
+  const buscar = screen.getByPlaceholderText("Buscar área por nombre…");
+  fireEvent.change(buscar, { target: { value: "antigua" } });
+  expect(screen.queryByRole("option", { name: "Operaciones" })).not.toBeInTheDocument();
+  await waitFor(() => expect(pendientes.antigua).toBeDefined());
+  fireEvent.change(buscar, { target: { value: "vigente" } });
+  await waitFor(() => expect(pendientes.vigente).toBeDefined());
+  pendientes.vigente({ items: [calidad], siguiente_cursor: null });
+  expect(await screen.findByRole("option", { name: "Calidad" })).toBeVisible();
+  pendientes.antigua({ items: [operaciones], siguiente_cursor: null });
+  await waitFor(() => expect(screen.queryByRole("option", { name: "Operaciones" })).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole("option", { name: "Calidad" }));
+  expect(screen.getByLabelText("Asignación")).toHaveTextContent('"principal_area_id":2');
+});
+
+it("impide añadir colaboradoras cuando ya hay cincuenta áreas asignadas", async () => {
+  const iniciales = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, nombre: `Área ${i + 1}`, activo: true, descripcion: null }));
+  vi.mocked(listarAreasCx).mockResolvedValue({ items: [{ id: 99, nombre: "Adicional", activo: true, descripcion: null }], siguiente_cursor: null });
+  render(<CamposAreasServicioCx valor={{ principal_area_id: 1, colaboradora_area_ids: iniciales.slice(1).map(a => a.id) }} alCambiar={vi.fn()} iniciales={iniciales} />);
+  expect(await screen.findByLabelText("Adicional")).toBeDisabled();
+});

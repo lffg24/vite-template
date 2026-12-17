@@ -66,6 +66,7 @@ export function Seleccion<T extends string>({
   registrarNuevo,
   alBuscar,
   longitudMaximaBusqueda,
+  etiquetaSeleccionada,
   deshabilitada,
   className,
   ...aria
@@ -84,6 +85,8 @@ export function Seleccion<T extends string>({
   /** Búsqueda en servidor: el consumidor entrega las opciones ya filtradas. */
   alBuscar?: (consulta: string) => void;
   longitudMaximaBusqueda?: number;
+  /** Conserva la etiqueta del valor cuando no está en la página de búsqueda. */
+  etiquetaSeleccionada?: string;
   deshabilitada?: boolean;
   className?: string;
   "aria-label"?: string;
@@ -92,7 +95,7 @@ export function Seleccion<T extends string>({
 }) {
   const [abierta, setAbierta] = useState(false);
   const [consulta, setConsulta] = useState("");
-  const conBusqueda = buscable ?? (opciones.length > UMBRAL_BUSQUEDA || Boolean(registrarNuevo));
+  const conBusqueda = buscable ?? (opciones.length > UMBRAL_BUSQUEDA || Boolean(registrarNuevo) || Boolean(alBuscar));
   const elegida = opciones.find((o) => o.valor === valor);
 
   return (
@@ -108,11 +111,11 @@ export function Seleccion<T extends string>({
             CLASE_CONTROL,
             ALTO_CONTROL.normal,
             "flex cursor-pointer items-center justify-between gap-2 text-left",
-            !elegida && "text-muted-foreground",
+            !elegida && !etiquetaSeleccionada && "text-muted-foreground",
             className
           )}
         >
-          <span className="min-w-0 flex-1 truncate">{elegida?.etiqueta ?? placeholder}</span>
+          <span className="min-w-0 flex-1 truncate">{elegida?.etiqueta ?? etiquetaSeleccionada ?? placeholder}</span>
           <ChevronDown
             aria-hidden="true"
             className={cn(

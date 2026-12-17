@@ -1923,7 +1923,6 @@ describe("el núcleo es uno solo", () => {
       "features/capacitaciones/components/SelectorCuestionarioBanco.tsx",
       "features/navigation/components/RoleSidebar.tsx",
       "features/participacion/Evaluacion.tsx",
-      "pages/cx/ServicioAreasSheet.tsx",
     ];
     const LISTA = /<TablaDatos\b|<ul\b|\.map\(/;
     const ANUNCIO = /No hay |Aun no|Aún no|Todavía no|Sin resultados|Sin datos|Sin registros/;

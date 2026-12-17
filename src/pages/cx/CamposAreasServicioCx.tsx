@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Aviso } from "@/shared/ui/Aviso";
 import { Casilla } from "@/shared/ui/Casilla";
 import { Seleccion } from "@/shared/ui/Seleccion";
+import { EstadoVacio } from "@/shared/ui/EstadoVacio";
 import { crearAreaCx, listarAreasCx } from "@/services/cxAreasService";
 import type { AreaCx, ServicioAreasCx } from "@/types/cxAreas";
 
@@ -30,12 +31,24 @@ export default function CamposAreasServicioCx({ valor, alCambiar, iniciales = []
   const [nuevo, setNuevo] = useState<string | null>(null);
   const [creando, setCreando] = useState(false);
   const [errorAlta, setErrorAlta] = useState("");
+  const [errorAsignacion, setErrorAsignacion] = useState("");
   const actual = useRef(valor);
   actual.current = valor;
   const semilla = useRef(iniciales);
   const montado = useRef(true);
+  const altaAnterior = useRef(false);
   useEffect(() => { montado.current = true; return () => { montado.current = false; }; }, []);
   useEffect(() => { alOcuparse?.(nuevo !== null || creando); }, [nuevo, creando, alOcuparse]);
+  const altaActiva = nuevo !== null;
+  useEffect(() => {
+    if (altaActiva) document.getElementById(`${id}-nueva`)?.focus();
+    else if (altaAnterior.current) document.getElementById(id)?.focus();
+    altaAnterior.current = altaActiva;
+  }, [altaActiva, id]);
+
+  function buscar(texto: string) {
+    if (texto !== busqueda) { setCargando(true); setBusqueda(texto); }
+  }
 
   useEffect(() => {
     let vigente = true;
@@ -59,11 +72,16 @@ export default function CamposAreasServicioCx({ valor, alCambiar, iniciales = []
   }, [busqueda, revision]);
 
   function elegirPrincipal(idArea: number | null) {
-    alCambiar({ principal_area_id: idArea, colaboradora_area_ids: valor.colaboradora_area_ids.filter(id => id !== idArea) });
+    const colaboradoras = valor.colaboradora_area_ids.filter(id => id !== idArea);
+    if (colaboradoras.length + Number(idArea !== null) > 50) {
+      setErrorAsignacion("Puedes asignar hasta 50 áreas. Retira una colaboradora antes de elegir otra responsable.");
+      return;
+    }
+    setErrorAsignacion("");
+    alCambiar({ principal_area_id: idArea, colaboradora_area_ids: colaboradoras });
   }
   function cancelarAlta() {
     setNuevo(null); setErrorAlta("");
-    document.getElementById(id)?.focus();
   }
   async function crear() {
     if (creando || deshabilitado || nuevo === null) return;
@@ -74,7 +92,6 @@ export default function CamposAreasServicioCx({ valor, alCambiar, iniciales = []
       if (!montado.current) return;
       setConocidas(a => [...a.filter(x => x.id !== area.id), area]);
       elegirPrincipal(area.id); setNuevo(null);
-      document.getElementById(id)?.focus();
     } catch (e) { if (montado.current) setErrorAlta((e as Error).message); }
     finally { if (montado.current) setCreando(false); }
   }
@@ -85,14 +102,16 @@ export default function CamposAreasServicioCx({ valor, alCambiar, iniciales = []
     <div>
       <Label htmlFor={id}>Área responsable</Label>
       <Seleccion id={id} valor={valor.principal_area_id === null ? "" : String(valor.principal_area_id)}
-        opciones={[{ valor: "", etiqueta: "Sin asignar" }, ...conocidas.filter(a => a.activo).map(a => ({ valor: String(a.id), etiqueta: a.nombre }))]}
-        alCambiar={v => elegirPrincipal(v ? Number(v) : null)} buscable alBuscar={setBusqueda} longitudMaximaBusqueda={80}
+        opciones={cargando || error ? [] : [...(!busqueda.trim() ? [{ valor: "", etiqueta: "Sin asignar" }] : []), ...conocidas.filter(a => a.activo && resultados.includes(a.id)).map(a => ({ valor: String(a.id), etiqueta: a.nombre }))]}
+        etiquetaSeleccionada={conocidas.find(a => a.id === valor.principal_area_id)?.nombre}
+        alCambiar={v => elegirPrincipal(v ? Number(v) : null)} buscable alBuscar={buscar} longitudMaximaBusqueda={80}
         textoBusqueda="Buscar área por nombre…" textoVacio={cargando ? "Buscando áreas…" : "No hay áreas para esta búsqueda"}
         placeholder="Selecciona un área" deshabilitada={ocupada || Boolean(error)} aria-describedby={`${id}-ayuda`}
         registrarNuevo={!error && !cargando ? { etiqueta: "Crear nueva área", alElegir: nombre => { setNuevo(nombre); setErrorAlta(""); } } : undefined} />
       <p id={`${id}-ayuda`} className="mt-2 text-sm text-rel-muted">El área principal de tu empresa encargada de este servicio. Puedes dejarla sin asignar.</p>
     </div>
     {cargando ? <p role="status" className="text-sm text-rel-muted">Buscando áreas…</p> : null}
+    {errorAsignacion ? <p role="alert" className="text-sm text-rel-danger">{errorAsignacion}</p> : null}
     {error ? <Aviso titulo="No pudimos cargar las áreas" acciones={<Button type="button" variant="relOutline" size="sm" onClick={() => setRevision(n => n + 1)}>Reintentar</Button>}>{error}</Aviso> : null}
     {nuevo !== null ? <fieldset className="space-y-3 rounded-rel-card border border-rel-border p-4" disabled={creando || deshabilitado}>
       <legend className="px-1 font-semibold text-rel-dark">Nueva área de la empresa</legend>
@@ -109,10 +128,13 @@ export default function CamposAreasServicioCx({ valor, alCambiar, iniciales = []
     <div className="space-y-3">
       <h3 className="font-semibold text-rel-dark">Áreas colaboradoras <span className="font-normal text-rel-muted">(opcional)</span></h3>
       <Label htmlFor={`${id}-buscar`}>Buscar otras áreas</Label>
-      <Input id={`${id}-buscar`} type="search" value={busqueda} maxLength={80} disabled={ocupada || Boolean(error)} onChange={e => setBusqueda(e.target.value)} />
+      <Input id={`${id}-buscar`} type="search" value={busqueda} maxLength={80} disabled={ocupada || Boolean(error)} onChange={e => buscar(e.target.value)} />
       {seleccionadas.map(a => <Casilla key={a.id} marcada deshabilitada={ocupada} etiqueta={a.nombre} claseEtiqueta="rounded-rel-card border border-rel-border p-3"
         alCambiar={() => alCambiar({ ...valor, colaboradora_area_ids: valor.colaboradora_area_ids.filter(id => id !== a.id) })} />)}
-      {!cargando && !error && disponibles.length === 0 ? <p className="text-sm text-rel-muted">No hay otras áreas para esta búsqueda.</p> : null}
+      {!cargando && !error && disponibles.length === 0 ? <EstadoVacio escena="ninguna" className="px-4 py-4"
+        titulo={busqueda ? "No hay otras áreas para esta búsqueda" : "No hay otras áreas disponibles"}
+        descripcion="Puedes buscar por nombre o crear un área desde la lista de área responsable."
+        accion={busqueda ? <Button type="button" variant="relGhost" size="sm" disabled={ocupada} onClick={() => buscar("")}>Limpiar búsqueda</Button> : undefined} /> : null}
       {disponibles.map(a => <Casilla key={a.id} marcada={false} deshabilitada={ocupada || Boolean(error) || cargando || valor.colaboradora_area_ids.length + Number(valor.principal_area_id !== null) >= 50}
         etiqueta={a.nombre} claseEtiqueta="rounded-rel-card border border-rel-border p-3"
         alCambiar={() => alCambiar({ ...valor, colaboradora_area_ids: [...valor.colaboradora_area_ids, a.id] })} />)}

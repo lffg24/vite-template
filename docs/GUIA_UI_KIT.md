@@ -45,7 +45,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Agrupar los campos de un panel ancho por asunto, en dos columnas | `GrupoDeCampos` | `shared/ui/GrupoDeCampos.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
 | Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |
-| Buscar opciones paginadas en servidor | `Seleccion` con `alBuscar` + `longitudMaximaBusqueda` | `shared/ui/Seleccion.tsx` |
+| Buscar opciones paginadas en servidor | `Seleccion` con `alBuscar` + `longitudMaximaBusqueda`; `etiquetaSeleccionada` conserva el valor fuera de la página | `shared/ui/Seleccion.tsx` |
 | Elegir VARIOS de una lista larga, como fichas | `SeleccionVarios` | `shared/ui/SeleccionVarios.tsx` |
 | Avisar sin cortar el trabajo (flotante, arriba a la derecha) | `toast()` | `hooks/use-toast` + `components/ui/toaster.tsx` |
 | Lista + tablero + detalle de tareas | `VistaTareas` (y sus piezas) | `shared/ui/tablero/` |

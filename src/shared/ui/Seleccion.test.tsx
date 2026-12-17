@@ -6,7 +6,7 @@ import { Seleccion } from "./Seleccion";
 it("delega la búsqueda al consumidor sin descartar coincidencias remotas", async () => {
   const buscar = vi.fn();
   render(<Seleccion aria-label="Área" opciones={[{ valor: "1", etiqueta: "Equipo central" }]} valor="" alCambiar={() => {}}
-    buscable alBuscar={buscar} longitudMaximaBusqueda={80} />);
+    alBuscar={buscar} longitudMaximaBusqueda={80} />);
   fireEvent.click(screen.getByRole("combobox", { name: "Área" }));
   const entrada = screen.getByPlaceholderText("Buscar…");
   expect(entrada).toHaveAttribute("maxlength", "80");
