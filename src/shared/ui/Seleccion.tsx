@@ -64,6 +64,8 @@ export function Seleccion<T extends string>({
   textoBusqueda = "Buscar…",
   textoVacio = "Nada coincide con tu búsqueda",
   registrarNuevo,
+  alBuscar,
+  longitudMaximaBusqueda,
   deshabilitada,
   className,
   ...aria
@@ -79,6 +81,9 @@ export function Seleccion<T extends string>({
   textoVacio?: string;
   /** Opt-in: añade «Registrar nuevo…» al inicio de la lista. */
   registrarNuevo?: { etiqueta: string; alElegir: (busqueda: string) => void };
+  /** Búsqueda en servidor: el consumidor entrega las opciones ya filtradas. */
+  alBuscar?: (consulta: string) => void;
+  longitudMaximaBusqueda?: number;
   deshabilitada?: boolean;
   className?: string;
   "aria-label"?: string;
@@ -91,7 +96,7 @@ export function Seleccion<T extends string>({
   const elegida = opciones.find((o) => o.valor === valor);
 
   return (
-    <Popover open={abierta} onOpenChange={(a) => { setAbierta(a); if (!a) setConsulta(""); }}>
+    <Popover open={abierta} onOpenChange={(a) => { setAbierta(a); if (!a) { setConsulta(""); alBuscar?.(""); } }}>
       <PopoverTrigger asChild>
         <button
           id={id}
@@ -122,8 +127,8 @@ export function Seleccion<T extends string>({
         sideOffset={6}
         className="z-rel-flotante w-(--radix-popover-trigger-width) min-w-56 rounded-rel-card border-rel-border bg-rel-surface p-0 shadow-rel-floating"
       >
-        <Command>
-          {conBusqueda ? <CommandInput placeholder={textoBusqueda} value={consulta} onValueChange={setConsulta} /> : null}
+        <Command shouldFilter={!alBuscar}>
+          {conBusqueda ? <CommandInput placeholder={textoBusqueda} maxLength={longitudMaximaBusqueda} value={consulta} onValueChange={(v) => { setConsulta(v); alBuscar?.(v); }} /> : null}
           <CommandList className="max-h-64 p-1.5">
             {registrarNuevo ? (
               <CommandItem
@@ -134,6 +139,7 @@ export function Seleccion<T extends string>({
                   registrarNuevo.alElegir(consulta.trim());
                   setAbierta(false);
                   setConsulta("");
+                  alBuscar?.("");
                 }}
                 className="min-h-11 cursor-pointer gap-3 rounded-rel-control px-3 py-2 text-sm font-semibold text-rel-primary data-[selected=true]:bg-rel-accent-subtle"
               >
@@ -156,6 +162,8 @@ export function Seleccion<T extends string>({
                   onSelect={() => {
                     alCambiar(o.valor);
                     setAbierta(false);
+                    setConsulta("");
+                    alBuscar?.("");
                   }}
                   className={cn(
                     "min-h-11 cursor-pointer gap-3 rounded-rel-control px-3 py-2 text-sm",

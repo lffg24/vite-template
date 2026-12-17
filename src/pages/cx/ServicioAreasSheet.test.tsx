@@ -4,7 +4,7 @@ import { guardarAreasServicioCx, listarAreasCx, obtenerAreasServicioCx } from "@
 import ServicioAreasSheet from "./ServicioAreasSheet";
 
 vi.mock("@/services/cxAreasService", () => ({
-  guardarAreasServicioCx: vi.fn(), listarAreasCx: vi.fn(), obtenerAreasServicioCx: vi.fn(),
+  guardarAreasServicioCx: vi.fn(), listarAreasCx: vi.fn(), obtenerAreasServicioCx: vi.fn(), crearAreaCx: vi.fn(),
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 beforeEach(() => vi.clearAllMocks());
@@ -18,7 +18,7 @@ it("edita principal y colaboradora en una operación", async () => {
   vi.mocked(guardarAreasServicioCx).mockResolvedValue({ servicio_id: "s", principal_area_id: 1, colaboradora_area_ids: [2], items: [] });
   const cerrar = vi.fn();
   render(<ServicioAreasSheet servicio={{ id: "s", codigo: "AT", nombre: "Atención", sector: null, activo: true, creado_en: "", actualizado_en: "" }} cerrar={cerrar} />);
-  const principal = await screen.findByLabelText("Área principal");
+  const principal = await screen.findByLabelText("Área responsable");
   // La lista es una selección con búsqueda: se abre y se elige la opción.
   fireEvent.click(principal);
   fireEvent.click(await screen.findByRole("option", { name: "Operaciones" }));

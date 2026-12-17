@@ -3,6 +3,18 @@ import { expect, it, vi } from "vitest";
 
 import { Seleccion } from "./Seleccion";
 
+it("delega la búsqueda al consumidor sin descartar coincidencias remotas", async () => {
+  const buscar = vi.fn();
+  render(<Seleccion aria-label="Área" opciones={[{ valor: "1", etiqueta: "Equipo central" }]} valor="" alCambiar={() => {}}
+    buscable alBuscar={buscar} longitudMaximaBusqueda={80} />);
+  fireEvent.click(screen.getByRole("combobox", { name: "Área" }));
+  const entrada = screen.getByPlaceholderText("Buscar…");
+  expect(entrada).toHaveAttribute("maxlength", "80");
+  fireEvent.change(entrada, { target: { value: "logística" } });
+  expect(buscar).toHaveBeenCalledWith("logística");
+  expect(await screen.findByRole("option", { name: "Equipo central" })).toBeVisible();
+});
+
 const MUCHAS = Array.from({ length: 10 }, (_, i) => ({
   valor: `e${i}`,
   etiqueta: `Empresa ${i}`,

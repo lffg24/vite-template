@@ -361,6 +361,20 @@ function EjemploSecciones() {
 }
 
 /** Alta de ejemplo: guarda en falso para ver el estado y el cierre. */
+function EjemploSeleccionDelegada() {
+  const [busqueda, setBusqueda] = useState("");
+  const [valor, setValor] = useState("");
+  const opciones = [
+    { valor: "op", etiqueta: "Operaciones", descripcion: "Atención y operación" },
+    { valor: "ca", etiqueta: "Calidad", descripcion: "Mejora del servicio" },
+  ];
+  const filtradas = opciones.filter(o => `${o.etiqueta} ${o.descripcion}`.toLocaleLowerCase().includes(busqueda.toLocaleLowerCase()));
+  const elegida = opciones.find(o => o.valor === valor);
+  return <Seleccion aria-label="Ejemplo de búsqueda delegada" buscable valor={valor} alCambiar={setValor}
+    alBuscar={setBusqueda} longitudMaximaBusqueda={80}
+    opciones={elegida && !filtradas.includes(elegida) ? [elegida, ...filtradas] : filtradas} />;
+}
+
 function EjemploSeleccionVarios() {
   const [lista, setLista] = useState(["Guardas de seguridad", "Pausas activas", "Ninguno específico"]);
   const [elegidos, setElegidos] = useState<string[]>([]);
@@ -654,13 +668,14 @@ export default function CatalogoUiKitPage() {
             <Pieza
               nombre="Seleccion (lista desplegable con búsqueda)"
               archivo="shared/ui/Seleccion.tsx"
-              cuando="Muchas opciones: escribes y se acota (también por la descripción, p. ej. el NIT). Con más de 7 opciones la búsqueda se enciende sola. El Desplegable de arriba es para pocas opciones y toma el estilo de la casa en Chrome/Edge."
+              cuando="Muchas opciones: escribes y se acota (también por la descripción, p. ej. el NIT). Con alBuscar, el consumidor busca en el servidor y entrega opciones ya filtradas; no se filtran dos veces. longitudMaximaBusqueda limita la entrada. registrarNuevo permite crear lo que falta sin salir."
             >
               <div className="max-w-sm">
                 <Campo id="k-entidad" etiqueta="Entidad contratante">
                   <Seleccion opciones={ENTIDADES} valor={entidad} alCambiar={setEntidad} placeholder="Busca una entidad" />
                 </Campo>
               </div>
+              <div className="mt-4 max-w-sm"><p className="mb-2 text-sm text-rel-muted">Búsqueda delegada (demostración local, sin solicitudes externas)</p><EjemploSeleccionDelegada /></div>
             </Pieza>
             <Pieza
               nombre="SeleccionVarios (varios valores de una lista, con «Registrar nuevo»)"

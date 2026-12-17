@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { Link } from "react-router-dom";
 import { Building2, Link2, Pencil, Plus, Search } from "lucide-react";
@@ -19,6 +19,9 @@ import {
 import type { SedeCx, ServicioCx, ServicioDeSede, TipoContexto } from "@/types/cxContextos";
 import ServicioAreasSheet from "./ServicioAreasSheet";
 import { Desplegable } from "@/shared/ui/Desplegable";
+import CamposAreasServicioCx, { type AsignacionAreasCx } from "./CamposAreasServicioCx";
+import { guardarAreasServicioCx, obtenerAreasServicioCx } from "@/services/cxAreasService";
+import type { AreaCx } from "@/types/cxAreas";
 
 type Fila = SedeCx | ServicioCx;
 type Formulario = { codigo: string; nombre: string; detalle: string };
@@ -28,7 +31,8 @@ const VACIO: Formulario = { codigo: "", nombre: "", detalle: "" };
  * Columnas del catalogo de sedes o servicios.
  *
  * Depende de `tipo` porque la tercera columna no es la misma: una sede tiene
- * zona horaria y un servicio tiene sector. Lo demas si es identico, y por eso
+ * zona horaria. El servicio conserva su clasificación histórica en el contrato,
+ * pero su responsabilidad se administra mediante el catálogo de áreas.
  * es UNA funcion con un parametro y no dos tablas parecidas.
  *
  * De paso arregla algo que estaba: el estado decia "Activa" en la tarjeta y
@@ -50,13 +54,12 @@ function columnasContexto(
       celda: (f) => <CeldaPrincipal titulo={f.nombre} alAbrir={() => editar(f)} />,
       valor: (f) => f.nombre,
     },
-    {
+    ...(esSede ? [{
       clave: "contexto",
-      titulo: esSede ? "Zona horaria" : "Sector",
-      celda: (f) =>
-        esSede ? (f as SedeCx).zona_horaria : (f as ServicioCx).sector || "\u2014",
-      valor: (f) => (esSede ? (f as SedeCx).zona_horaria : (f as ServicioCx).sector || ""),
-    },
+      titulo: "Zona horaria",
+      celda: (f: Fila) => (f as SedeCx).zona_horaria,
+      valor: (f: Fila) => (f as SedeCx).zona_horaria,
+    }] : []),
     {
       clave: "estado",
       titulo: "Estado",
@@ -102,6 +105,38 @@ export default function ContextosCxPage() {
   const [aCambiar, setACambiar] = useState<Fila | null>(null);
   const [sedeVinculos, setSedeVinculos] = useState<SedeCx | null>(null);
   const [servicioAreas, setServicioAreas] = useState<ServicioCx | null>(null);
+  const [areasFormulario, setAreasFormulario] = useState<AsignacionAreasCx | null>(null);
+  const [areasIniciales, setAreasIniciales] = useState<AreaCx[]>([]);
+  const [cargandoAreas, setCargandoAreas] = useState(false);
+  const [errorAreas, setErrorAreas] = useState("");
+  const [areasCambiadas, setAreasCambiadas] = useState(false);
+  const [altaAreaAbierta, setAltaAreaAbierta] = useState(false);
+  const [revisionAreas, setRevisionAreas] = useState(0);
+  const asignacionPendiente = useRef<{ id: string; valor: AsignacionAreasCx } | null>(null);
+
+  useEffect(() => {
+    if (edicion && edicion !== "nuevo" && asignacionPendiente.current?.id === edicion.id) {
+      setAreasFormulario(asignacionPendiente.current.valor);
+      setAreasCambiadas(true); setCargandoAreas(false);
+      return;
+    }
+    setAreasIniciales([]); setAreasCambiadas(false); setErrorAreas(""); setAltaAreaAbierta(false);
+    setAreasFormulario(null); setCargandoAreas(false);
+    if (!edicion || tipo !== "servicios") return;
+    if (edicion === "nuevo") {
+      setAreasFormulario({ principal_area_id: null, colaboradora_area_ids: [] });
+      return;
+    }
+    let vigente = true;
+    setCargandoAreas(true);
+    obtenerAreasServicioCx(edicion.id).then(a => {
+      if (!vigente) return;
+      setAreasFormulario({ principal_area_id: a.principal_area_id, colaboradora_area_ids: a.colaboradora_area_ids });
+      setAreasIniciales(a.items.map(item => ({ id: item.area_id, nombre: item.nombre, activo: true, descripcion: null })));
+    }).catch((e: Error) => { if (vigente) setErrorAreas(e.message); })
+      .finally(() => { if (vigente) setCargandoAreas(false); });
+    return () => { vigente = false; };
+  }, [edicion, tipo, revisionAreas]);
 
   const recargar = useCallback(() => setRevision((n) => n + 1), []);
   useEffect(() => {
@@ -121,6 +156,7 @@ export default function ContextosCxPage() {
 
   function reiniciarPagina() { setCursor(null); setHistorial([]); }
   function abrirFormulario(fila: Fila | "nuevo") {
+    asignacionPendiente.current = null;
     setEdicion(fila);
     setErrorFormulario("");
     setFormulario(fila === "nuevo" ? VACIO : {
@@ -131,6 +167,7 @@ export default function ContextosCxPage() {
 
   async function guardar(evento: FormEvent) {
     evento.preventDefault();
+    if (guardando || altaAreaAbierta || cargandoAreas) return;
     if (!formulario.codigo.trim() || !formulario.nombre.trim() || (tipo === "sedes" && !formulario.detalle.trim())) {
       setErrorFormulario("Completa los campos obligatorios.");
       return;
@@ -144,9 +181,23 @@ export default function ContextosCxPage() {
         if (edicion === "nuevo") await crearSede({ ...datos, codigo: formulario.codigo.trim() });
         else if (edicion) await editarSede(edicion.id, datos);
       } else {
-        const datos = { nombre, sector: formulario.detalle.trim() || null };
-        if (edicion === "nuevo") await crearServicio({ ...datos, codigo: formulario.codigo.trim() });
-        else if (edicion) await editarServicio(edicion.id, datos);
+        // La etiqueta histórica no se borra ni se transforma en un área.
+        const datos = { nombre, sector: edicion !== "nuevo" && edicion ? (edicion as ServicioCx).sector : null };
+        const servicio = edicion === "nuevo"
+          ? await crearServicio({ ...datos, codigo: formulario.codigo.trim() })
+          : edicion ? await editarServicio(edicion.id, datos) : null;
+        if (servicio && areasCambiadas && areasFormulario) {
+          try { await guardarAreasServicioCx(servicio.id, areasFormulario); }
+          catch (e) {
+            // Son dos operaciones existentes. Si la segunda falla, conservamos
+            // el ID creado para que reintentar no cree otro servicio.
+            asignacionPendiente.current = { id: servicio.id, valor: areasFormulario };
+            setEdicion(servicio);
+            setErrorFormulario(`El servicio quedó guardado, pero no pudimos asignar las áreas: ${(e as Error).message}`);
+            recargar();
+            return;
+          }
+        }
       }
       setEdicion(null);
       recargar();
@@ -220,16 +271,22 @@ export default function ContextosCxPage() {
       }}
     />
 
-    <Sheet open={edicion !== null} onOpenChange={(v) => { if (!v && !guardando) setEdicion(null); }}>
+    <Sheet open={edicion !== null} onOpenChange={(v) => { if (!v && !guardando && !altaAreaAbierta) setEdicion(null); }}>
       <SheetContent className="rel-scope w-full overflow-y-auto bg-rel-surface font-rel-body sm:max-w-lg"><SheetHeader>
         <SheetTitle className="font-rel-heading text-rel-dark">{edicion === "nuevo" ? "Nuevo" : "Editar"} {etiqueta}</SheetTitle>
         <SheetDescription>El código identifica el registro y no cambia después de crearlo.</SheetDescription>
       </SheetHeader><form onSubmit={guardar} className="mt-6 space-y-5" noValidate>
         <div><Label htmlFor="cx-codigo">Código *</Label><Input id="cx-codigo" value={formulario.codigo} disabled={edicion !== "nuevo" || guardando} maxLength={32} onChange={(e) => setFormulario({ ...formulario, codigo: e.target.value })} /></div>
         <div><Label htmlFor="cx-nombre">Nombre *</Label><Input id="cx-nombre" value={formulario.nombre} disabled={guardando} maxLength={160} onChange={(e) => setFormulario({ ...formulario, nombre: e.target.value })} /></div>
-        <div><Label htmlFor="cx-detalle">{tipo === "sedes" ? "Zona horaria *" : "Sector"}</Label><Input id="cx-detalle" value={formulario.detalle} disabled={guardando} maxLength={tipo === "sedes" ? 64 : 100} placeholder={tipo === "sedes" ? "America/Bogota" : "Opcional"} onChange={(e) => setFormulario({ ...formulario, detalle: e.target.value })} /></div>
+        {tipo === "sedes" ? <div><Label htmlFor="cx-detalle">Zona horaria *</Label><Input id="cx-detalle" value={formulario.detalle} disabled={guardando} maxLength={64} placeholder="America/Bogota" onChange={(e) => setFormulario({ ...formulario, detalle: e.target.value })} /></div> : <>
+          {cargandoAreas ? <p role="status" className="text-sm text-rel-muted">Cargando responsabilidad del servicio…</p> : null}
+          {errorAreas ? <Aviso titulo="No pudimos cargar la responsabilidad" acciones={<Button type="button" variant="relOutline" size="sm" onClick={() => setRevisionAreas(n => n + 1)}>Reintentar áreas</Button>}>{errorAreas} Puedes guardar el nombre sin modificar las áreas actuales.</Aviso> : null}
+          {areasFormulario ? <CamposAreasServicioCx id="cx-area-responsable"
+            valor={areasFormulario} alCambiar={a => { setAreasFormulario(a); setAreasCambiadas(true); }} iniciales={areasIniciales}
+            deshabilitado={guardando} alOcuparse={setAltaAreaAbierta} /> : null}
+        </>}
         {errorFormulario ? <p role="alert" className="text-sm text-rel-danger">{errorFormulario}</p> : null}
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="relOutline" disabled={guardando} onClick={() => setEdicion(null)}>Cancelar</Button><Button type="submit" variant="rel" disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</Button></div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="relOutline" disabled={guardando || altaAreaAbierta} onClick={() => setEdicion(null)}>Cancelar</Button><Button type="submit" variant="rel" disabled={guardando || altaAreaAbierta || cargandoAreas || Boolean(areasFormulario && areasFormulario.colaboradora_area_ids.length + Number(areasFormulario.principal_area_id !== null) > 50)}>{guardando ? "Guardando…" : "Guardar"}</Button></div>
       </form></SheetContent>
     </Sheet>
 
