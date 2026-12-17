@@ -17,7 +17,12 @@ if (process.argv.includes("--check")) process.exit(0);
 const vite = spawn(process.execPath, [
   path.join(frontend, "node_modules/vite/bin/vite.js"),
   "--host", "127.0.0.1", "--port", "5173", "--strictPort",
-], { cwd: frontend, stdio: "inherit", shell: false });
+], {
+  cwd: frontend, stdio: "inherit", shell: false,
+  // QA siempre atraviesa el gateway probado; una variable heredada del shell
+  // no debe conectar el navegador directamente a otro entorno o a 8001.
+  env: { ...process.env, VITE_API_URL: "http://127.0.0.1:8000" },
+});
 vite.on("error", () => process.exit(1));
 vite.on("exit", codigo => process.exit(codigo ?? 1));
 for (const senal of ["SIGINT", "SIGTERM"]) process.on(senal, () => vite.kill(senal));
