@@ -78,9 +78,10 @@ describe("ResultadosCxPage", () => {
     montar();
     fireEvent.click(await screen.findByRole("button", { name: /Detractores \(0–6\)/ }));
     expect(screen.getByRole("tab", { name: /Factores/ })).toHaveAttribute("aria-selected", "true");
-    const grupos = screen.getByRole("group", { name: "Resaltar un grupo" });
+    const grupos = screen.getByRole("group", { name: "Mostrar grupo NPS" });
     expect(within(grupos).getByRole("button", { name: "Detractores" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Brecha 2,82")).toBeInTheDocument();
+    fireEvent.click(within(grupos).getByRole("button", { name: "Todos" }));
+    expect(screen.getByText("Brecha 2,82 puntos")).toBeInTheDocument();
   });
 
   it("filtra desde la comparación y deja quitar la ficha", async () => {
