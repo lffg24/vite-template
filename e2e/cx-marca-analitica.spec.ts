@@ -73,8 +73,13 @@ for (const ancho of [390, 768, 1024, 1440]) {
     });
     await page.goto("/cx/resultados?vista=comentarios");
     await expect(page.getByRole("heading", { name: "Qué dicen los comentarios" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByLabel("Distribución del tono")).toBeAttached();
+    await expect(page.getByLabel("Comentarios disponibles por mes")).toBeAttached();
+    await expect(page.getByRole("button", { name: "Comprobar comentarios del tema" })).toBeAttached();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath(`analisis-${ancho}.png`), fullPage: true });
+    await page.getByLabel("Comentarios disponibles por mes").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath(`tablero-viewport-${ancho}.png`) });
     await page.getByRole("button", { name: /Espera.*Ver evidencia/ }).click();
     await expect.poll(() => temaFiltrado).toBe(true);
     await expect(page).toHaveURL(/tema_comentario=t1/);
