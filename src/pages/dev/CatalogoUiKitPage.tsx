@@ -1293,6 +1293,11 @@ export default function CatalogoUiKitPage() {
                   { clave: "c", nombre: "Sede nueva", valor: null, detalle: "Muestra insuficiente: n=2" },
                 ]}
               />
+              <div className="mt-5 max-w-sm">
+                <BarrasClasificadas compacta etiqueta="Temas en panel estrecho" dominio={[0, 100]} formatear={v => `${v} %`}
+                  filas={[{ clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" }]}
+                />
+              </div>
             </Pieza>
             <Pieza
               nombre="Mancuerna"

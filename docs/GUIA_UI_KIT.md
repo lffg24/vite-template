@@ -99,6 +99,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Varias distribuciones de un total, con leyenda que refluye | `ComposicionBarra compacta` (misma semántica y valores accesibles) | `shared/ui/reporte/ComposicionBarra.tsx` |
 | Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |
 | Comparar segmentos | `BarrasClasificadas` | `shared/ui/reporte/BarrasClasificadas.tsx` |
+| Comparar en paneles estrechos, con barra debajo de etiqueta y cifra | `BarrasClasificadas compacta` | `shared/ui/reporte/BarrasClasificadas.tsx` |
 | Brecha entre grupos | `Mancuerna` | `shared/ui/reporte/Mancuerna.tsx` |
 | Un tablero de cifras parametrizable | `CuadroDeMando` + `CifraDelCuadro` | `shared/ui/cuadro/CuadroDeMando.tsx` |
 | Armar el tablero (cifras, orden, meta) | `EditorCuadro` | `shared/ui/cuadro/EditorCuadro.tsx` |

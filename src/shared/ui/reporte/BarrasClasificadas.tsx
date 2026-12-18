@@ -34,6 +34,7 @@ export function BarrasClasificadas({
   formatear,
   alElegir,
   textoAccion = "Ver solo este",
+  compacta = false,
 }: {
   etiqueta: string;
   filas: FilaClasificada[];
@@ -41,6 +42,8 @@ export function BarrasClasificadas({
   formatear: (valor: number) => string;
   alElegir?: (clave: string) => void;
   textoAccion?: string;
+  /** Etiqueta y cifra arriba, barra debajo: conserva espacio en paneles estrechos. */
+  compacta?: boolean;
 }) {
   const origen = posicion(Math.max(0, dominio[0]), dominio);
   return (
@@ -53,7 +56,7 @@ export function BarrasClasificadas({
               <span className="block break-words text-sm font-semibold text-rel-dark">{fila.nombre}</span>
               <span className="block text-xs text-rel-muted">{fila.detalle}</span>
             </span>
-            <span aria-hidden="true" className="relative col-span-2 row-start-2 h-3 rounded-full bg-rel-surface-subtle sm:col-span-1 sm:row-start-auto">
+            <span aria-hidden="true" className={cn("relative col-span-2 row-start-2 h-3 rounded-full bg-rel-surface-subtle", !compacta && "sm:col-span-1 sm:row-start-auto")}>
               <span
                 className={cn("absolute inset-y-0 rounded-full", RELLENO_TONO[fila.tono ?? "marca"])}
                 style={{ left: `${Math.min(origen, hasta)}%`, width: `${Math.abs(hasta - origen)}%` }}
@@ -73,13 +76,13 @@ export function BarrasClasificadas({
                 type="button"
                 onClick={() => alElegir(fila.clave)}
                 title={textoAccion}
-                className={cn(REJILLA, "rounded-rel-control transition-colors duration-press hover:bg-rel-surface-subtle focus-visible:outline-2 focus-visible:outline-rel-primary motion-reduce:transition-none")}
+                className={cn(REJILLA, compacta && "sm:grid-cols-[minmax(0,1fr)_auto]", "rounded-rel-control transition-colors duration-press hover:bg-rel-surface-subtle focus-visible:outline-2 focus-visible:outline-rel-primary motion-reduce:transition-none")}
               >
                 {cuerpo}
                 <span className="sr-only">{textoAccion}</span>
               </button>
             ) : (
-              <div className={REJILLA}>{cuerpo}</div>
+              <div className={cn(REJILLA, compacta && "sm:grid-cols-[minmax(0,1fr)_auto]")}>{cuerpo}</div>
             )}
           </li>
         );

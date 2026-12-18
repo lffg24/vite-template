@@ -19,6 +19,20 @@ import {
 
 const cifra = (v: number) => formatearCifra(v);
 
+it("las barras compactas conservan valores, ausencia de datos y acceso a evidencia", () => {
+  const elegir = vi.fn();
+  const { rerender } = render(<BarrasClasificadas compacta etiqueta="Temas compactos" dominio={[0, 100]} formatear={cifra} alElegir={elegir}
+    filas={[{ clave: "a", nombre: "Atención", valor: 60, detalle: "n=5" }, { clave: "b", nombre: "Espera", valor: null, detalle: "n=2" }]} />);
+  fireEvent.click(screen.getByRole("button", { name: /Atención/ }));
+  expect(elegir).toHaveBeenCalledWith("a");
+  expect(screen.getByText("Sin datos")).toBeVisible();
+  expect(screen.getByText("60,00")).toBeVisible();
+  rerender(<BarrasClasificadas compacta etiqueta="Temas compactos" dominio={[0, 100]} formatear={cifra}
+    filas={[{ clave: "b", nombre: "Espera", valor: null, detalle: "n=2" }]} />);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.getByText("Sin datos")).toBeVisible();
+});
+
 it("la composición compacta conserva etiquetas, cantidades y proporciones accesibles", () => {
   render(<ComposicionBarra compacta etiqueta="Distribución compacta" segmentos={[
     { clave: "p", etiqueta: "Positivo", valor: 4, tono: "exito" },
