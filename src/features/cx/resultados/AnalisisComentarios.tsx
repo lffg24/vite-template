@@ -87,10 +87,6 @@ export function AnalisisComentarios({ filtros, actualizacion, alElegirTema, alAb
     </Panel>}
     {!datos.revisados ? <EstadoVacio escena="feedbackRating" titulo="Aún no hay comentarios analizados" descripcion="Aquí aparecerán los resultados cuando existan análisis completados. Los comentarios recibidos permanecen disponibles en la evidencia." /> : <>
       {!suficiente && <Aviso tono="info" titulo="Muestra insuficiente para interpretar el tono">Hay {datos.revisados} análisis completados; el mínimo del corte es {datos.n_minimo}. No se presentan porcentajes de composición ni hallazgos como si hubiera una muestra suficiente.</Aviso>}
-      {vista === "resumen" && temaDestacado && <HallazgoClave icono={MessagesSquare} titulo={`Tema recurrente: ${temaDestacado.nombre}`}
-        accion={{ etiqueta: "Comprobar comentarios del tema", alActivar: () => alElegirTema(temaDestacado.id, temaDestacado.nombre) }}>
-        {temaDestacado.n} de {datos.revisados} comentarios analizados mencionan este tema ({porcentaje(temaDestacado.porcentaje!)}). {temaDestacado.negativos} contienen una valoración negativa del tema. No es una causa demostrada.
-      </HallazgoClave>}
       {vista === "resumen" && <div className="grid min-w-0 items-start gap-4 xl:grid-cols-12">
         <Panel className="min-w-0 xl:col-span-7" titulo="Evolución del sentimiento" descripcion="Porcentaje por mes de recepción · hora de Colombia.">
           <div className="mb-3 max-w-xs"><label htmlFor={tonoId} className="mb-2 block text-sm font-semibold text-rel-dark">Tono de la evolución</label>
@@ -101,12 +97,18 @@ export function AnalisisComentarios({ filtros, actualizacion, alElegirTema, alAb
             puntos={datos.mensual.map(m => ({ clave: m.mes, etiqueta: m.mes,
               valor: m.tonos?.find(t => t.tono === tonoEvolucion)?.porcentaje ?? (tonoEvolucion === "NEGATIVO" ? m.porcentaje_negativo : null), n: m.revisados }))} />
         </Panel>
-        <Panel className="min-w-0 xl:col-span-5" titulo="Tono de los comentarios" descripcion={`Base: ${datos.revisados} analizados. Cada comentario cuenta una vez.`}>
+        <div className="min-w-0 space-y-4 xl:col-span-5">
+        <Panel className="min-w-0" titulo="Tono de los comentarios" descripcion={`Base: ${datos.revisados} analizados. Cada comentario cuenta una vez.`}>
           {suficiente && composicionCompleta ? <ComposicionBarra etiqueta="Distribución del tono"
             segmentos={datos.tonos.map(t => ({ clave: t.tono, etiqueta: NOMBRES_TONO[t.tono], valor: t.n,
               tono: t.tono === "POSITIVO" ? "exito" : t.tono === "NEGATIVO" ? "peligro" : t.tono === "MIXTO" ? "info" : "neutro" }))} />
             : <EstadoVacio escena="ninguna" titulo={suficiente ? "Composición no disponible" : "Sin muestra suficiente"} descripcion={suficiente ? "La distribución no coincide con la base del corte; no se representan proporciones incompletas." : `Mínimo ${datos.n_minimo} comentarios analizados.`} />}
         </Panel>
+      {vista === "resumen" && temaDestacado && <HallazgoClave icono={MessagesSquare} titulo={`Tema recurrente: ${temaDestacado.nombre}`}
+        accion={{ etiqueta: "Comprobar comentarios del tema", alActivar: () => alElegirTema(temaDestacado.id, temaDestacado.nombre) }}>
+        {temaDestacado.n} de {datos.revisados} comentarios analizados mencionan este tema ({porcentaje(temaDestacado.porcentaje!)}). {temaDestacado.negativos} contienen una valoración negativa del tema. No es una causa demostrada.
+      </HallazgoClave>}
+        </div>
       </div>}
       <div className={vista === "resumen" ? "grid min-w-0 items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3" : "space-y-5"}>
       {(vista === "resumen" || vista === "aspectos") && <AspectosComentarios aspectos={datos.aspectos} minimo={datos.n_minimo} limite={vista === "resumen" ? 5 : 200} alElegir={alElegirTema} />}
