@@ -254,7 +254,7 @@ export function WebDirectSetupCard({
             </div>
           </DialogHeader>
 
-          <div role="region" aria-label="Contenido del acceso web" tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-6 sm:py-4">
+          <div role="region" aria-label="Contenido del acceso web" tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-width:thin] [scrollbar-color:hsl(var(--border))_transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-6 sm:py-4">
             {statusLoading ? (
               <div role="status" className="flex min-h-48 items-center justify-center gap-3 rounded-2xl border border-border bg-surface-subtle text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Consultando el acceso…</div>
             ) : statusError ? (
