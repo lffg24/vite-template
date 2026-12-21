@@ -39,7 +39,7 @@ describe("official report downloads", () => {
     expect(screen.getByText("Informes BTR con análisis")).toBeInTheDocument();
     expect(screen.getByText("Informes complementarios y datos")).toBeInTheDocument();
     expect(screen.getByText("Informe BTR · Transversal A+B")).toBeInTheDocument();
-    expect(screen.getByText(/análisis NeuroMapa por dominio y dimensión/i)).toBeInTheDocument();
+    expect(screen.getByText(/análisis de resultados por dominio y dimensión/i)).toBeInTheDocument();
     expect(screen.getByText(/no clasifica por sí mismo el riesgo psicosocial/i)).toBeInTheDocument();
   });
 });

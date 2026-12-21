@@ -25,12 +25,12 @@ export const reportGroups: Array<{ label: string; options: ReportOption[] }> = [
       {
         value: "base_forma_a",
         label: "Informe base · Forma A",
-        description: "Presenta únicamente los cálculos, tablas, distribuciones y gráficas de la Forma A, extralaboral A y estrés A. No incluye interpretación NeuroMapa ni plan de intervención.",
+        description: "Presenta únicamente los cálculos, tablas, distribuciones y gráficas de la Forma A, extralaboral A y estrés A. No incluye interpretación de resultados ni plan de intervención.",
       },
       {
         value: "base_forma_b",
         label: "Informe base · Forma B",
-        description: "Presenta únicamente los cálculos, tablas, distribuciones y gráficas de la Forma B, extralaboral B y estrés B. No incluye interpretación NeuroMapa ni plan de intervención.",
+        description: "Presenta únicamente los cálculos, tablas, distribuciones y gráficas de la Forma B, extralaboral B y estrés B. No incluye interpretación de resultados ni plan de intervención.",
       },
       {
         value: "base_general",
@@ -40,7 +40,7 @@ export const reportGroups: Array<{ label: string; options: ReportOption[] }> = [
       {
         value: "consolidado_base",
         label: "Informe base · Transversal A+B",
-        description: "Unifica las frecuencias y porcentajes ya clasificados de las Formas A y B. Conserva los P(T) separados y contiene solo tablas, distribuciones y gráficas, sin análisis NeuroMapa ni plan de intervención.",
+        description: "Unifica las frecuencias y porcentajes ya clasificados de las Formas A y B. Conserva los P(T) separados y contiene solo tablas, distribuciones y gráficas, sin análisis de resultados ni plan de intervención.",
       },
     ],
   },
@@ -50,12 +50,12 @@ export const reportGroups: Array<{ label: string; options: ReportOption[] }> = [
       {
         value: "resultados",
         label: "Informe BTR · General A/B",
-        description: "Informe técnico completo por formulario: contenido transversal, resultados A y B separados, análisis NeuroMapa por instrumento, recomendaciones y plan de intervención sugerido.",
+        description: "Informe técnico completo por formulario: contenido transversal, resultados A y B separados, análisis de resultados por instrumento, recomendaciones y plan de intervención sugerido.",
       },
       {
         value: "consolidado_analisis",
         label: "Informe BTR · Transversal A+B",
-        description: "Informe técnico completo con distribución categórica unificada A+B, P(T) por forma, análisis NeuroMapa por dominio y dimensión, gráficas esenciales y plan de intervención sugerido.",
+        description: "Informe técnico completo con distribución categórica unificada A+B, P(T) por forma, análisis de resultados por dominio y dimensión, gráficas esenciales y plan de intervención sugerido.",
       },
       {
         value: "resultados_areas",
@@ -299,9 +299,9 @@ export default function ReportesOficialesPsicoPage() {
                       ))}
                     </div>
                     <div className="rounded-2xl border border-accent bg-accent/70 p-4 text-sm leading-relaxed text-slate-700">
-                      <p className="font-black text-brand-primary">NeuroMapa Psicosocial ABRIL360</p>
+                      <p className="font-black text-brand-primary">Análisis de resultados ABRIL360</p>
                       <p className="mt-1">
-                        Motor local de análisis explicable: prioriza dimensiones críticas, propone lecturas técnicas y arma acciones de intervención sin APIs pagas ni recalcular baremos.
+                        Presenta prioridades con criterios explícitos, lecturas técnicas y un plan de intervención para validación del profesional responsable. El resumen ejecutivo incluye el resultado global empresarial y la periodicidad con su soporte metodológico.
                       </p>
                     </div>
                   </DialogContent>

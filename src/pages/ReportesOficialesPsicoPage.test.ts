@@ -32,7 +32,7 @@ describe("official psychosocial report options", () => {
   it("explica el contenido y las exclusiones de cada informe", () => {
     expect(reportOptions).toHaveLength(9);
     expect(reportOptions.every((option) => option.description.length > 80)).toBe(true);
-    expect(reportOptions.find((option) => option.value === "consolidado_base")?.description).toContain("sin análisis NeuroMapa");
+    expect(reportOptions.find((option) => option.value === "consolidado_base")?.description).toContain("sin análisis de resultados");
     expect(reportOptions.find((option) => option.value === "consolidado_analisis")?.description).toContain("plan de intervención");
     expect(reportOptions.find((option) => option.value === "detallado_excel")?.description).toContain("No contiene narrativa técnica");
   });
