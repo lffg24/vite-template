@@ -45,6 +45,9 @@ const modulos = import.meta.glob<Record<string, unknown>>([
   "!./maquetas/**", "!./dev/**",
   // Paneles y diálogos: necesitan propiedades de la pantalla que los abre; no son pantallas.
   "!./**/*{Sheet,Dialog,Dialogo,Panel,Modal}.tsx",
+  // Campo compuesto con valor/alCambiar obligatorios, cubierto por su propia suite.
+  // Vive junto a las páginas CX, pero no es una ruta ni puede montarse como página.
+  "!./cx/CamposAreasServicioCx.tsx",
 ]);
 
 let fallar = true;

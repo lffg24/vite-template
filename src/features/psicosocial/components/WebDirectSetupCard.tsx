@@ -244,7 +244,7 @@ export function WebDirectSetupCard({
 
       <Dialog open={accessOpen} onOpenChange={setAccessOpen}>
         <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-4xl flex-col overflow-hidden rounded-3xl border-border bg-surface p-0 sm:max-h-[calc(100dvh-2rem)]">
-          <DialogHeader className="border-b border-border bg-surface-subtle px-5 py-4 pr-12 sm:px-6">
+          <DialogHeader className="shrink-0 border-b border-border bg-surface-subtle px-5 py-4 pr-12 sm:px-6">
             <div className="flex items-start gap-3 text-left">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent text-primary"><Link2 className="h-5 w-5" aria-hidden="true" /></span>
               <div>
@@ -254,7 +254,7 @@ export function WebDirectSetupCard({
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4 sm:px-6 sm:py-4 md:overflow-y-visible">
+          <div role="region" aria-label="Contenido del acceso web" tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-width:thin] [scrollbar-color:hsl(var(--border))_transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-6 sm:py-4">
             {statusLoading ? (
               <div role="status" className="flex min-h-48 items-center justify-center gap-3 rounded-2xl border border-border bg-surface-subtle text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Consultando el acceso…</div>
             ) : statusError ? (
@@ -335,7 +335,7 @@ export function WebDirectSetupCard({
             )}
           </div>
 
-          <DialogFooter className="border-t border-border bg-surface px-5 py-3 sm:px-6"><Button type="button" variant="outline" onClick={() => setAccessOpen(false)}>Cerrar</Button></DialogFooter>
+          <DialogFooter className="shrink-0 border-t border-border bg-surface px-5 py-3 sm:px-6"><Button type="button" variant="outline" onClick={() => setAccessOpen(false)}>Cerrar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

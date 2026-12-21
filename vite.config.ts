@@ -28,7 +28,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    exclude: ["node_modules/**", "dist/**", "e2e/**"],
+    // Las pruebas del perímetro usan node:test; test:coverage las ejecuta con
+    // Node antes de Vitest. No deben empaquetarse como pruebas de navegador.
+    exclude: ["node_modules/**", "dist/**", "e2e/**", "functions-tests/**"],
     setupFiles: "./src/test/setup.ts",
     globals: true,
     // Los 5 s por defecto no dan con la suite entera en marcha. Es arranque, no
