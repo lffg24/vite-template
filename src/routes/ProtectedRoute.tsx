@@ -1,6 +1,7 @@
 // src/routes/ProtectedRoute.tsx
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { CargaModulo } from "@/shared/ui/CargaModulo";
 
 type Props = {
   requireRole?: string | string[];
@@ -18,11 +19,7 @@ export default function ProtectedRoute({ requireRole, requirePermission }: Props
   const location = useLocation();
 
   if (!initialized) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-surface-subtle text-sm text-muted-foreground">
-        Validando sesión...
-      </div>
-    );
+    return <CargaModulo />;
   }
 
   if (!isAuthenticated) {
