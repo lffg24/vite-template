@@ -81,6 +81,24 @@ function estadoGestion(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabili
   });
 }
 
+function estadoSgsst(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabilitacion {
+  return estado({
+    modulo: "SGSST",
+    banderas: [{
+      clave: "hseq.estructura",
+      nombre: "Estructura organizacional",
+      para_que: "Centros de trabajo, procesos, áreas y valores propios de esta empresa.",
+      efectiva: false,
+    }, {
+      clave: "hseq.documentos",
+      nombre: "Control documental",
+      para_que: "Codificación, plantillas, documentos y borradores de esta empresa.",
+      efectiva: false,
+    }],
+    ...over,
+  });
+}
+
 async function elegirEmpresa() {
   render(
     <MemoryRouter>
@@ -102,7 +120,7 @@ beforeEach(() => {
     page_size: 20,
   });
   vi.mocked(obtenerHabilitacion).mockImplementation(async (_id, modulo) =>
-    modulo === "CX" ? estadoCx() : modulo === "GESTION" ? estadoGestion() : estado()
+    modulo === "CX" ? estadoCx() : modulo === "GESTION" ? estadoGestion() : modulo === "SGSST" ? estadoSgsst() : estado()
   );
   vi.mocked(obtenerHabilitacionPlataforma).mockImplementation(async (modulo) => ({
     modulo,
@@ -312,6 +330,27 @@ describe("Habilitar módulos", () => {
     fireEvent.click(bandera);
     await vi.waitFor(() => expect(cambiarBandera).toHaveBeenCalledWith("e1", {
       modulo: "GESTION", clave: "gestion.proyectos", habilitado: true,
+    }));
+    expect(cambiarBanderaGlobal).not.toHaveBeenCalled();
+    expect(crearContrato).not.toHaveBeenCalled();
+  });
+
+  it("ofrece SG-SST: contrato y funciones propias, sin captura pública ni catálogo global", async () => {
+    await elegirEmpresa();
+    fireEvent.click(screen.getByRole("button", { name: /seguridad y salud en el trabajo/i }));
+
+    const estructura = await screen.findByLabelText("Estructura organizacional para Constructora del Norte");
+    expect(screen.getByLabelText("Control documental para Constructora del Norte")).toBeInTheDocument();
+    expect(obtenerHabilitacion).toHaveBeenCalledWith("e1", "SGSST");
+    expect(obtenerHabilitacionPlataforma).toHaveBeenCalledWith("SGSST");
+    expect(screen.getByText("SG-SST encendido")).toBeInTheDocument();
+    expect(screen.getByText(/La estructura y el resto de SG-SST permanecen cerrados/)).toBeInTheDocument();
+    expect(screen.queryByText("Protección pública configurada")).toBeNull();
+    expect(screen.queryByText("Configuración global del catálogo")).toBeNull();
+
+    fireEvent.click(estructura);
+    await vi.waitFor(() => expect(cambiarBandera).toHaveBeenCalledWith("e1", {
+      modulo: "SGSST", clave: "hseq.estructura", habilitado: true,
     }));
     expect(cambiarBanderaGlobal).not.toHaveBeenCalled();
     expect(crearContrato).not.toHaveBeenCalled();
