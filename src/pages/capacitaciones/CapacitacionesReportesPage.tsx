@@ -11,7 +11,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChartColumn, ClipboardCheck, Download, Info, LayoutDashboard, ListTree } from "lucide-react";
+import { ChartColumn, ClipboardCheck, Download, FileText, Info, LayoutDashboard, ListTree } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CargandoPanel, ErrorConsulta } from "@/features/capacitaciones/components/EstadoPantalla";
@@ -31,20 +31,27 @@ import { EstadoVacio, SinResultados } from "@/shared/ui/EstadoVacio";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pestanas } from "@/shared/ui/Pestanas";
 import { BarraFiltros, FiltrosActivos, type FichaFiltro } from "@/shared/ui/reporte";
-import type { EstadoResultado } from "@/types/capacitacionesReportes";
+import type { DimensionReporte, EstadoResultado } from "@/types/capacitacionesReportes";
 
 const VISTAS = [
   { id: "resumen", nombre: "Resumen", icono: LayoutDashboard },
-  { id: "cumplimiento", nombre: "Cursos y cargos", icono: ListTree },
+  { id: "cumplimiento", nombre: "Comparativos", icono: ListTree },
   { id: "evaluaciones", nombre: "Evaluaciones", icono: ClipboardCheck },
 ] as const;
+
+const DIMENSIONES: { clave: DimensionReporte; rotulo: string; todos: string }[] = [
+  { clave: "curso", rotulo: "Curso", todos: "Todos los cursos" },
+  { clave: "cargo", rotulo: "Cargo", todos: "Todos los cargos" },
+  { clave: "area", rotulo: "Área", todos: "Todas las áreas" },
+  { clave: "sede", rotulo: "Sede", todos: "Todas las sedes" },
+];
 
 const ROTULO = "grid min-w-0 gap-1 text-xs font-semibold text-rel-muted";
 
 export default function CapacitacionesReportesPage() {
   const [url, setUrl] = useSearchParams();
   const [metodo, setMetodo] = useState(false);
-  const [exportando, setExportando] = useState(false);
+  const [exportando, setExportando] = useState<"excel" | "pdf" | null>(null);
   const { toast } = useToast();
 
   const filtros = filtrosDesdeUrl(url);
@@ -73,7 +80,7 @@ export default function CapacitacionesReportesPage() {
   const filtrar = (cambios: Record<string, string | undefined>) => cambiar({ ...cambios, pagina: undefined });
   const limpiar = () => filtrar(Object.fromEntries(CLAVES_DE_FILTRO.map((c) => [c, undefined])));
 
-  const nombreDe = (tipo: "curso" | "cargo", id: string) =>
+  const nombreDe = (tipo: DimensionReporte, id: string) =>
     datos?.opciones[tipo].find((o) => o.id === id)?.nombre ?? "seleccionado";
 
   const fichas: FichaFiltro[] = [];
@@ -87,22 +94,31 @@ export default function CapacitacionesReportesPage() {
       alQuitar: () => filtrar({ periodo: undefined, desde: undefined, hasta: undefined }),
     });
   }
-  if (filtros.curso_id) fichas.push({ clave: "curso", etiqueta: `Curso: ${nombreDe("curso", filtros.curso_id)}`, alQuitar: () => filtrar({ curso: undefined }) });
-  if (filtros.cargo) fichas.push({ clave: "cargo", etiqueta: `Cargo: ${nombreDe("cargo", filtros.cargo)}`, alQuitar: () => filtrar({ cargo: undefined }) });
+  for (const { clave, rotulo } of DIMENSIONES) {
+    const valor = url.get(clave);
+    if (valor) fichas.push({ clave, etiqueta: `${rotulo}: ${nombreDe(clave, valor)}`, alQuitar: () => filtrar({ [clave]: undefined }) });
+  }
 
-  async function exportar() {
-    setExportando(true);
+  async function exportar(formato: "excel" | "pdf") {
+    if (!datos) return;
+    setExportando(formato);
     try {
-      await descargarReporteExcel(filtros);
+      if (formato === "excel") {
+        await descargarReporteExcel(filtros);
+      } else {
+        // La librería de PDF pesa: se baja al pedir el informe y no con la pantalla.
+        const { descargarInformePdf } = await import("@/features/capacitaciones/reportes/informePdf");
+        await descargarInformePdf(datos, fichas.map((f) => f.etiqueta));
+      }
     } catch (e) {
-      toast({ title: "No se descargó el Excel", description: (e as Error).message, variant: "destructive" });
+      toast({ title: `No se descargó el ${formato === "excel" ? "Excel" : "PDF"}`, description: (e as Error).message, variant: "destructive" });
     } finally {
-      setExportando(false);
+      setExportando(null);
     }
   }
 
-  const selector = (tipo: "curso" | "cargo", rotulo: string, todos: string) => (
-    <label className={ROTULO} htmlFor={`f-${tipo}`}>
+  const selector = ({ clave: tipo, rotulo, todos }: (typeof DIMENSIONES)[number]) => (
+    <label key={tipo} className={ROTULO} htmlFor={`f-${tipo}`}>
       {rotulo}
       <Desplegable id={`f-${tipo}`} value={url.get(tipo) ?? ""} onChange={(e) => filtrar({ [tipo]: e.target.value })}>
         <option value="">{todos}</option>
@@ -128,16 +144,26 @@ export default function CapacitacionesReportesPage() {
               Método
             </Button>
             {fase === "listo" && !vacio ? (
-              <Button type="button" variant="relOutline" className="min-h-11" onClick={exportar} disabled={exportando} title="Incluye nombres y documentos. La descarga queda registrada.">
-                <Download aria-hidden="true" />
-                {exportando ? "Preparando…" : "Descargar Excel"}
-              </Button>
+              <>
+                <Button type="button" variant="relOutline" className="min-h-11" onClick={() => exportar("pdf")} disabled={exportando !== null} aria-label="Descargar PDF" title="Informe con totales, sin datos personales.">
+                  <FileText aria-hidden="true" />
+                  {exportando === "pdf" ? "Preparando…" : "PDF"}
+                </Button>
+                <Button type="button" variant="relOutline" className="min-h-11" onClick={() => exportar("excel")} disabled={exportando !== null} aria-label="Descargar Excel" title="Incluye nombres y documentos. La descarga queda registrada.">
+                  <Download aria-hidden="true" />
+                  {exportando === "excel" ? "Preparando…" : "Excel"}
+                </Button>
+              </>
             ) : null}
           </>
         }
       />
 
-      <BarraFiltros>
+      <BarraFiltros
+        avanzados={DIMENSIONES.slice(2).map(selector)}
+        activosAvanzados={DIMENSIONES.slice(2).filter((d) => url.get(d.clave)).length}
+        descripcionAvanzados="El área y la sede se registran en la ficha de cada participante."
+      >
         <label className={ROTULO} htmlFor="f-periodo">
           Convocados en
           <Desplegable
@@ -150,8 +176,7 @@ export default function CapacitacionesReportesPage() {
             ))}
           </Desplegable>
         </label>
-        {selector("curso", "Curso", "Todos los cursos")}
-        {selector("cargo", "Cargo", "Todos los cargos")}
+        {DIMENSIONES.slice(0, 2).map(selector)}
         {periodo.valor === "rango" ? (
           <>
             <DatePicker label="Desde" value={filtros.desde} max={filtros.hasta} onChange={(v) => filtrar({ desde: v })} />

@@ -12,14 +12,16 @@ export const PERIODOS = [
 ] as const;
 
 /** Lo que recorta datos. `vista`, `estado` y `pagina` no. */
-export const CLAVES_DE_FILTRO = ["periodo", "desde", "hasta", "curso", "cargo"] as const;
+export const CLAVES_DE_FILTRO = ["periodo", "desde", "hasta", "curso", "cargo", "area", "sede"] as const;
 
 export function filtrosDesdeUrl(url: URLSearchParams, hoy: Date = new Date()): FiltrosReporte {
   const filtros: FiltrosReporte = {};
   const curso = url.get("curso");
-  const cargo = url.get("cargo");
   if (curso) filtros.curso_id = curso;
-  if (cargo) filtros.cargo = cargo;
+  for (const clave of ["cargo", "area", "sede"] as const) {
+    const valor = url.get(clave);
+    if (valor) filtros[clave] = valor;
+  }
 
   const periodo = url.get("periodo");
   if (periodo === "rango") {

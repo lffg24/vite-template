@@ -85,7 +85,7 @@ export default function CapacitacionesParticipantesPage() {
     const q = filtro.trim().toLowerCase();
     if (!q) return personas;
     return personas.filter((p) =>
-      `${p.nombres} ${p.apellidos} ${p.numero_documento} ${p.cargo ?? ""}`
+      `${p.nombres} ${p.apellidos} ${p.numero_documento} ${p.cargo ?? ""} ${p.area ?? ""} ${p.sede ?? ""}`
         .toLowerCase()
         .includes(q)
     );
@@ -117,13 +117,13 @@ export default function CapacitacionesParticipantesPage() {
           aria-hidden="true"
         />
         <Label htmlFor="filtro" className="sr-only">
-          Buscar por nombre, documento o cargo
+          Buscar por nombre, documento, cargo, área o sede
         </Label>
         <Input
           id="filtro"
           value={filtro}
           onChange={(e) => setFiltro(e.target.value)}
-          placeholder="Buscar por nombre, documento o cargo"
+          placeholder="Buscar por nombre, documento, cargo, área o sede"
           className="border-rel-border pl-9"
         />
       </div>
@@ -180,7 +180,7 @@ export default function CapacitacionesParticipantesPage() {
                     <CeldaPrincipal
                       alAbrir={() => setEditando(p)}
                       titulo={`${p.nombres} ${p.apellidos}`}
-                      apoyo={p.cargo ?? "Sin cargo"}
+                      apoyo={puesto(p)}
                     />
                   ),
                 },
@@ -251,7 +251,7 @@ export default function CapacitacionesParticipantesPage() {
                   <OrigenBadge origen={p.origen} />
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-rel-border pt-3">
-                  <span className="text-sm text-rel-muted">{p.cargo ?? "Sin cargo"}</span>
+                  <span className="text-sm text-rel-muted">{puesto(p)}</span>
                   <Button variant="relOutline" size="sm" onClick={() => setEditando(p)}>
                     <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
                     Corregir
@@ -300,6 +300,11 @@ export default function CapacitacionesParticipantesPage() {
   );
 }
 
+/** Dónde encaja la persona, en una línea. */
+function puesto(p: ParticipanteResumen): string {
+  return [p.cargo ?? "Sin cargo", p.area, p.sede].filter(Boolean).join(" · ");
+}
+
 // --- alta ----------------------------------------------------------------------------
 
 function PanelAlta({
@@ -315,6 +320,8 @@ function PanelAlta({
     nombres: string;
     apellidos: string;
     cargo?: string;
+    area?: string;
+    sede?: string;
   }) => Promise<void>;
 }) {
   const [tipo, setTipo] = useState<string>("CC");
@@ -322,6 +329,8 @@ function PanelAlta({
   const [nombres, setNombres] = useState("");
   const [apellidos, setApellidos] = useState("");
   const [cargo, setCargo] = useState("");
+  const [area, setArea] = useState("");
+  const [sede, setSede] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -337,11 +346,15 @@ function PanelAlta({
         nombres: nombres.trim(),
         apellidos: apellidos.trim(),
         cargo: cargo.trim() || undefined,
+        area: area.trim() || undefined,
+        sede: sede.trim() || undefined,
       });
       setNumero("");
       setNombres("");
       setApellidos("");
       setCargo("");
+      setArea("");
+      setSede("");
     } catch (e) {
       setError((e as ErrorApi).message);
     } finally {
@@ -416,6 +429,28 @@ function PanelAlta({
               className="mt-1 border-rel-border"
             />
           </div>
+          <div>
+            <Label htmlFor="area">Área</Label>
+            <Input
+              id="area"
+              value={area}
+              maxLength={120}
+              onChange={(e) => setArea(e.target.value)}
+              placeholder="Opcional"
+              className="mt-1 border-rel-border"
+            />
+          </div>
+          <div>
+            <Label htmlFor="sede">Sede</Label>
+            <Input
+              id="sede"
+              value={sede}
+              maxLength={120}
+              onChange={(e) => setSede(e.target.value)}
+              placeholder="Opcional"
+              className="mt-1 border-rel-border"
+            />
+          </div>
           {error ? (
             <p role="alert" className="text-sm text-rel-danger">
               {error}
@@ -444,12 +479,14 @@ function PanelEdicion({
   alCerrar: () => void;
   alGuardar: (
     id: string,
-    cambios: { nombres?: string; apellidos?: string; cargo?: string | null }
+    cambios: { nombres?: string; apellidos?: string; cargo?: string | null; area?: string | null; sede?: string | null }
   ) => Promise<void>;
 }) {
   const [nombres, setNombres] = useState("");
   const [apellidos, setApellidos] = useState("");
   const [cargo, setCargo] = useState("");
+  const [area, setArea] = useState("");
+  const [sede, setSede] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cargada, setCargada] = useState<string | null>(null);
@@ -461,6 +498,8 @@ function PanelEdicion({
     setNombres(persona.nombres);
     setApellidos(persona.apellidos);
     setCargo(persona.cargo ?? "");
+    setArea(persona.area ?? "");
+    setSede(persona.sede ?? "");
     setError(null);
   }
 
@@ -473,6 +512,8 @@ function PanelEdicion({
         nombres: nombres.trim(),
         apellidos: apellidos.trim(),
         cargo: cargo.trim() || null,
+        area: area.trim() || null,
+        sede: sede.trim() || null,
       });
     } catch (e) {
       setError((e as ErrorApi).message);
@@ -533,6 +574,26 @@ function PanelEdicion({
               id="ed-cargo"
               value={cargo}
               onChange={(e) => setCargo(e.target.value)}
+              className="mt-1 border-rel-border"
+            />
+          </div>
+          <div>
+            <Label htmlFor="ed-area">Área</Label>
+            <Input
+              id="ed-area"
+              value={area}
+              maxLength={120}
+              onChange={(e) => setArea(e.target.value)}
+              className="mt-1 border-rel-border"
+            />
+          </div>
+          <div>
+            <Label htmlFor="ed-sede">Sede</Label>
+            <Input
+              id="ed-sede"
+              value={sede}
+              maxLength={120}
+              onChange={(e) => setSede(e.target.value)}
               className="mt-1 border-rel-border"
             />
           </div>
@@ -663,9 +724,10 @@ function PanelImportacion({
             <p className="mt-2 text-xs leading-relaxed text-rel-muted">
               Columnas obligatorias: <code>tipo_documento</code>,{" "}
               <code>numero_documento</code>, <code>nombres</code>,{" "}
-              <code>apellidos</code>. Opcionales: <code>cargo</code>,{" "}
+              <code>apellidos</code>. Opcionales: <code>cargo</code>, <code>area</code>, <code>sede</code>,{" "}
               <code>correo</code>, <code>telefono</code>. Sirve el CSV que exporta
-              Excel, con comas o con punto y coma.
+              Excel, con comas o con punto y coma. Si el archivo no trae las columnas
+              de área y sede, se conservan las que ya tenía cada persona.
             </p>
           </div>
 

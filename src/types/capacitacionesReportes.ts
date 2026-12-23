@@ -52,13 +52,20 @@ export interface PreguntaReporte {
   porcentaje_fallo: number | null;
 }
 
+/** Por qué se compara y se filtra. */
+export type DimensionReporte = "curso" | "cargo" | "area" | "sede";
+
 export interface ReporteCapacitacion {
+  empresa: string;
+  generado_en: string;
   periodo: { desde: string | null; hasta: string | null };
   personas: number;
   cumplimiento: CuentasReporte & {
     mensual: MesReporte[];
     por_curso: GrupoReporte[];
     por_cargo: GrupoReporte[];
+    por_area: GrupoReporte[];
+    por_sede: GrupoReporte[];
   };
   evaluaciones: MedidasEvaluacion & {
     por_evaluacion: EvaluacionReporte[];
@@ -66,7 +73,7 @@ export interface ReporteCapacitacion {
     preguntas_total: number;
     minimo_respuestas_pregunta: number;
   };
-  opciones: Record<"curso" | "cargo", { id: string; nombre: string }[]>;
+  opciones: Record<DimensionReporte, { id: string; nombre: string }[]>;
 }
 
 export interface ResultadoEvaluacion {
@@ -100,4 +107,6 @@ export interface FiltrosReporte {
   hasta?: string;
   curso_id?: string;
   cargo?: string;
+  area?: string;
+  sede?: string;
 }

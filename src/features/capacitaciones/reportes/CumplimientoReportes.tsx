@@ -1,7 +1,7 @@
 import { Panel } from "@/shared/ui/Panel";
 import { TablaDatos, type ColumnaTabla } from "@/shared/ui/TablaDatos";
 import { BarrasClasificadas, DatosDeGrafica } from "@/shared/ui/reporte";
-import type { GrupoReporte, ReporteCapacitacion } from "@/types/capacitacionesReportes";
+import type { DimensionReporte, GrupoReporte, ReporteCapacitacion } from "@/types/capacitacionesReportes";
 
 import { escribirCuenta, escribirPorcentaje, SITUACIONES } from "./presentacion";
 
@@ -18,6 +18,7 @@ function Comparativo({ titulo, uno, grupos, alElegir }: { titulo: string; uno: s
       clave: s.clave, titulo: s.etiqueta, alineacion: "derecha", celda: (g) => g.situaciones[s.clave], valor: (g) => g.situaciones[s.clave],
     })),
   ];
+  const plural = uno === "Área" ? "áreas" : `${uno.toLowerCase()}s`;
   const resto = grupos.length - VISIBLES;
   return (
     <Panel
@@ -31,21 +32,26 @@ function Comparativo({ titulo, uno, grupos, alElegir }: { titulo: string; uno: s
         formatear={(v) => escribirPorcentaje(v)}
         filas={grupos.slice(0, VISIBLES).map((g) => ({ clave: g.id, nombre: g.nombre, valor: g.cumplimiento, detalle: escribirCuenta(g) }))}
         alElegir={alElegir}
-        textoAccion={`Ver solo este ${uno.toLowerCase()}`}
+        textoAccion={`Filtrar por ${uno.toLowerCase()}`}
         compacta
       />
       <DatosDeGrafica>
-        <TablaDatos filas={grupos} columnas={columnas} claveFila={(g) => g.id} etiquetaTabla={titulo} etiquetaElemento={`${uno.toLowerCase()}s`} pieSoloSiExcede />
+        <TablaDatos filas={grupos} columnas={columnas} claveFila={(g) => g.id} etiquetaTabla={titulo} etiquetaElemento={plural} pieSoloSiExcede />
       </DatosDeGrafica>
     </Panel>
   );
 }
 
-export function CumplimientoReportes({ datos, alFiltrar }: { datos: ReporteCapacitacion; alFiltrar: (clave: "curso" | "cargo", id: string) => void }) {
+export function CumplimientoReportes({ datos, alFiltrar }: { datos: ReporteCapacitacion; alFiltrar: (clave: DimensionReporte, id: string) => void }) {
+  const { por_area, por_sede } = datos.cumplimiento;
+  // Área y sede son opcionales: si nadie las tiene, un panel con «(sin área)» no compara nada.
+  const seRegistra = (tipo: "area" | "sede") => datos.opciones[tipo].some((o) => !o.id.startsWith("(sin "));
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
       <Comparativo titulo="Cumplimiento por curso" uno="Curso" grupos={datos.cumplimiento.por_curso} alElegir={(id) => alFiltrar("curso", id)} />
       <Comparativo titulo="Cumplimiento por cargo" uno="Cargo" grupos={datos.cumplimiento.por_cargo} alElegir={(id) => alFiltrar("cargo", id)} />
+      {seRegistra("area") ? <Comparativo titulo="Cumplimiento por área" uno="Área" grupos={por_area} alElegir={(id) => alFiltrar("area", id)} /> : null}
+      {seRegistra("sede") ? <Comparativo titulo="Cumplimiento por sede" uno="Sede" grupos={por_sede} alElegir={(id) => alFiltrar("sede", id)} /> : null}
     </div>
   );
 }

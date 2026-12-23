@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import CapacitacionesReportesPage from "./CapacitacionesReportesPage";
+import { descargarInformePdf } from "@/features/capacitaciones/reportes/informePdf";
 import { descargarReporteExcel, obtenerReporte, obtenerResultados } from "@/services/capacitacionesReportesService";
 import type {
   CuentasReporte, GrupoReporte, ReporteCapacitacion, ResultadoEvaluacion,
@@ -12,6 +13,7 @@ const toast = vi.fn();
 vi.mock("@/services/capacitacionesReportesService", () => ({
   obtenerReporte: vi.fn(), obtenerResultados: vi.fn(), descargarReporteExcel: vi.fn(),
 }));
+vi.mock("@/features/capacitaciones/reportes/informePdf", () => ({ descargarInformePdf: vi.fn() }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
 
 function cuentas(completadas: number, pendientes: number, porEnlace = 0): CuentasReporte {
@@ -31,6 +33,8 @@ function reporte(over: Partial<ReporteCapacitacion> = {}): ReporteCapacitacion {
     aprobacion: 50, aprobacion_primer_intento: 33.3, nota_promedio: 71.5,
   };
   return {
+    empresa: "Demo SAS",
+    generado_en: "2026-12-23T15:00:00Z",
     periodo: { desde: null, hasta: null },
     personas: 9,
     cumplimiento: {
@@ -38,6 +42,8 @@ function reporte(over: Partial<ReporteCapacitacion> = {}): ReporteCapacitacion {
       mensual: [{ mes: "2026-11", ...cuentas(6, 4) }],
       por_curso: [grupo("c-alturas", "Alturas", cuentas(1, 3)), grupo("c-sst", "Inducción", cuentas(5, 1))],
       por_cargo: [grupo("operario", "Operario", cuentas(6, 4))],
+      por_area: [grupo("bodega", "Bodega", cuentas(6, 4))],
+      por_sede: [grupo("(sin sede)", "(sin sede)", cuentas(6, 4))],
     },
     evaluaciones: {
       ...medidas,
@@ -49,7 +55,7 @@ function reporte(over: Partial<ReporteCapacitacion> = {}): ReporteCapacitacion {
       preguntas_total: 2,
       minimo_respuestas_pregunta: 5,
     },
-    opciones: { curso: [{ id: "c-alturas", nombre: "Alturas" }, { id: "c-sst", nombre: "Inducción" }], cargo: [{ id: "operario", nombre: "Operario" }] },
+    opciones: { curso: [{ id: "c-alturas", nombre: "Alturas" }, { id: "c-sst", nombre: "Inducción" }], cargo: [{ id: "operario", nombre: "Operario" }], area: [{ id: "bodega", nombre: "Bodega" }], sede: [{ id: "(sin sede)", nombre: "(sin sede)" }] },
     ...over,
   };
 }
@@ -83,7 +89,7 @@ describe("Reportes de capacitación", () => {
 
   it("sin lista de convocados dice «Sin datos» y no 0 %", async () => {
     const solo = cuentas(0, 0, 4);
-    vi.mocked(obtenerReporte).mockResolvedValue(reporte({ cumplimiento: { ...solo, mensual: [], por_curso: [], por_cargo: [] } }));
+    vi.mocked(obtenerReporte).mockResolvedValue(reporte({ cumplimiento: { ...solo, mensual: [], por_curso: [], por_cargo: [], por_area: [], por_sede: [] } }));
     montar();
     expect(await screen.findByText(/Sin lista de convocados · por enlace: 0 de 4/)).toBeInTheDocument();
     expect(screen.getByText("Sin datos")).toBeInTheDocument();
@@ -143,7 +149,7 @@ describe("Reportes de capacitación", () => {
   });
 
   it("distingue «no hay nada» de «el filtro no encaja»", async () => {
-    vi.mocked(obtenerReporte).mockResolvedValue(reporte({ cumplimiento: { ...cuentas(0, 0), mensual: [], por_curso: [], por_cargo: [] } }));
+    vi.mocked(obtenerReporte).mockResolvedValue(reporte({ cumplimiento: { ...cuentas(0, 0), mensual: [], por_curso: [], por_cargo: [], por_area: [], por_sede: [] } }));
     const { unmount } = montar();
     expect(await screen.findByText("Todavía no hay qué reportar")).toBeInTheDocument();
     unmount();
@@ -189,5 +195,22 @@ describe("Reportes de capacitación", () => {
     await screen.findByText("6 de 10 convocatorias");
     fireEvent.click(screen.getByRole("button", { name: "Método" }));
     expect(await screen.findByText(/Con menos de 5 respuestas/)).toBeInTheDocument();
+  });
+
+  it("compara por área solo si alguien la tiene registrada", async () => {
+    montar("?vista=cumplimiento");
+    const lista = await screen.findByRole("list", { name: "Cumplimiento por área" });
+    expect(screen.queryByText("Cumplimiento por sede")).not.toBeInTheDocument();
+    fireEvent.click(within(lista).getByRole("button", { name: /Bodega/ }));
+    await waitFor(() => expect(obtenerReporte).toHaveBeenLastCalledWith({ area: "bodega" }));
+    expect(await screen.findByRole("button", { name: "Quitar filtro Área: Bodega" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Más filtros (1)" })).toBeInTheDocument();
+  });
+
+  it("el PDF sale de lo que está en pantalla y dice el filtro puesto", async () => {
+    montar("?cargo=operario");
+    fireEvent.click(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await waitFor(() => expect(descargarInformePdf).toHaveBeenCalledWith(reporte(), ["Cargo: Operario"]));
+    expect(descargarReporteExcel).not.toHaveBeenCalled();
   });
 });

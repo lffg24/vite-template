@@ -37,7 +37,7 @@ for (const ancho of [390, 768, 1024, 1440]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await preparar(page);
     await page.goto("/capacitaciones/reportes");
-    for (const vista of ["Resumen", "Cursos y cargos", "Evaluaciones"]) {
+    for (const vista of ["Resumen", "Comparativos", "Evaluaciones"]) {
       const pestana = page.getByRole("tab", { name: vista });
       await pestana.click();
       await expect(pestana).toHaveAttribute("aria-selected", "true");
