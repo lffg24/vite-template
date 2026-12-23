@@ -101,6 +101,7 @@ import type { JSONContent } from "@tiptap/react";
 import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
 import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
 import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
+import { AsistenteImportacion } from "@/shared/ui/AsistenteImportacion";
 import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
 import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
@@ -316,6 +317,33 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploImportacion() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>Abrir asistente de ejemplo</Button>
+      <AsistenteImportacion
+        abierto={abierto}
+        alCerrar={() => setAbierto(false)}
+        titulo="Importar registros"
+        plantilla={{ nombre: "plantilla.csv", filas: [["Resumen", "Prioridad"]] }}
+        alImportar={() => undefined}
+        analizar={async () => ({
+          columnas: ["Resumen", "Prioridad", "Notas internas"],
+          muestra: [["Actualizar matriz", "Alta", "no va"]],
+          total: 2,
+          destinos: [{ clave: "titulo", etiqueta: "Resumen", requerido: true }, { clave: "prioridad", etiqueta: "Prioridad", requerido: false }],
+          mapeo_sugerido: ["titulo", "prioridad", null],
+        })}
+        importar={async () => ({
+          total: 2, correctas: 1, con_error: 1, importado: false, creadas: [],
+          errores: [{ fila: 3, titulo: "Visita de campo", mensajes: ["Prioridad «Urgente»: usa Baja, Media, Alta o Crítica."] }],
+        })}
+      />
+    </>
+  );
+}
 
 function EjemploEdicionEnLinea() {
   const [resumen, setResumen] = useState("Revisar la matriz de peligros");
@@ -1027,6 +1055,13 @@ export default function CatalogoUiKitPage() {
               cuando="Un texto largo con formato (títulos, listas, tablas) que se edita donde se lee, con Guardar y Cancelar. Reutiliza el editor de documentos."
             >
               <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, la descripción.</p>
+            </Pieza>
+            <Pieza
+              nombre="AsistenteImportacion"
+              archivo="shared/ui/AsistenteImportacion.tsx"
+              cuando="Cargar muchos registros desde CSV: relacionar columnas, ver los errores por fila antes de guardar y descargarlos. Todo o nada."
+            >
+              <EjemploImportacion />
             </Pieza>
             <Pieza
               nombre="VistaEnlace"

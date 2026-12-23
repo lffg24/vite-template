@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Plus, SquareKanban, Users } from "lucide-react";
+import { ArrowLeft, FileUp, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Panel } from "@/shared/ui/Panel";
 import { VistaTareas } from "@/shared/ui/tablero";
 import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/features/gestion/adaptador";
 import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
+import { ImportarIssues } from "@/features/gestion/components/ImportarIssues";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
@@ -33,6 +34,7 @@ export default function GestionProyectoPage() {
   const [error, setError] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState(false);
   const [dialogoMiembros, setDialogoMiembros] = useState(false);
+  const [dialogoImportar, setDialogoImportar] = useState(false);
   const [tipoCodigo, setTipoCodigo] = useState("");
   // Qué issue está abierto en cada ventana: el padre en el modal central y la
   // subtarea en el panel lateral. Pueden estar las dos a la vez.
@@ -166,7 +168,12 @@ export default function GestionProyectoPage() {
         titulo="Trabajo del proyecto"
         descripcion="Cambia entre lista y tablero. Las transiciones se validan con el flujo del tipo de issue."
         icono={SquareKanban}
-        accion={<Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>}
+        accion={
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="relOutline" onClick={() => setDialogoImportar(true)} disabled={!configuracion || tipos.length === 0}><FileUp aria-hidden="true" />Importar CSV</Button>
+            <Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>
+          </div>
+        }
       >
         {configuracion && issues.length > 0 ? (
           <VistaTareas
@@ -203,6 +210,17 @@ export default function GestionProyectoPage() {
           clientes={clientes}
           tipoInicial={tipoCodigo}
           padreInicial={padreId}
+        />
+      ) : null}
+      {configuracion ? (
+        <ImportarIssues
+          abierto={dialogoImportar}
+          alCerrar={() => setDialogoImportar(false)}
+          alImportar={() => setRevision((r) => r + 1)}
+          espacioId={espacioId}
+          proyectoId={proyectoId}
+          ambito={ambito}
+          definicion={configuracion.definicion}
         />
       ) : null}
       {contextoVentana ? (

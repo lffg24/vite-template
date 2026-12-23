@@ -1,3 +1,4 @@
+import type { AnalisisImportacion, ResultadoImportacion } from "@/shared/ui/AsistenteImportacion";
 import { api } from "@/lib/apiClient";
 import type {
   CandidatoMiembroGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
@@ -109,6 +110,27 @@ export async function crearIssueGestion(
 ) {
   const { data } = await api.post<IssueGestion>(
     `${rutaProyecto(espacioId, proyectoId, ambito)}/issues`, payload,
+  );
+  return data;
+}
+
+export async function analizarImportacionGestion(
+  espacioId: string, proyectoId: string, contenido: string, ambito: AmbitoGestion = "empresa",
+) {
+  const { data } = await api.post<AnalisisImportacion>(
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/importaciones/analizar`, { contenido }, { timeout: 120000 },
+  );
+  return data;
+}
+
+export async function importarIssuesGestion(
+  espacioId: string,
+  proyectoId: string,
+  payload: { contenido: string; mapeo: Array<string | null>; tipo_por_defecto: string; simular: boolean },
+  ambito: AmbitoGestion = "empresa",
+) {
+  const { data } = await api.post<ResultadoImportacion>(
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/importaciones`, payload, { timeout: 120000 },
   );
   return data;
 }
