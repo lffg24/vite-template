@@ -30,18 +30,10 @@ import { cn } from "@/lib/utils";
 import { fechaCorta, horas, numeroParaEditar } from "../formatos";
 import { iconoDeTipo } from "../iconosTipo";
 import { MAX_CORREOS_CLIENTE, validarCorreo } from "../validacion";
-import { TablaSubtareas } from "./TablaSubtareas";
 import type {
   CampoConfiguradoGestion, ClienteGestion, DefinicionGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
   ServicioGestion,
 } from "../types";
-
-export interface ActividadIssue {
-  id: string;
-  autor: string;
-  texto: string;
-  cuando: string;
-}
 
 const PRIORIDADES = [
   { valor: "BAJA", etiqueta: "Baja" },
@@ -70,51 +62,41 @@ export function DetalleIssue({
   issue,
   padre,
   subtareas,
+  esSubtarea,
   definicion,
   miembros,
   servicios,
   clientes,
   actividad,
-  cargandoActividad,
-  errorActividad,
   alEditar,
   alTransicionar,
-  alComentar,
   alAbrirIssue,
-  alNuevaSubtarea,
   disposicion,
 }: {
   issue: IssueGestion;
   padre: IssueGestion | null;
-  subtareas: IssueGestion[];
+  /** El bloque de subtareas ya montado; `null` si este issue no las lleva. */
+  subtareas: ReactNode;
+  esSubtarea: boolean;
   definicion: DefinicionGestion;
   miembros: MiembroGestion[];
   servicios: ServicioGestion[];
   clientes: ClienteGestion[];
-  actividad: ActividadIssue[];
-  cargandoActividad: boolean;
-  errorActividad: string | null;
+  actividad: ReactNode;
   /** Lanza un `Error` con el motivo en lenguaje claro si no se pudo guardar. */
   alEditar: (cambios: FichaIssueEditable) => Promise<void>;
   alTransicionar: (destino: string, comentario?: string) => Promise<void>;
-  alComentar: (texto: string) => Promise<void>;
   alAbrirIssue: (issue: IssueGestion) => void;
-  /** Si no se da, el tipo no admite subtareas. */
-  alNuevaSubtarea?: () => void;
   disposicion: "modal" | "lateral";
 }) {
   const esModal = disposicion === "modal";
   const idComentario = useId();
-  const [textoComentario, setTextoComentario] = useState("");
-  const [comentando, setComentando] = useState(false);
-  const [errorComentario, setErrorComentario] = useState<string | null>(null);
   const [destinoPendiente, setDestinoPendiente] = useState<string | null>(null);
   const [comentarioTransicion, setComentarioTransicion] = useState("");
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
   const [nombreLibre, setNombreLibre] = useState(false);
 
   const nombres = useMemo(() => new Map(miembros.map((m) => [m.usuario_id, m.nombre])), [miembros]);
-  const esSubtarea = padre !== null;
   const Icono = iconoDeTipo(issue.tipo_codigo, esSubtarea);
 
   const flujo = definicion.flujos.find((f) => f.tipo === issue.tipo_codigo);
@@ -135,22 +117,6 @@ export function DetalleIssue({
       await alTransicionar(destino);
     } catch (e) {
       setErrorEstado(e instanceof Error ? e.message : "No pudimos cambiar el estado.");
-    }
-  }
-
-  async function enviarComentario(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const texto = textoComentario.trim();
-    if (!texto) return;
-    setComentando(true);
-    setErrorComentario(null);
-    try {
-      await alComentar(texto);
-      setTextoComentario("");
-    } catch (e) {
-      setErrorComentario(e instanceof Error ? e.message : "No pudimos publicar el comentario.");
-    } finally {
-      setComentando(false);
     }
   }
 
@@ -310,6 +276,20 @@ export function DetalleIssue({
           alGuardar={(v) => alEditar({ horas_estimadas: v === "" ? null : Number(v) })}
         />
       </Fila>
+      {!esSubtarea ? (
+        <Fila etiqueta="Horas contratadas">
+          <CampoEnLinea
+            etiqueta="Horas contratadas"
+            tipo="numero"
+            minimo={0}
+            paso={0.5}
+            valor={numeroParaEditar(issue.horas_contratadas)}
+            mostrar={() => horas(issue.horas_contratadas)}
+            vacio="Sin definir"
+            alGuardar={(v) => alEditar({ horas_contratadas: v === "" ? null : Number(v) })}
+          />
+        </Fila>
+      ) : null}
       <Fila etiqueta="Servicio prestado">
         <SeleccionEnLinea
           etiqueta="Servicio prestado"
@@ -409,44 +389,9 @@ export function DetalleIssue({
         {issue.link_entrega ? <VistaEnlace url={issue.link_entrega} className="pt-2" /> : null}
       </Fila>
 
-      {!esSubtarea ? (
-        <TablaSubtareas subtareas={subtareas} nombres={nombres} alAbrir={alAbrirIssue} alCrear={alNuevaSubtarea} />
-      ) : null}
+      {subtareas}
 
-      <section aria-labelledby={`${idComentario}-titulo`} className="space-y-3">
-        <h3 id={`${idComentario}-titulo`} className="font-rel-heading text-base font-bold text-rel-dark">Actividad</h3>
-        <form className="space-y-2" onSubmit={enviarComentario}>
-          <Label htmlFor={idComentario}>Agregar comentario</Label>
-          <Textarea
-            id={idComentario}
-            value={textoComentario}
-            onChange={(e) => setTextoComentario(e.target.value)}
-            maxLength={8000}
-            placeholder="Escribe una actualización para el equipo…"
-          />
-          {errorComentario ? <p role="alert" className="text-sm text-rel-danger">{errorComentario}</p> : null}
-          <div className="flex justify-end">
-            <Button type="submit" variant="rel" disabled={comentando || !textoComentario.trim()}>
-              {comentando ? "Publicando…" : "Comentar"}
-            </Button>
-          </div>
-        </form>
-        {errorActividad ? <p role="alert" className="text-sm text-rel-danger">{errorActividad}</p> : null}
-        {cargandoActividad ? (
-          <p role="status" className="text-sm text-rel-muted">Cargando actividad…</p>
-        ) : actividad.length === 0 ? (
-          <p className="text-sm text-rel-muted">Todavía no hay actividad en este issue.</p>
-        ) : (
-          <ol className="space-y-3">
-            {actividad.map((evento) => (
-              <li key={evento.id} className="rounded-rel-card border border-rel-border p-3 text-sm">
-                <p className="break-words text-rel-dark"><span className="font-semibold">{evento.autor}</span> {evento.texto}</p>
-                <p className="mt-1 text-xs text-rel-muted">{evento.cuando}</p>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      {actividad}
     </div>
   );
 

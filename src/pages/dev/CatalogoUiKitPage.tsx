@@ -102,6 +102,8 @@ import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
 import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
 import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
 import { AsistenteImportacion } from "@/shared/ui/AsistenteImportacion";
+import { CreacionRapida } from "@/shared/ui/CreacionRapida";
+import { MenuOpciones } from "@/shared/ui/MenuOpciones";
 import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
 import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
@@ -1062,6 +1064,20 @@ export default function CatalogoUiKitPage() {
               cuando="Cargar muchos registros desde CSV: relacionar columnas, ver los errores por fila antes de guardar y descargarlos. Todo o nada."
             >
               <EjemploImportacion />
+            </Pieza>
+            <Pieza
+              nombre="CreacionRapida"
+              archivo="shared/ui/CreacionRapida.tsx"
+              cuando="Crear varias cosas seguidas escribiendo el nombre y pulsando Enter, sin abrir un formulario."
+            >
+              <CreacionRapida etiqueta="subtarea" alCrear={async () => undefined} alCerrar={() => undefined} />
+            </Pieza>
+            <Pieza
+              nombre="MenuOpciones"
+              archivo="shared/ui/MenuOpciones.tsx"
+              cuando="El «⋯» de un bloque: filtros que se marcan y acciones sueltas, sin sumar botones a la cabecera."
+            >
+              <MenuOpciones etiqueta="Opciones de ejemplo" filtros={[{ id: "a", texto: "Ocultar finalizadas", marcado: false, alCambiar: () => undefined }]} />
             </Pieza>
             <Pieza
               nombre="VistaEnlace"

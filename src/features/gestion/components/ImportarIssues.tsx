@@ -11,8 +11,8 @@ import { mensajeError } from "../errores";
 import type { DefinicionGestion } from "../types";
 
 export const COLUMNAS_PLANTILLA = [
-  "Resumen", "Tipo de issue", "Descripción", "Prioridad", "Persona asignada", "Fecha de inicio",
-  "Fecha de vencimiento", "Horas estimadas", "Servicio prestado", "Cliente", "Correos del cliente",
+  "Identificador", "Resumen", "Tipo de issue", "Descripción", "Prioridad", "Persona asignada", "Fecha de inicio",
+  "Fecha de vencimiento", "Horas estimadas", "Horas contratadas", "Servicio prestado", "Cliente", "Correos del cliente",
   "Link de entrega", "Issue padre",
 ];
 

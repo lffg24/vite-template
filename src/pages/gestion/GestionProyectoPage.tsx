@@ -14,7 +14,7 @@ import { ImportarIssues } from "@/features/gestion/components/ImportarIssues";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
-  buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion,
+  buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion, obtenerIssueGestion,
   listarServiciosGestion, obtenerConfiguracionGestion, obtenerProyectoGestion, transicionarIssueGestion,
 } from "@/features/gestion/api";
 import type { AmbitoGestion } from "@/features/gestion/api";
@@ -30,6 +30,12 @@ export default function GestionProyectoPage() {
   const [proyecto, setProyecto] = useState<ProyectoGestion | null>(null);
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
+  // El tablero llega por tandas; `siguiente` dice desde dónde seguir.
+  const [siguiente, setSiguiente] = useState<number | null>(null);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  // Subtareas abiertas en esta sesión: no están en el tablero.
+  const [sueltos, setSueltos] = useState<Record<string, IssueGestion>>({});
+  const [cambio, setCambio] = useState<{ issue: IssueGestion; nuevo: boolean } | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState(false);
@@ -62,7 +68,7 @@ export default function GestionProyectoPage() {
         buscarClientesGestion("", signal).catch(() => []),
       ]);
       if (!signal?.aborted) {
-        setProyecto(p); setConfiguracion(c); setIssues(i.items);
+        setProyecto(p); setConfiguracion(c); setIssues(i.items); setSiguiente(i.siguiente);
         setMiembros(personas); setServicios(servicioLista); setClientes(clienteLista);
       }
     } catch (e) {
@@ -83,8 +89,34 @@ export default function GestionProyectoPage() {
 
   async function crearIssue(datos: NuevoIssue) {
     const nuevo = await crearIssueGestion(espacioId, proyectoId, datos, ambito);
-    setIssues((actual) => [...actual, nuevo]);
+    registrarCreado(nuevo);
     setDialogo(false);
+  }
+
+  function esSubtarea(issue: IssueGestion) {
+    return tiposSubtarea.some((t) => t.codigo === issue.tipo_codigo);
+  }
+
+  function registrarCreado(nuevo: IssueGestion) {
+    if (!esSubtarea(nuevo)) setIssues((actual) => [...actual, nuevo]);
+    setCambio({ issue: nuevo, nuevo: true });
+  }
+
+  async function cargarMas() {
+    if (siguiente === null) return;
+    setCargandoMas(true);
+    try {
+      const pagina = await listarIssuesGestion(espacioId, proyectoId, undefined, ambito, siguiente);
+      setIssues((actual) => {
+        const vistos = new Set(actual.map((i) => i.id));
+        return [...actual, ...pagina.items.filter((i) => !vistos.has(i.id))];
+      });
+      setSiguiente(pagina.siguiente);
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setCargandoMas(false);
+    }
   }
 
   async function moverIssue(tarea: ReturnType<typeof adaptarIssueATarea>, destino: { id: string }) {
@@ -101,7 +133,7 @@ export default function GestionProyectoPage() {
         version_esperada: issue.version,
         estado_destino: destino.id,
       }, ambito);
-      setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
+      actualizarIssue(actualizado);
     } catch (e) {
       setError(mensajeError(e));
       setRevision((r) => r + 1);
@@ -130,6 +162,7 @@ export default function GestionProyectoPage() {
 
   /** Una subtarea se abre en el panel lateral; cualquier otro issue, en el modal central. */
   const abrirIssue = useCallback((issue: IssueGestion) => {
+    setSueltos((actual) => ({ ...actual, [issue.id]: issue }));
     if (issue.padre_issue_id) {
       setLateralId(issue.id);
     } else {
@@ -140,15 +173,33 @@ export default function GestionProyectoPage() {
 
   const actualizarIssue = useCallback((actualizado: IssueGestion) => {
     setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
+    setSueltos((actual) => actual[actualizado.id] ? { ...actual, [actualizado.id]: actualizado } : actual);
+    setCambio({ issue: actualizado, nuevo: false });
   }, []);
+
+  /** El que está en el tablero manda; si no está (subtarea), el que se abrió. */
+  const buscarIssue = useCallback(
+    (id: string | null) => (id === null ? null : issues.find((i) => i.id === id) ?? sueltos[id] ?? null),
+    [issues, sueltos],
+  );
+
+  const resolverConflicto = useCallback(() => {
+    setRevision((r) => r + 1);
+    for (const id of [modalId, lateralId]) {
+      if (!id) continue;
+      void obtenerIssueGestion(espacioId, proyectoId, id, ambito).then(actualizarIssue).catch(() => undefined);
+    }
+  }, [modalId, lateralId, espacioId, proyectoId, ambito, actualizarIssue]);
 
   const contextoVentana = useMemo(() => configuracion ? {
     espacioId, proyectoId, ambito, definicion: configuracion.definicion, issues, miembros, servicios, clientes,
+    cambio,
+    alCreado: registrarCreado,
     alActualizar: actualizarIssue,
-    alConflicto: () => setRevision((r) => r + 1),
+    alConflicto: resolverConflicto,
     alAbrirIssue: abrirIssue,
     alNuevaSubtarea: abrirCreacionSubtarea,
-  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, actualizarIssue, abrirIssue]);
+  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, actualizarIssue, resolverConflicto, abrirIssue]);
 
   return (
     <div className="space-y-5">
@@ -196,6 +247,11 @@ export default function GestionProyectoPage() {
             accion={<Button type="button" variant="rel" onClick={abrirCreacion} disabled={tipos.length === 0}><Plus aria-hidden="true" />Crear primer issue</Button>}
           />
         ) : null}
+        {siguiente !== null ? (
+          <Button type="button" variant="relOutline" className="mt-3 w-full" disabled={cargandoMas} onClick={() => void cargarMas()}>
+            {cargandoMas ? "Cargando…" : "Cargar más issues"}
+          </Button>
+        ) : null}
       </Panel>
 
       {configuracion ? (
@@ -226,13 +282,13 @@ export default function GestionProyectoPage() {
       {contextoVentana ? (
         <>
           <VentanaIssue
-            issue={issues.find((i) => i.id === modalId) ?? null}
+            issue={buscarIssue(modalId)}
             disposicion="modal"
             alCerrar={() => { setModalId(null); setLateralId(null); }}
             contexto={contextoVentana}
           />
           <VentanaIssue
-            issue={issues.find((i) => i.id === lateralId) ?? null}
+            issue={buscarIssue(lateralId)}
             disposicion="lateral"
             alCerrar={() => setLateralId(null)}
             contexto={{

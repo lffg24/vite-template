@@ -2,12 +2,15 @@ import type { AnalisisImportacion, ResultadoImportacion } from "@/shared/ui/Asis
 import { api } from "@/lib/apiClient";
 import type {
   CandidatoMiembroGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
-  Pagina, ProyectoGestion, ServicioGestion,
+  Pagina, PaginaSubtareas, ProyectoGestion, ServicioGestion,
 } from "./types";
 
 const BASE = "/gestion/espacios";
 const PERSONAL = "/gestion/personal/espacios";
 const LIMITE = 50;
+/** Subtareas por tanda: la ventana de un issue no carga más de las que se miran. */
+export const SUBTAREAS_POR_TANDA = 10;
+export const COMENTARIOS_POR_TANDA = 10;
 export type AmbitoGestion = "empresa" | "personal";
 
 export async function listarEspaciosGestion(signal?: AbortSignal) {
@@ -88,10 +91,36 @@ export async function actualizarConfiguracionGestion(
   return data;
 }
 
-export async function listarIssuesGestion(espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa") {
+export async function listarSubtareasGestion(
+  espacioId: string, proyectoId: string, issueId: string,
+  opciones: { cursor?: string | null; ocultarCerradas?: boolean; signal?: AbortSignal } = {},
+  ambito: AmbitoGestion = "empresa",
+) {
+  const { data } = await api.get<PaginaSubtareas>(
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/subtareas`,
+    {
+      params: {
+        limite: SUBTAREAS_POR_TANDA, cursor: opciones.cursor || undefined,
+        ocultar_cerradas: opciones.ocultarCerradas || undefined,
+      },
+      signal: opciones.signal,
+    },
+  );
+  return data;
+}
+
+/** Los issues del tablero. Las subtareas no vienen: se piden al abrir su padre. */
+export async function listarIssuesGestion(
+  espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa", desde = 0,
+) {
   const { data } = await api.get<Pagina<IssueGestion>>(`${rutaProyecto(espacioId, proyectoId, ambito)}/issues`, {
-    params: { limite: LIMITE }, signal,
+    params: { limite: LIMITE, sin_subtareas: true, ...(desde ? { desde } : {}) }, signal,
   });
+  return data;
+}
+
+export async function obtenerIssueGestion(espacioId: string, proyectoId: string, issueId: string, ambito: AmbitoGestion = "empresa") {
+  const { data } = await api.get<IssueGestion>(`${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}`);
   return data;
 }
 
@@ -191,11 +220,11 @@ export async function quitarMiembroGestion(espacioId: string, proyectoId: string
 }
 
 export async function listarComentariosGestion(
-  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
+  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa", desde = 0,
 ) {
   const { data } = await api.get<Pagina<ComentarioGestion>>(
     `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/comentarios`,
-    { params: { limite: LIMITE }, signal },
+    { params: { limite: COMENTARIOS_POR_TANDA, ...(desde ? { desde } : {}) }, signal },
   );
   return data;
 }
@@ -208,11 +237,11 @@ export async function crearComentarioGestion(espacioId: string, proyectoId: stri
 }
 
 export async function listarHistorialGestion(
-  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
+  espacioId: string, proyectoId: string, issueId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa", desde = 0,
 ) {
   const { data } = await api.get<Pagina<EventoGestion>>(
     `${rutaProyecto(espacioId, proyectoId, ambito)}/issues/${issueId}/historial`,
-    { params: { limite: LIMITE }, signal },
+    { params: { limite: COMENTARIOS_POR_TANDA, ...(desde ? { desde } : {}) }, signal },
   );
   return data;
 }

@@ -2,6 +2,9 @@ import type { JSONContent } from "@tiptap/react";
 
 export type Pagina<T> = { items: T[]; siguiente: number | null };
 
+/** Subtareas de un padre: se continúa con el cursor que devuelve el servidor. */
+export type PaginaSubtareas = { items: IssueGestion[]; siguiente: string | null; total: number; cerradas: number };
+
 export type EspacioGestion = {
   id: string;
   nombre: string;
@@ -39,6 +42,7 @@ export type IssueGestion = {
   fecha_inicio: string | null;
   fecha_vencimiento: string | null;
   horas_estimadas: number | null;
+  horas_contratadas: number | null;
   /** https, hasta 4096 caracteres. */
   link_entrega: string | null;
   servicio_id: string | null;
@@ -123,6 +127,7 @@ export type FichaIssueEditable = Partial<{
   fecha_inicio: string | null;
   fecha_vencimiento: string | null;
   horas_estimadas: number | null;
+  horas_contratadas: number | null;
   link_entrega: string | null;
   servicio_id: string | null;
   cliente_empresa_id: string | null;
