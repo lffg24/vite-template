@@ -343,8 +343,8 @@ describe("Habilitar módulos", () => {
     expect(screen.getByLabelText("Control documental para Constructora del Norte")).toBeInTheDocument();
     expect(obtenerHabilitacion).toHaveBeenCalledWith("e1", "SGSST");
     expect(obtenerHabilitacionPlataforma).toHaveBeenCalledWith("SGSST");
-    expect(screen.getByText("SG-SST encendido")).toBeInTheDocument();
-    expect(screen.getByText(/La estructura y el resto de SG-SST permanecen cerrados/)).toBeInTheDocument();
+    expect(screen.getByText("Estructura organizacional encendida")).toBeInTheDocument();
+    expect(screen.getByText(/Las demás funciones de SG-SST tienen interruptores independientes/)).toBeInTheDocument();
     expect(screen.queryByText("Protección pública configurada")).toBeNull();
     expect(screen.queryByText("Configuración global del catálogo")).toBeNull();
 

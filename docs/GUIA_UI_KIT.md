@@ -222,7 +222,7 @@ Verificación de la adopción en el constructor CX (2026-12-09, base `cdbb58b`):
 
 ## 11. Carga, edición compacta y simulación
 
-`CargaModulo` reemplaza el fallback global de Suspense para todas las rutas. Consume la ilustración aprobada `archivo-cargando`, tokens y movimiento reducido; no simula porcentajes ni retarda la carga del módulo.
+`CargaModulo` reemplaza el fallback global de Suspense para todas las rutas y se reutiliza al inicializar la sesión y resolver el destino de entrada. Consume la ilustración aprobada `archivo-cargando`, tokens y movimiento reducido; no simula porcentajes ni retarda la carga del módulo. La carga del menú usa el esqueleto compartido y mantiene el anuncio accesible, sin ocupar toda la pantalla.
 
 `GrupoSeccionesPlegables` compone `SeccionPlegable` con apertura exclusiva por `idGrupo`. Conserva montado el contenido, aplica `inert` al cerrado y mantiene la transición del kit. Se adopta en preguntas CX, privacidad del borrador y preguntas del constructor compartido del banco y las lecciones. Las claves editoriales viven en memoria y no se agregan al payload HTTP.
 

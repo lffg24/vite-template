@@ -6,10 +6,11 @@ import ProtectedRoute from "./ProtectedRoute";
 
 let passwordChangeRequired = false;
 let isAuthenticated = true;
+let initialized = true;
 
 vi.mock("@/context/AuthContext", () => ({
   useAuth: () => ({
-    initialized: true,
+    initialized,
     isAuthenticated,
     roles: ["PSICOLOGO_EVALUADOR"],
     permissions: ["psico.dashboard.view"],
@@ -21,6 +22,25 @@ describe("ProtectedRoute", () => {
   beforeEach(() => {
     passwordChangeRequired = false;
     isAuthenticated = true;
+    initialized = true;
+  });
+
+  it.each([true, false])("espera con la carga del kit antes de resolver la sesión: %s", (autenticado) => {
+    initialized = false;
+    isAuthenticated = autenticado;
+    const tree = () => <MemoryRouter initialEntries={["/privado"]}><Routes>
+      <Route element={<ProtectedRoute />}><Route path="/privado" element={<div>Contenido privado</div>} /></Route>
+      <Route path="/login" element={<LoginLocation />} />
+    </Routes></MemoryRouter>;
+    const view = render(tree());
+    expect(screen.getByRole("status")).toHaveTextContent("Preparando tu espacio");
+    expect(screen.queryByText("Contenido privado")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("login-location")).not.toBeInTheDocument();
+    initialized = true;
+    view.rerender(tree());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    if (autenticado) expect(screen.getByText("Contenido privado")).toBeInTheDocument();
+    else expect(screen.getByTestId("login-location")).toHaveTextContent("/login?next=%2Fprivado");
   });
 
   it("conserva ruta y consulta al enviar una sesión vencida al login", async () => {
