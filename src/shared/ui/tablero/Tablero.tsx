@@ -25,6 +25,11 @@
 //
 // Las columnas se desplazan de lado y cada una se ajusta al borde (snap): se ve
 // una entera y el asomo de la siguiente, que es lo que dice «hay más».
+//
+// ## En pantallas anchas
+//
+// Las columnas se reparten el ancho disponible (entre 16 y 28 rem) en vez de
+// quedarse fijas y dejar un hueco al final; si no caben, se desplazan de lado.
 
 import {
   DndContext,
@@ -123,7 +128,7 @@ function Columna<T>({
   return (
     <section
       aria-labelledby={`col-${columna.id}`}
-      className="flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-rel-card bg-rel-neutral-subtle/60 sm:w-72"
+      className="flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-rel-card bg-rel-neutral-subtle/60 sm:w-auto sm:min-w-64 sm:max-w-md sm:flex-1"
     >
       <header className="flex items-center gap-2 px-3 pb-2 pt-3">
         <span aria-hidden="true" className={cn("h-2.5 w-2.5 shrink-0 rounded-full", PUNTO[columna.tono ?? "neutro"])} />
