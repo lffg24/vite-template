@@ -13,6 +13,18 @@ function sidebar(destinos: string[]) {
 }
 
 describe("navegación compartida", () => {
+  it("presenta el esqueleto del kit y anuncia la carga del menú", () => {
+    const vista = (loading: boolean) => <MemoryRouter><RoleSidebar items={[]} storageKey="sidebar-loading-test"
+      avatarText="SA" userTitle="Administradora" userSubtitle="Plataforma" navLabel="Navegación principal"
+      loading={loading} /></MemoryRouter>;
+    const view = render(vista(true));
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Cargando menú");
+    expect(status.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(within(status).getByText("Cargando menú…")).toHaveClass("sr-only");
+    view.rerender(vista(false));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
   it("se expande temporalmente al pasar el cursor y se pliega al navegar", () => {
     localStorage.setItem("sidebar-hover-test", "1");
     const view = render(<MemoryRouter initialEntries={["/superadmin/empresas"]}><RoleSidebar
