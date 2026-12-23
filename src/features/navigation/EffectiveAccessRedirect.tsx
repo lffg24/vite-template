@@ -5,6 +5,7 @@ import { safeEffectiveRedirectPath } from "@/lib/accessRoutes";
 import { resolveLandingRoute } from "./navigationTree";
 import { useEffectiveNavigation } from "./useEffectiveNavigation";
 import { Caja } from "@/shared/ui/Caja";
+import { CargaModulo } from "@/shared/ui/CargaModulo";
 
 type LocationState = { from?: string } | null;
 
@@ -13,11 +14,7 @@ export function EffectiveAccessRedirect() {
   const { destinations, loading, error, retry } = useEffectiveNavigation();
 
   if (loading) {
-    return (
-      <div role="status" className="grid min-h-screen place-items-center bg-rel-canvas text-sm text-rel-muted">
-        Buscando tu espacio de trabajo…
-      </div>
-    );
+    return <CargaModulo />;
   }
 
   if (error) {

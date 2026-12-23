@@ -20,7 +20,7 @@
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, CheckCircle2, Circle, FolderKanban, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, FolderKanban, HardHat, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EsqueletoTexto, ZonaCargando } from "@/shared/ui/Esqueleto";
@@ -72,6 +72,15 @@ const MODULOS = [
     icono: FolderKanban,
     banderaPrincipal: "gestion.proyectos",
     tituloAcceso: "Gestión de proyectos encendida",
+  },
+  {
+    codigo: "SGSST",
+    nombre: "Seguridad y salud en el trabajo",
+    descripcion: "Estructura, documentos, programas, matriz de peligros, exámenes médicos y mapa de cumplimiento.",
+    icono: HardHat,
+    // La que abre la estructura de la empresa; las demás funciones se ofrecen abajo.
+    banderaPrincipal: "hseq.estructura",
+    tituloAcceso: "Estructura organizacional encendida",
   },
 ] as const;
 type Modulo = (typeof MODULOS)[number]["codigo"];
@@ -420,12 +429,16 @@ export default function SuperAdminHabilitacionPage() {
                         ? "El interruptor está encendido. Para recibir calificaciones también se exige un contrato vigente y protección del gateway."
                         : modulo === "GESTION"
                           ? "El interruptor está encendido. El acceso a espacios y proyectos también exige contrato vigente y permisos para cada persona."
-                          : "El interruptor está encendido. El acceso por enlace también exige un contrato vigente."
+                          : modulo === "SGSST"
+                            ? "El interruptor está encendido. Cada función de SG-SST también exige contrato vigente, su propio interruptor y permisos para cada persona."
+                            : "El interruptor está encendido. El acceso por enlace también exige un contrato vigente."
                       : modulo === "CX"
                         ? "Los enlaces y QR de calificación permanecen cerrados para esta empresa."
                         : modulo === "GESTION"
                           ? "Los espacios y proyectos permanecen cerrados para esta empresa hasta habilitar esta función."
-                          : "Sin esto el enlace se genera, pero al abrirlo responde que no está habilitado para esta empresa."}
+                          : modulo === "SGSST"
+                            ? "La estructura organizacional permanece cerrada para esta empresa. Las demás funciones de SG-SST tienen interruptores independientes."
+                            : "Sin esto el enlace se genera, pero al abrirlo responde que no está habilitado para esta empresa."}
                   </Condicion>
                   {modulo === "CX" ? (
                     <Condicion
@@ -557,7 +570,9 @@ export default function SuperAdminHabilitacionPage() {
                     ? "La captura pública se enciende empresa por empresa. El contrato y la protección del gateway siguen siendo necesarios."
                     : modulo === "GESTION"
                       ? "La gestión de proyectos se enciende empresa por empresa. Cada persona también necesita permisos asignados."
-                      : "Asignaciones y acceso público se encienden empresa por empresa. El catálogo global se administra en el control superior."}
+                      : modulo === "SGSST"
+                        ? "Cada función de SG-SST se enciende empresa por empresa. El contrato y los permisos de cada persona siguen siendo necesarios."
+                        : "Asignaciones y acceso público se encienden empresa por empresa. El catálogo global se administra en el control superior."}
                 </p>
                 <ul className="mt-4 space-y-4">
                   {banderas.map((b) => (

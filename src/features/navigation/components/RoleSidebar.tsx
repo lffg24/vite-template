@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type PointerEvent as ReactPointerEvent, typ
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Marca } from "@/components/brand/Marca";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { NavigationEntry, NavigationItem } from "../navigationTree";
 
@@ -84,7 +85,14 @@ export default function RoleSidebar({ items, storageKey, brandTitle = "ABRIL360"
     </div>
     {renderContexto && <div className="mb-4">{renderContexto(compact)}</div>}
     <nav aria-label={navLabel} className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 [scrollbar-color:rgb(255_255_255/0.25)_transparent] scrollbar-thin [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-track]:bg-transparent">
-      {loading && <p role="status" className="px-3 py-4 text-sm text-white/70">Cargando menú…</p>}
+      {loading && <div role="status" aria-live="polite" className="space-y-3 px-3 py-4">
+        <span className="sr-only">Cargando menú…</span>
+        <div aria-hidden="true" className="space-y-3">
+          <Skeleton className="h-9 w-full bg-white/10" />
+          <Skeleton className="h-9 w-full bg-white/10" />
+          <Skeleton className="h-9 w-full bg-white/10" />
+        </div>
+      </div>}
       {error && <div role="alert" className="rounded-rel-card border border-white/20 p-3 text-sm"><p>{error}</p><button type="button" onClick={onRetry} className="mt-2 underline focus-visible:ring-2 focus-visible:ring-rel-sky">Reintentar</button></div>}
       {!loading && !error && items.length === 0 && <p className="px-3 py-4 text-sm text-white/70">No hay opciones habilitadas para esta cuenta.</p>}
       {items.map((entry, indice) => {
