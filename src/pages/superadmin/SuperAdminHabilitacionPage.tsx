@@ -80,7 +80,7 @@ const MODULOS = [
     icono: HardHat,
     // La que abre la estructura de la empresa; las demás funciones se ofrecen abajo.
     banderaPrincipal: "hseq.estructura",
-    tituloAcceso: "SG-SST encendido",
+    tituloAcceso: "Estructura organizacional encendida",
   },
 ] as const;
 type Modulo = (typeof MODULOS)[number]["codigo"];
@@ -437,7 +437,7 @@ export default function SuperAdminHabilitacionPage() {
                         : modulo === "GESTION"
                           ? "Los espacios y proyectos permanecen cerrados para esta empresa hasta habilitar esta función."
                           : modulo === "SGSST"
-                            ? "La estructura y el resto de SG-SST permanecen cerrados para esta empresa hasta habilitar esta función."
+                            ? "La estructura organizacional permanece cerrada para esta empresa. Las demás funciones de SG-SST tienen interruptores independientes."
                             : "Sin esto el enlace se genera, pero al abrirlo responde que no está habilitado para esta empresa."}
                   </Condicion>
                   {modulo === "CX" ? (
