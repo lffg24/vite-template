@@ -40,14 +40,23 @@ test("carga global ilustrada, acordeón exclusivo y preview público aislado", a
   const espera = new Promise<void>(resolver => { liberar = resolver; });
   await page.route("**/src/pages/cx/ConstructorEncuestaCxPage.tsx*", async ruta => { await espera; await ruta.continue(); });
   await page.goto("/cx/encuestas/123/editar", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("status").filter({ hasText: "Preparando tu espacio" })).toBeVisible();
-  const giro = page.locator('[class*="animate-spin"]');
-  await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).not.toBe("none");
-  await page.screenshot({ path: testInfo.outputPath("carga-modulo.png") });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
-  await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).toBe("none");
-  liberar();
+  try {
+    // React puede conservar el fallback anterior oculto durante la transición.
+    // Se exige una única carga accesible; nunca se elige el primer spinner global.
+    const carga = page.getByRole("status").filter({ hasText: "Preparando tu espacio" });
+    await expect(carga).toHaveCount(1);
+    await expect(carga).toBeVisible();
+    const giro = carga.locator('[class*="animate-spin"]');
+    await expect(giro).toHaveCount(1);
+    await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).not.toBe("none");
+    await page.screenshot({ path: testInfo.outputPath("carga-modulo.png") });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+    await expect.poll(() => giro.evaluate(nodo => getComputedStyle(nodo).animationName)).toBe("none");
+  } finally {
+    // Un fallo de aserción no deja pendiente el import hasta agotar el timeout.
+    liberar();
+  }
   // El import de Vite puede ser frío en este PC; no se cambia la latencia de la aplicación.
   await expect(page.getByRole("heading", { name: "Constructor de encuesta" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: /^Factor 1/ }).focus();
