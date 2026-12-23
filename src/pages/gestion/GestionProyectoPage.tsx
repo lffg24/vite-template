@@ -1,3 +1,4 @@
+import { MenuOpciones } from "@/shared/ui/MenuOpciones";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, FileUp, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
@@ -52,6 +53,14 @@ export default function GestionProyectoPage() {
   const [padreId, setPadreId] = useState("");
   const [enVuelo, setEnVuelo] = useState<Set<string>>(() => new Set());
   const [revision, setRevision] = useState(0);
+  // Por defecto las subtareas viven dentro de su padre; quien quiera las ve en el tablero.
+  const [mostrarSubtareas, setMostrarSubtareas] = useState(() => {
+    try { return window.localStorage.getItem("abril360.gestion.tablero.subtareas") === "1"; } catch { return false; }
+  });
+  function cambiarMostrarSubtareas(valor: boolean) {
+    setMostrarSubtareas(valor);
+    try { window.localStorage.setItem("abril360.gestion.tablero.subtareas", valor ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  }
 
   const cargar = useCallback(async (signal?: AbortSignal) => {
     if (!espacioId || !proyectoId) return;
@@ -60,7 +69,7 @@ export default function GestionProyectoPage() {
       const [p, c, i, personas, servicioLista, clienteLista] = await Promise.all([
         obtenerProyectoGestion(espacioId, proyectoId, signal, ambito),
         obtenerConfiguracionGestion(espacioId, signal, ambito),
-        listarIssuesGestion(espacioId, proyectoId, signal, ambito),
+        listarIssuesGestion(espacioId, proyectoId, signal, ambito, 0, mostrarSubtareas),
         // Los catálogos mejoran la ficha pero no son imprescindibles: si fallan,
         // el tablero se ve igual y los selectores quedan vacíos.
         listarAsignablesGestion(espacioId, proyectoId, signal, ambito).catch(() => []),
@@ -76,7 +85,7 @@ export default function GestionProyectoPage() {
     } finally {
       if (!signal?.aborted) setCargando(false);
     }
-  }, [espacioId, proyectoId, ambito]);
+  }, [espacioId, proyectoId, ambito, mostrarSubtareas]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,15 +107,16 @@ export default function GestionProyectoPage() {
   }
 
   function registrarCreado(nuevo: IssueGestion) {
-    if (!esSubtarea(nuevo)) setIssues((actual) => [...actual, nuevo]);
+    if (mostrarSubtareas || !esSubtarea(nuevo)) setIssues((actual) => [...actual, nuevo]);
     setCambio({ issue: nuevo, nuevo: true });
+    refrescarPadre(nuevo);
   }
 
   async function cargarMas() {
     if (siguiente === null) return;
     setCargandoMas(true);
     try {
-      const pagina = await listarIssuesGestion(espacioId, proyectoId, undefined, ambito, siguiente);
+      const pagina = await listarIssuesGestion(espacioId, proyectoId, undefined, ambito, siguiente, mostrarSubtareas);
       setIssues((actual) => {
         const vistos = new Set(actual.map((i) => i.id));
         return [...actual, ...pagina.items.filter((i) => !vistos.has(i.id))];
@@ -134,6 +144,7 @@ export default function GestionProyectoPage() {
         estado_destino: destino.id,
       }, ambito);
       actualizarIssue(actualizado);
+      refrescarPadre(actualizado);
     } catch (e) {
       setError(mensajeError(e));
       setRevision((r) => r + 1);
@@ -177,6 +188,22 @@ export default function GestionProyectoPage() {
     setCambio({ issue: actualizado, nuevo: false });
   }, []);
 
+  /** El avance que muestra la tarjeta del padre lo calcula el servidor. */
+  const refrescarPadre = useCallback((hija: IssueGestion) => {
+    if (!hija.padre_issue_id) return;
+    void obtenerIssueGestion(espacioId, proyectoId, hija.padre_issue_id, ambito)
+      .then((padre) => {
+        setIssues((actual) => actual.map((i) => i.id === padre.id ? padre : i));
+        setSueltos((actual) => actual[padre.id] ? { ...actual, [padre.id]: padre } : actual);
+      })
+      .catch(() => undefined);
+  }, [espacioId, proyectoId, ambito]);
+
+  const actualizarDesdeVentana = useCallback((actualizado: IssueGestion) => {
+    actualizarIssue(actualizado);
+    refrescarPadre(actualizado);
+  }, [actualizarIssue, refrescarPadre]);
+
   /** El que está en el tablero manda; si no está (subtarea), el que se abrió. */
   const buscarIssue = useCallback(
     (id: string | null) => (id === null ? null : issues.find((i) => i.id === id) ?? sueltos[id] ?? null),
@@ -195,11 +222,11 @@ export default function GestionProyectoPage() {
     espacioId, proyectoId, ambito, definicion: configuracion.definicion, issues, miembros, servicios, clientes,
     cambio,
     alCreado: registrarCreado,
-    alActualizar: actualizarIssue,
+    alActualizar: actualizarDesdeVentana,
     alConflicto: resolverConflicto,
     alAbrirIssue: abrirIssue,
     alNuevaSubtarea: abrirCreacionSubtarea,
-  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, actualizarIssue, resolverConflicto, abrirIssue]);
+  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, actualizarDesdeVentana, mostrarSubtareas, resolverConflicto, abrirIssue]);
 
   return (
     <div className="space-y-5">
@@ -223,6 +250,10 @@ export default function GestionProyectoPage() {
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="relOutline" onClick={() => setDialogoImportar(true)} disabled={!configuracion || tipos.length === 0}><FileUp aria-hidden="true" />Importar CSV</Button>
             <Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>
+            <MenuOpciones
+              etiqueta="Opciones del tablero"
+              filtros={[{ id: "subtareas", texto: "Mostrar subtareas en el tablero", marcado: mostrarSubtareas, alCambiar: cambiarMostrarSubtareas }]}
+            />
           </div>
         }
       >

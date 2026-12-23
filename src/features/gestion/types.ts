@@ -42,6 +42,10 @@ export type IssueGestion = {
   fecha_inicio: string | null;
   fecha_vencimiento: string | null;
   horas_estimadas: number | null;
+  /** Clave del issue padre, si lo tiene. */
+  padre_clave?: string | null;
+  subtareas_total?: number;
+  subtareas_cerradas?: number;
   horas_contratadas: number | null;
   /** https, hasta 4096 caracteres. */
   link_entrega: string | null;

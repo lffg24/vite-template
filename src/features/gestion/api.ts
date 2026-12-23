@@ -112,9 +112,10 @@ export async function listarSubtareasGestion(
 /** Los issues del tablero. Las subtareas no vienen: se piden al abrir su padre. */
 export async function listarIssuesGestion(
   espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa", desde = 0,
+  conSubtareas = false,
 ) {
   const { data } = await api.get<Pagina<IssueGestion>>(`${rutaProyecto(espacioId, proyectoId, ambito)}/issues`, {
-    params: { limite: LIMITE, sin_subtareas: true, ...(desde ? { desde } : {}) }, signal,
+    params: { limite: LIMITE, ...(conSubtareas ? {} : { sin_subtareas: true }), ...(desde ? { desde } : {}) }, signal,
   });
   return data;
 }

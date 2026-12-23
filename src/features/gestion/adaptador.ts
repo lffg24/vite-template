@@ -22,6 +22,10 @@ export function adaptarIssueATarea(
     columna: issue.estado_codigo,
     prioridad: PRIORIDAD[issue.prioridad],
     etiquetas: [{ texto: issue.tipo_nombre, tono: "marca" }],
+    // El padre se destaca y la subtarea se atenúa: se distinguen sin abrirlos.
+    nivel: esSubtarea ? "secundaria" : "principal",
+    ...(issue.padre_clave ? { pertenece: issue.padre_clave } : {}),
+    ...(issue.subtareas_total ? { avance: { hechas: issue.subtareas_cerradas ?? 0, total: issue.subtareas_total } } : {}),
     origen: issue,
   };
 }
