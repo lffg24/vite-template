@@ -7,15 +7,13 @@ import { DetalleIssue } from "./DetalleIssue";
 
 function montar(issue: IssueGestion = issueDePrueba(), extra: Partial<Parameters<typeof DetalleIssue>[0]> = {}) {
   const props = {
-    issue, padre: null, subtareas: [], definicion: DEFINICION, miembros: MIEMBROS,
+    issue, padre: null, subtareas: null, esSubtarea: false, definicion: DEFINICION, miembros: MIEMBROS,
     servicios: [{ id: "s-1", codigo: "ASESORIA", nombre: "Asesoría SG-SST", orden: 1 }],
     clientes: [{ id: "c-1", nombre: "AEROPUERTOS DEL ORIENTE" }],
-    actividad: [], cargandoActividad: false, errorActividad: null,
+    actividad: null,
     alEditar: vi.fn().mockResolvedValue(undefined),
     alTransicionar: vi.fn().mockResolvedValue(undefined),
-    alComentar: vi.fn().mockResolvedValue(undefined),
     alAbrirIssue: vi.fn(),
-    alNuevaSubtarea: vi.fn(),
     disposicion: "modal" as const,
     ...extra,
   };
@@ -124,39 +122,22 @@ describe("DetalleIssue", () => {
     expect(screen.getByRole("button", { name: /ver vista previa/i })).toBeInTheDocument();
   });
 
-  it("un issue padre lista sus subtareas y permite crear otra", () => {
-    const hija = issueDePrueba({ id: "i-2", clave: "RELC-2", titulo: "Visitar planta", padre_issue_id: "i-1", tipo_codigo: "SUBTAREA", tipo_nombre: "Subtarea" });
-    const p = montar(issueDePrueba(), { subtareas: [hija] });
-    expect(screen.getByText("Visitar planta")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /nueva subtarea/i }));
-    expect(p.alNuevaSubtarea).toHaveBeenCalled();
+  it("un issue padre tiene horas contratadas y se editan como número", async () => {
+    const p = montar();
+    fireEvent.click(screen.getByRole("button", { name: /editar horas contratadas/i }));
+    const campo = screen.getByRole("spinbutton", { name: "Horas contratadas" });
+    fireEvent.change(campo, { target: { value: "10" } });
+    fireEvent.keyDown(campo, { key: "Enter" });
+    await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ horas_contratadas: 10 }));
   });
 
-  it("una subtarea no lista subtareas y enlaza a su padre", () => {
+  it("una subtarea enlaza a su padre y no pide horas contratadas", () => {
     const padre = issueDePrueba();
     const hija = issueDePrueba({ id: "i-2", clave: "RELC-2", titulo: "Visitar planta", padre_issue_id: "i-1", tipo_codigo: "SUBTAREA", tipo_nombre: "Subtarea" });
-    const p = montar(hija, { padre, alNuevaSubtarea: undefined, disposicion: "lateral" });
-    expect(screen.queryByText(/^Subtareas/)).toBeNull();
+    const p = montar(hija, { padre, esSubtarea: true, disposicion: "lateral" });
+    expect(screen.queryByRole("button", { name: /editar horas contratadas/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /subtarea de relc-1/i }));
     expect(p.alAbrirIssue).toHaveBeenCalledWith(padre);
-  });
-
-  it("comentar publica el texto y limpia el campo", async () => {
-    const p = montar();
-    const campo = screen.getByRole("textbox", { name: "Agregar comentario" });
-    fireEvent.change(campo, { target: { value: "Listo para revisión" } });
-    fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
-    await waitFor(() => expect(p.alComentar).toHaveBeenCalledWith("Listo para revisión"));
-    await waitFor(() => expect(campo).toHaveValue(""));
-  });
-
-  it("si comentar falla conserva el texto y explica por qué", async () => {
-    montar(issueDePrueba(), { alComentar: vi.fn().mockRejectedValue(new Error("No tienes permiso para comentar.")) });
-    const campo = screen.getByRole("textbox", { name: "Agregar comentario" });
-    fireEvent.change(campo, { target: { value: "Hola" } });
-    fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
-    expect(await screen.findByText("No tienes permiso para comentar.")).toBeInTheDocument();
-    expect(campo).toHaveValue("Hola");
   });
 
   describe("descripción con formato, correos y selección múltiple", () => {
@@ -208,7 +189,7 @@ describe("DetalleIssue", () => {
     });
 
     it("la subtarea no pide correos del cliente", () => {
-      montar(issueDePrueba({ tipo_codigo: "SUBTAREA", padre_issue_id: "i-0" }), { padre: issueDePrueba({ id: "i-0" }) });
+      montar(issueDePrueba({ tipo_codigo: "SUBTAREA", padre_issue_id: "i-0" }), { padre: issueDePrueba({ id: "i-0" }), esSubtarea: true });
       expect(screen.queryByRole("group", { name: "Correos del cliente" })).toBeNull();
     });
 

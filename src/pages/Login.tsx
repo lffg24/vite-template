@@ -39,7 +39,7 @@ const productCards = [
   { icon: BrainCircuit, title: "Riesgo psicosocial", text: "Formas A y B" },
   { icon: HeartPulse, title: "Bienestar laboral", text: "Programas" },
   { icon: BarChart3, title: "Reportes", text: "Inteligentes" },
-  { icon: Sparkles, title: "NeuroMapa", text: "Análisis explicable" },
+  { icon: Sparkles, title: "Resultados", text: "Análisis explicable" },
 ];
 
 export default function Login() {

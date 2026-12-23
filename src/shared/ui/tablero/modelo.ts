@@ -73,6 +73,15 @@ export interface TareaVista<T = unknown> {
   adjuntos?: number;
   /** Si hay texto, la tarea está bloqueada y esto dice por qué. */
   bloqueada?: string;
+  /**
+   * Jerarquía: la «principal» (un padre) se destaca y la «secundaria» (una
+   * subtarea) se ve más discreta. Sin valor, la tarjeta de siempre.
+   */
+  nivel?: "principal" | "secundaria";
+  /** Clave de la tarea de la que cuelga. */
+  pertenece?: string;
+  /** Avance de las tareas que cuelgan de esta. */
+  avance?: { hechas: number; total: number };
   origen?: T;
 }
 

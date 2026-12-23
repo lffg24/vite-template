@@ -22,7 +22,7 @@ describe("rutas de Gestión por ámbito", () => {
     vi.mocked(api.get).mockResolvedValue({ data: { items: [], siguiente: null } });
     await listarIssuesGestion("e-1", "p-1");
     expect(api.get).toHaveBeenCalledWith("/gestion/espacios/e-1/proyectos/p-1/issues", {
-      params: { limite: 50 }, signal: undefined,
+      params: { limite: 50, sin_subtareas: true }, signal: undefined,
     });
   });
 });

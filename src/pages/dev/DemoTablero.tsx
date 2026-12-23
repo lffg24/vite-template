@@ -77,6 +77,9 @@ function aTarea(o: Oportunidad): TareaVista<Oportunidad> {
     comentarios: o.id === "3" ? 4 : o.id === "4" ? 2 : undefined,
     adjuntos: o.id === "3" ? 3 : undefined,
     bloqueada: o.id === "4" ? "Falta el certificado de experiencia del aliado." : undefined,
+    // Ejemplo de jerarquía: la primera tiene hijas y la segunda es una de ellas.
+    ...(o.id === "1" ? { nivel: "principal" as const, avance: { hechas: 2, total: 5 } } : {}),
+    ...(o.id === "2" ? { nivel: "secundaria" as const, pertenece: "LIC-101" } : {}),
     origen: o,
   };
 }
