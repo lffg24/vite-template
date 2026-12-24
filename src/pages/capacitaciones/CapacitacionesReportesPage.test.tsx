@@ -98,13 +98,13 @@ describe("Reportes de capacitación", () => {
 
   it("el hallazgo de reprobadas lleva a la lista ya filtrada", async () => {
     montar();
-    fireEvent.click(await screen.findByRole("button", { name: "Ver quiénes" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Ver quiénes/ }));
     expect(await screen.findByText("Ruiz, Ana")).toBeInTheDocument();
-    expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: "REPROBADA", pagina: 1 });
+    expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: "REPROBADA", pagina: 1, por_pagina: 4 });
   });
 
   it("los filtros van a la URL, al servidor y al Excel por igual", async () => {
-    montar("?vista=evaluaciones&pagina=3");
+    montar("?vista=personas&pagina=3");
     fireEvent.change(await screen.findByLabelText("Curso"), { target: { value: "c-alturas" } });
     await waitFor(() => expect(obtenerReporte).toHaveBeenLastCalledWith({ curso_id: "c-alturas" }));
     expect(busqueda).not.toContain("pagina");
@@ -122,7 +122,7 @@ describe("Reportes de capacitación", () => {
   });
 
   it("con pocas respuestas dice cuántas faltan en vez de un porcentaje", async () => {
-    montar("?vista=evaluaciones");
+    montar("?vista=preguntas");
     const lista = await screen.findByRole("list", { name: "Porcentaje de fallo por pregunta" });
     const [conDato, sinDato] = within(lista).getAllByRole("listitem");
     expect(conDato).toHaveTextContent("66,7 %");
@@ -175,19 +175,20 @@ describe("Reportes de capacitación", () => {
   });
 
   it("pasa de página y vuelve a la primera al cambiar de resultado", async () => {
-    montar("?vista=evaluaciones");
+    montar("?vista=personas");
     await screen.findByText("Ruiz, Ana");
     fireEvent.click(screen.getByRole("button", { name: /Siguiente/ }));
-    await waitFor(() => expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: undefined, pagina: 2 }));
+    await waitFor(() => expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: undefined, pagina: 2, por_pagina: 4 }));
     fireEvent.click(await screen.findByRole("button", { name: /Aprobada/ }));
-    await waitFor(() => expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: "APROBADA", pagina: 1 }));
+    await waitFor(() => expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: "APROBADA", pagina: 1, por_pagina: 4 }));
   });
 
   it("si falla el listado de personas, el resto del reporte sigue en pie", async () => {
     vi.mocked(obtenerResultados).mockRejectedValue(Object.assign(new Error("Listado caído"), { status: 500 }));
-    montar("?vista=evaluaciones");
+    montar("?vista=personas");
     expect(await screen.findByText("Listado caído")).toBeInTheDocument();
-    expect(screen.getByText("Preguntas que más se fallan")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Preguntas" }));
+    expect(await screen.findByText("Preguntas que más se fallan")).toBeInTheDocument();
   });
 
   it("el método explica el mínimo que fijó el servidor", async () => {
@@ -199,12 +200,48 @@ describe("Reportes de capacitación", () => {
 
   it("compara por área solo si alguien la tiene registrada", async () => {
     montar("?vista=cumplimiento");
+    fireEvent.click(await screen.findByRole("tab", { name: "Área" }));
     const lista = await screen.findByRole("list", { name: "Cumplimiento por área" });
-    expect(screen.queryByText("Cumplimiento por sede")).not.toBeInTheDocument();
+    expect(busqueda).toContain("por=area");
+    expect(screen.queryByRole("tab", { name: "Sede" })).not.toBeInTheDocument();
     fireEvent.click(within(lista).getByRole("button", { name: /Bodega/ }));
     await waitFor(() => expect(obtenerReporte).toHaveBeenLastCalledWith({ area: "bodega" }));
     expect(await screen.findByRole("button", { name: "Quitar filtro Área: Bodega" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Más filtros (1)" })).toBeInTheDocument();
+  });
+
+  it("cada vista muestra solo lo suyo: nada se apila debajo", async () => {
+    montar();
+    const vistas = { Evaluaciones: "Por evaluación", Preguntas: "Preguntas que más se fallan", Personas: "Ruiz, Ana" };
+    for (const [nombre, propio] of Object.entries(vistas)) {
+      fireEvent.click(await screen.findByRole("tab", { name: nombre }));
+      expect(await screen.findByText(propio)).toBeInTheDocument();
+      for (const ajeno of Object.values(vistas)) if (ajeno !== propio) expect(screen.queryByText(ajeno)).not.toBeInTheDocument();
+    }
+  });
+
+  it("un corte que ya no existe en la URL cae en curso", async () => {
+    montar("?vista=cumplimiento&por=sede");
+    expect(await screen.findByRole("list", { name: "Cumplimiento por curso" })).toBeInTheDocument();
+  });
+
+  it("con sitio de sobra pide seis personas por página", async () => {
+    const ancho = window.innerWidth;
+    window.innerWidth = 1440;
+    try {
+      montar("?vista=personas");
+      await screen.findByText("Ruiz, Ana");
+      expect(obtenerResultados).toHaveBeenLastCalledWith({}, { estado: undefined, pagina: 1, por_pagina: 6 });
+    } finally {
+      window.innerWidth = ancho;
+    }
+  });
+
+  it("el resumen alterna entre lo que hay que mirar y la situación", async () => {
+    montar();
+    fireEvent.click(await screen.findByRole("tab", { name: "Situación" }));
+    expect(screen.getByRole("figure", { name: "Participaciones por situación" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ver quiénes/ })).not.toBeInTheDocument();
   });
 
   it("el PDF sale de lo que está en pantalla y dice el filtro puesto", async () => {

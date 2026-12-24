@@ -1346,7 +1346,12 @@ export default function CatalogoUiKitPage() {
               />
               <div className="mt-5 max-w-sm">
                 <BarrasClasificadas compacta etiqueta="Temas en panel estrecho" dominio={[0, 100]} formatear={v => `${v} %`}
-                  filas={[{ clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" }]}
+                  porPagina={2} etiquetaElemento="temas"
+                  filas={[
+                    { clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" },
+                    { clave: "aseo", nombre: "Aseo", valor: 35, detalle: "7 de 20 comentarios" },
+                    { clave: "demora", nombre: "Demoras", valor: 20, detalle: "4 de 20 comentarios" },
+                  ]}
                 />
               </div>
             </Pieza>
@@ -1373,6 +1378,9 @@ export default function CatalogoUiKitPage() {
             >
               <HallazgoClave icono={ShieldCheck} titulo="Limpieza es donde más se separan los grupos" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
                 Promotores 4,42 frente a detractores 1,60. Es una asociación, no prueba de causa.
+              </HallazgoClave>
+              <HallazgoClave compacto icono={ShieldCheck} titulo="El mismo hallazgo, como fila de un panel" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
+                Varios caben en una lista sin una caja por cada uno.
               </HallazgoClave>
               <DatosDeGrafica>
                 <p className="text-sm text-rel-muted">Aquí va un `TablaDatos` con `pieSoloSiExcede`.</p>

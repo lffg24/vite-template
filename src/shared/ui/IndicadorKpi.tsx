@@ -31,6 +31,7 @@ export function IndicadorKpi({
   visual,
   variacion,
   accion,
+  compacto = false,
   className,
 }: {
   etiqueta: string;
@@ -44,20 +45,29 @@ export function IndicadorKpi({
   variacion?: { texto: string; sentido: "sube" | "baja" | "igual"; favorable?: boolean };
   /** Llevar al detalle que explica la cifra. */
   accion?: { etiqueta: string; alActivar: () => void };
+  /** Menos alto, y sin azulejo en móvil: para que cuatro cifras quepan en dos filas. */
+  compacto?: boolean;
   className?: string;
 }) {
   const Flecha = variacion?.sentido === "sube" ? ArrowUpRight : variacion?.sentido === "baja" ? ArrowDownRight : ArrowRight;
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-4 rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs sm:p-5",
+        "flex min-w-0 items-center gap-4 rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs",
+        compacto ? "items-start sm:items-center" : "sm:p-5",
         className
       )}
     >
-      {visual ?? (icono ? <AzulejoIcono icono={icono} tono={tono} tamano="lg" /> : null)}
+      {visual ?? (icono ? (
+        compacto ? (
+          <span className="hidden shrink-0 sm:block"><AzulejoIcono icono={icono} tono={tono} /></span>
+        ) : (
+          <AzulejoIcono icono={icono} tono={tono} tamano="lg" />
+        )
+      ) : null)}
       <div className="min-w-0">
         <p className="text-sm font-semibold text-rel-muted">{etiqueta}</p>
-        <p className="font-rel-heading text-3xl font-black tabular-nums leading-tight text-rel-dark">
+        <p className={cn("font-rel-heading font-black tabular-nums leading-tight text-rel-dark", compacto ? "text-2xl" : "text-3xl")}>
           {valor}
         </p>
         {contexto ? <p className="text-xs text-rel-muted">{contexto}</p> : null}

@@ -18,7 +18,7 @@ export async function obtenerReporte(filtros: FiltrosReporte): Promise<ReporteCa
 
 export async function obtenerResultados(
   filtros: FiltrosReporte,
-  opciones: { estado?: EstadoResultado; pagina: number },
+  opciones: { estado?: EstadoResultado; pagina: number; por_pagina: number },
 ): Promise<ResultadosEvaluacion> {
   try {
     return (await api.get<ResultadosEvaluacion>(`${RUTA}/resultados`, { params: { ...filtros, ...opciones } })).data;

@@ -27,23 +27,31 @@ async function preparar(page: Page) {
   };
   await page.route((url) => `${url.origin}${url.pathname}` in respuestas, (r) => {
     const url = new URL(r.request().url());
-    return r.fulfill({ json: respuestas[`${url.origin}${url.pathname}`] });
+    const json = respuestas[`${url.origin}${url.pathname}`];
+    // El servidor corta la página al tamaño pedido; el simulado hace lo mismo.
+    const tamano = Number(url.searchParams.get("por_pagina"));
+    return r.fulfill({ json: tamano ? { ...resultados, por_pagina: tamano, filas: resultados.filas.slice(0, tamano) } : json });
   });
 }
 
 for (const ancho of [390, 768, 1024, 1440]) {
-  test(`las tres vistas caben a ${ancho} px`, async ({ page }) => {
+  test(`las cinco vistas caben a ${ancho} px`, async ({ page }, info) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await preparar(page);
     await page.goto("/capacitaciones/reportes");
-    for (const vista of ["Resumen", "Comparativos", "Evaluaciones"]) {
-      const pestana = page.getByRole("tab", { name: vista });
+    for (const vista of ["Resumen", "Comparativos", "Evaluaciones", "Preguntas", "Personas"]) {
+      const pestana = page.getByRole("tab", { name: vista, exact: true });
       await pestana.click();
       await expect(pestana).toHaveAttribute("aria-selected", "true");
-      if (vista === "Evaluaciones") await expect(page.getByText("CC 1020000000", { exact: false }).filter({ visible: true }).first()).toBeVisible();
-      if (CAPTURAS) await page.screenshot({ path: `${CAPTURAS}/${ancho}-${vista}.png`, fullPage: true });
+      if (vista === "Personas") await expect(page.getByText("CC 1020000000", { exact: false }).filter({ visible: true }).first()).toBeVisible();
+      if (CAPTURAS) await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-${ancho}-${vista}.png`, fullPage: true });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), vista).toBeLessThanOrEqual(ancho);
+      const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+      if (CAPTURAS) console.log(`${info.project.name} ${ancho} ${vista}: ${alto} px`);
+      // Una vista es una pantalla, no una lista de paneles: pantalla y media en
+      // escritorio, dos en móvil. Antes Evaluaciones medía 4.148 y 11.927 px.
+      expect(alto, `alto de ${vista}`).toBeLessThanOrEqual(ancho < 768 ? 1800 : 1400);
       // Los chips, el orden de columnas y el paginador miden lo que fija el kit para todo
       // el producto; aquí se vigilan los controles que pone esta pantalla.
       const bajos = await page.locator("main").locator("button:visible, select:visible").evaluateAll((els) =>
@@ -54,3 +62,17 @@ for (const ancho of [390, 768, 1024, 1440]) {
     }
   });
 }
+
+test("en móvil los filtros se abren en un panel y recortan el reporte", async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await preparar(page);
+  await page.goto("/capacitaciones/reportes");
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
+  const panel = page.getByRole("dialog");
+  await panel.getByLabel("Cargo").selectOption({ index: 1 });
+  if (CAPTURAS) await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-390-Filtros.png` });
+  await panel.getByRole("button", { name: "Ver resultados" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: /Quitar filtro Cargo/ })).toBeVisible();
+});

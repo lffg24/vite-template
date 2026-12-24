@@ -11,7 +11,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChartColumn, ClipboardCheck, Download, FileText, Info, LayoutDashboard, ListTree } from "lucide-react";
+import { ChartColumn, ClipboardCheck, Download, FileQuestion, FileText, Info, LayoutDashboard, ListTree, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CargandoPanel, ErrorConsulta } from "@/features/capacitaciones/components/EstadoPantalla";
@@ -37,6 +37,8 @@ const VISTAS = [
   { id: "resumen", nombre: "Resumen", icono: LayoutDashboard },
   { id: "cumplimiento", nombre: "Comparativos", icono: ListTree },
   { id: "evaluaciones", nombre: "Evaluaciones", icono: ClipboardCheck },
+  { id: "preguntas", nombre: "Preguntas", icono: FileQuestion },
+  { id: "personas", nombre: "Personas", icono: Users },
 ] as const;
 
 const DIMENSIONES: { clave: DimensionReporte; rotulo: string; todos: string }[] = [
@@ -131,7 +133,7 @@ export default function CapacitacionesReportesPage() {
 
   const vacio = datos?.cumplimiento.total === 0;
   return (
-    <div className="mx-auto grid w-full max-w-screen-2xl min-w-0 grid-cols-1 gap-5">
+    <div className="mx-auto grid w-full max-w-screen-2xl min-w-0 grid-cols-1 gap-4">
       <PageHeader
         ambiente="puntos"
         titulo="Reportes"
@@ -160,6 +162,7 @@ export default function CapacitacionesReportesPage() {
       />
 
       <BarraFiltros
+        plegarEnMovil
         avanzados={DIMENSIONES.slice(2).map(selector)}
         activosAvanzados={DIMENSIONES.slice(2).filter((d) => url.get(d.clave)).length}
         descripcionAvanzados="El área y la sede se registran en la ficha de cada participante."
@@ -201,17 +204,22 @@ export default function CapacitacionesReportesPage() {
           ) : (
             <Pestanas
               etiqueta="Vistas del reporte"
-              claseLista="flex-row flex-wrap"
+              desplazable
               pestanas={VISTAS}
               valor={vista}
-              alCambiar={(id) => cambiar({ vista: id === "resumen" ? undefined : id, estado: undefined, pagina: undefined })}
+              alCambiar={(id) => cambiar({ vista: id === "resumen" ? undefined : id, por: undefined, estado: undefined, pagina: undefined })}
             >
               {vista === "resumen" ? (
                 <ResumenReportes datos={datos} alIr={cambiar} />
               ) : vista === "cumplimiento" ? (
-                <CumplimientoReportes datos={datos} alFiltrar={(clave, id) => filtrar({ [clave]: id, vista: undefined })} />
+                <CumplimientoReportes
+                  datos={datos}
+                  por={url.get("por")}
+                  alComparar={(por) => cambiar({ por })}
+                  alFiltrar={(clave, id) => filtrar({ [clave]: id, vista: undefined, por: undefined })}
+                />
               ) : (
-                <EvaluacionesReportes datos={datos} filtros={filtros} estado={estado} pagina={pagina} alCambiar={cambiar} />
+                <EvaluacionesReportes vista={vista} datos={datos} filtros={filtros} estado={estado} pagina={pagina} alCambiar={cambiar} />
               )}
             </Pestanas>
           )}

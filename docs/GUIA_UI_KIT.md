@@ -80,6 +80,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Quién elaboró, revisó y aprobó | `FlujoFirmas` | `shared/ui/FlujoFirmas.tsx` |
 | Firmar con acuerdo y código de un solo uso (opt-in: `sinCodigo` para tipos que no se firman, `children` + `listoExtra` para datos adicionales, `aviso` tras pedir el código) | `PanelFirma` | `shared/ui/PanelFirma.tsx` |
 | Vistas hermanas | `Pestanas` | `shared/ui/Pestanas.tsx` |
+| Muchas vistas en poco ancho: una fila que se desliza y trae la activa a la vista | `Pestanas desplazable` | `shared/ui/Pestanas.tsx` |
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Un dato que se edita donde se lee (texto, número, fecha) | `CampoEnLinea` | `shared/ui/CampoEnLinea.tsx` |
 | Elegir de una lista y guardar al elegir | `SeleccionEnLinea` | `shared/ui/SeleccionEnLinea.tsx` |
@@ -103,10 +104,14 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |
 | Comparar segmentos | `BarrasClasificadas` | `shared/ui/reporte/BarrasClasificadas.tsx` |
 | Comparar en paneles estrechos, con barra debajo de etiqueta y cifra | `BarrasClasificadas compacta` | `shared/ui/reporte/BarrasClasificadas.tsx` |
+| Más barras de las que caben: pasar de página en vez de alargar la pantalla | `BarrasClasificadas porPagina` | `shared/ui/reporte/BarrasClasificadas.tsx` |
 | Brecha entre grupos | `Mancuerna` | `shared/ui/reporte/Mancuerna.tsx` |
 | Un tablero de cifras parametrizable | `CuadroDeMando` + `CifraDelCuadro` | `shared/ui/cuadro/CuadroDeMando.tsx` |
 | Armar el tablero (cifras, orden, meta) | `EditorCuadro` | `shared/ui/cuadro/EditorCuadro.tsx` |
 | Qué mirar primero, con evidencia | `HallazgoClave` | `shared/ui/reporte/HallazgoClave.tsx` |
+| Varios hallazgos como filas de un mismo panel | `HallazgoClave compacto` | `shared/ui/reporte/HallazgoClave.tsx` |
+| Cuatro cifras en dos filas en móvil | `IndicadorKpi compacto` | `shared/ui/IndicadorKpi.tsx` |
+| Filtros que en móvil no empujan el reporte | `BarraFiltros plegarEnMovil`, siempre con `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
 | La tabla que respalda una gráfica | `DatosDeGrafica` | `shared/ui/reporte/DatosDeGrafica.tsx` |
 | Escribir cifras y exportar CSV | `formatearCifra`, `descargarCsv` | `shared/ui/reporte/formato.ts` |
 | Una imagen de estado | `Illustration` + nombre del registro | `shared/ui/illustration/` |
