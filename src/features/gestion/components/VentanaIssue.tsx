@@ -13,20 +13,23 @@
 // que la persona escribió en el campo NO se pierde porque `CampoEnLinea` sigue
 // abierto mientras `alEditar` lance error.
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
-  crearComentarioGestion, editarIssueGestion, transicionarIssueGestion, type AmbitoGestion,
+  crearComentarioGestion, crearIssueGestion, editarIssueGestion, transicionarIssueGestion, type AmbitoGestion,
 } from "../api";
 import { esConflicto, MENSAJE_CONFLICTO, mensajeError } from "../errores";
 import { useActividadIssue } from "../hooks/useActividadIssue";
+import { useSubtareas, type CambioIssue } from "../hooks/useSubtareas";
 import type {
   ClienteGestion, DefinicionGestion, FichaIssueEditable, IssueGestion, MiembroGestion, ServicioGestion,
 } from "../types";
+import { ActividadIssuePanel } from "./ActividadIssuePanel";
 import { DetalleIssue } from "./DetalleIssue";
+import { SubtareasIssue } from "./SubtareasIssue";
 
 export interface ContextoVentanaIssue {
   espacioId: string;
@@ -37,6 +40,10 @@ export interface ContextoVentanaIssue {
   miembros: MiembroGestion[];
   servicios: ServicioGestion[];
   clientes: ClienteGestion[];
+  /** Último issue creado o editado: actualiza las subtareas ya cargadas. */
+  cambio: CambioIssue | null;
+  /** Se creó un issue desde esta ventana. */
+  alCreado: (issue: IssueGestion) => void;
   /** El servidor devolvió el issue actualizado. */
   alActualizar: (issue: IssueGestion) => void;
   /** Hubo un conflicto: hay que volver a pedir los issues. */
@@ -59,7 +66,16 @@ export function VentanaIssue({
 }) {
   const { espacioId, proyectoId, ambito, definicion, issues } = contexto;
   const { toast } = useToast();
-  const { actividad, cargando, error, recargar } = useActividadIssue(espacioId, proyectoId, ambito, issue?.id ?? null);
+  const actividad = useActividadIssue(espacioId, proyectoId, ambito, issue?.id ?? null);
+  const { recargar } = actividad;
+  const tiposHijo = definicion.tipos
+    .filter((t) => !t.archivado && t.es_subtarea
+      && definicion.jerarquia.some((r) => r.padre === issue?.tipo_codigo && r.hijo === t.codigo))
+    .map((t) => ({ valor: t.codigo, etiqueta: t.nombre }));
+  const esSubtarea = Boolean(definicion.tipos.find((t) => t.codigo === issue?.tipo_codigo)?.es_subtarea);
+  const subtareas = useSubtareas(
+    espacioId, proyectoId, ambito, issue && !esSubtarea ? issue.id : null, contexto.cambio);
+  const nombres = useMemo(() => new Map(contexto.miembros.map((m) => [m.usuario_id, m.nombre])), [contexto.miembros]);
 
   const aplicar = useCallback(async <T,>(operacion: () => Promise<T>): Promise<T> => {
     try {
@@ -98,29 +114,39 @@ export function VentanaIssue({
     recargar();
   }, [issue, aplicar, espacioId, proyectoId, ambito, recargar]);
 
-  const subtareas = issue ? issues.filter((i) => i.padre_issue_id === issue.id && i.estado_registro === "ACTIVO") : [];
   const padre = issue?.padre_issue_id ? (issues.find((i) => i.id === issue.padre_issue_id) ?? null) : null;
-  const admiteSubtareas = issue
-    ? definicion.jerarquia.some((r) => r.padre === issue.tipo_codigo)
-    : false;
+  const crearRapida = issue && tiposHijo.length > 0 ? async (datos: { titulo: string; descripcion: string; opcion: string }) => {
+    const creada = await aplicar(() => crearIssueGestion(espacioId, proyectoId, {
+      tipo_codigo: datos.opcion || tiposHijo[0].valor, titulo: datos.titulo, prioridad: "MEDIA",
+      padre_issue_id: issue.id, ...(datos.descripcion ? { descripcion: datos.descripcion } : {}),
+    }, ambito));
+    contexto.alCreado(creada);
+  } : undefined;
 
   const cuerpo = issue ? (
     <DetalleIssue
       issue={issue}
       padre={padre}
-      subtareas={subtareas}
+      esSubtarea={esSubtarea}
+      subtareas={esSubtarea ? null : (
+        <SubtareasIssue
+          key={issue.id}
+          subtareas={subtareas}
+          nombres={nombres}
+          tipos={tiposHijo}
+          alAbrir={contexto.alAbrirIssue}
+          alCrearRapida={crearRapida}
+          alCrearCompleta={tiposHijo.length > 0 ? () => contexto.alNuevaSubtarea(issue) : undefined}
+        />
+      )}
       definicion={definicion}
       miembros={contexto.miembros}
       servicios={contexto.servicios}
       clientes={contexto.clientes}
-      actividad={actividad}
-      cargandoActividad={cargando}
-      errorActividad={error}
+      actividad={<ActividadIssuePanel key={issue.id} datos={actividad} alComentar={alComentar} />}
       alEditar={alEditar}
       alTransicionar={alTransicionar}
-      alComentar={alComentar}
       alAbrirIssue={contexto.alAbrirIssue}
-      alNuevaSubtarea={admiteSubtareas ? () => contexto.alNuevaSubtarea(issue) : undefined}
       disposicion={disposicion}
     />
   ) : null;

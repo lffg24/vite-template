@@ -34,17 +34,4 @@ describe("TablaSubtareas", () => {
     fireEvent.click(screen.getAllByText("Visitar planta")[0]);
     expect(abrir).toHaveBeenCalledWith(HIJA);
   });
-
-  it("sin subtareas lo dice y ofrece crear la primera", () => {
-    const crear = vi.fn();
-    render(<TablaSubtareas subtareas={[]} nombres={new Map()} alAbrir={vi.fn()} alCrear={crear} />);
-    expect(screen.getByText(/todavía no tiene subtareas/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /nueva subtarea/i }));
-    expect(crear).toHaveBeenCalled();
-  });
-
-  it("si el tipo no admite subtareas no ofrece crear", () => {
-    render(<TablaSubtareas subtareas={[]} nombres={new Map()} alAbrir={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /nueva subtarea/i })).toBeNull();
-  });
 });
