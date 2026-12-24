@@ -25,6 +25,7 @@ import { useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { BarraProgreso } from "@/shared/ui/Progreso";
 import { Pill } from "@/shared/ui/Pill";
 import { GrupoAvatares } from "./AvatarPersona";
 import { IndicadorPrioridad } from "./IndicadorPrioridad";
@@ -66,12 +67,19 @@ export function TarjetaTarea<T>({
         "rounded-rel-card border border-rel-border bg-rel-surface p-3 text-left shadow-rel-soft",
         "transition-[translate,box-shadow,opacity] duration-enter ease-rel-out motion-reduce:transition-none",
         "hover:shadow-rel-card",
+        tarea.nivel === "principal" && "border-rel-primary/30",
+        tarea.nivel === "secundaria" && "ml-4 border-dashed bg-rel-surface-subtle shadow-none",
         arrastrando && "rotate-2 cursor-grabbing border-rel-primary/50 shadow-rel-floating",
         enVuelo && "pointer-events-none opacity-60",
         className
       )}
     >
-      <div className="flex items-center gap-2">
+      <div
+        className={cn(
+          "flex items-center gap-2",
+          tarea.nivel === "principal" && "-mx-3 -mt-3 rounded-t-rel-card bg-rel-accent-subtle px-3 py-2"
+        )}
+      >
         {tarea.icono ? <tarea.icono className="h-4 w-4 shrink-0 text-rel-primary" aria-hidden="true" /> : null}
         {tarea.clave ? (
           <span className="text-xs font-semibold tabular-nums text-rel-muted">{tarea.clave}</span>
@@ -120,6 +128,10 @@ export function TarjetaTarea<T>({
         ) : null}
       </div>
 
+      {tarea.pertenece ? (
+        <p className="mt-1 text-xs text-rel-muted">Subtarea de <span className="font-semibold tabular-nums">{tarea.pertenece}</span></p>
+      ) : null}
+
       {alAbrir ? (
         <button
           type="button"
@@ -142,6 +154,15 @@ export function TarjetaTarea<T>({
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {tarea.avance ? (
+        <div className="mt-3 space-y-1">
+          <p className="text-xs font-medium text-rel-muted">
+            {tarea.avance.hechas} de {tarea.avance.total} subtareas
+          </p>
+          <BarraProgreso valor={tarea.avance.hechas / tarea.avance.total} etiqueta="Avance de las subtareas" tamano="sm" />
+        </div>
       ) : null}
 
       <div className="mt-3 flex items-center gap-3 text-xs text-rel-muted">

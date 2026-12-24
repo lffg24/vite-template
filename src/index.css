@@ -936,7 +936,9 @@
   /* El control tiene alto fijo: un valor largo en una caja angosta se recorta,
      no se parte en dos líneas que se salen del borde. */
   .desplegable-casa select {
-    overflow: hidden;
+    /* Hasta el contenido y no hasta el borde: si no, el texto pisa la flecha. */
+    overflow: clip;
+    overflow-clip-margin: content-box;
     white-space: nowrap;
   }
   .desplegable-casa select::picker(select) {

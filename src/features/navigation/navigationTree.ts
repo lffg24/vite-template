@@ -41,6 +41,7 @@ const groups: NavigationGroup[] = [
     { label: "Enlaces de grupo", to: "/capacitaciones/enlaces", icon: Link2 },
     { label: "Constancias", to: "/capacitaciones/constancias", icon: FileBadge },
     { label: "Matriz", to: "/capacitaciones/matriz", icon: Grid3x3 },
+    { label: "Reportes", to: "/capacitaciones/reportes", icon: BarChart3 },
     { label: "Estado del módulo", to: "/capacitaciones/estado", icon: ShieldCheck },
   ] },
   { label: "Evaluaciones", icon: ClipboardCheck, landing: "/evaluaciones", children: [

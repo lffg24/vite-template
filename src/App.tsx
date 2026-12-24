@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/toaster";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import { LEGACY_APP_ROUTES } from "@/lib/accessRoutes";
 import { EffectiveAccessRedirect } from "@/features/navigation/EffectiveAccessRedirect";
+import { ErrorDeRuta } from "@/features/navigation/ErrorDeRuta";
 
 const Login = lazy(() => import("@/pages/Login"));
 const SolicitarRecuperacionClave = lazy(() => import("@/pages/SolicitarRecuperacionClave"));
@@ -95,6 +96,7 @@ const CapacitacionesEnlacesPage = lazy(() => import("@/pages/capacitaciones/Capa
 const CapacitacionesEstadoPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesEstadoPage"));
 const CapacitacionesConstanciasPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesConstanciasPage"));
 const CapacitacionesMatrizPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesMatrizPage"));
+const CapacitacionesReportesPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesReportesPage"));
 const CapacitacionesParticipantesPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesParticipantesPage"));
 const CapacitacionesInvitacionesPage = lazy(() => import("@/pages/capacitaciones/CapacitacionesInvitacionesPage"));
 const EvaluacionesPage = lazy(() => import("@/pages/evaluaciones/EvaluacionesPage"));
@@ -163,7 +165,7 @@ function Raiz() {
 
 const enrutador = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<Raiz />}>
+    <Route element={<Raiz />} errorElement={<ErrorDeRuta />}>
           {/* Públicas */}
           {import.meta.env.DEV || import.meta.env.VITE_UI_KIT === "1" ? (
             <Route path="/ui-kit" element={<CatalogoUiKitPage />} />
@@ -353,6 +355,7 @@ const enrutador = createBrowserRouter(
               <Route path="enlaces" element={<SeleccionDeAsignacion destino="enlaces" />} />
               <Route path="constancias" element={<CapacitacionesConstanciasPage />} />
               <Route path="matriz" element={<CapacitacionesMatrizPage />} />
+              <Route path="reportes" element={<CapacitacionesReportesPage />} />
               <Route path="estado" element={<CapacitacionesEstadoPage />} />
             </Route>
 
