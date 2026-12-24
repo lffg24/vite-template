@@ -44,6 +44,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una carga masiva desde Excel/CSV (formato, columnas, subida y vista previa) | `DialogoCargaMasiva` | `shared/ui/DialogoCargaMasiva.tsx` |
 | Agrupar los campos de un panel ancho por asunto, en dos columnas | `GrupoDeCampos` | `shared/ui/GrupoDeCampos.tsx` |
 | Elegir entre pocas / varias | `OpcionesExcluyentes` / `OpcionesMultiples` | `shared/ui/Opciones*.tsx` |
+| Responder con 2–4 opciones cortas (Cumple / No cumple) | `OpcionesSegmentadas` | `shared/ui/OpcionesSegmentadas.tsx` |
 | Elegir entre muchas, con búsqueda (opt-in: «Registrar nuevo» al inicio) | `Seleccion` | `shared/ui/Seleccion.tsx` |
 | Buscar opciones paginadas en servidor | `Seleccion` con `alBuscar` + `longitudMaximaBusqueda`; `etiquetaSeleccionada` conserva el valor fuera de la página | `shared/ui/Seleccion.tsx` |
 | Elegir VARIOS de una lista larga, como fichas | `SeleccionVarios` | `shared/ui/SeleccionVarios.tsx` |

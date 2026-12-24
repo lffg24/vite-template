@@ -192,7 +192,7 @@ export function Pestanas<T extends string>({
           aspecto === "subrayado"
             ? "flex-col gap-1 border-b border-border/80 sm:flex-row sm:flex-wrap"
             : "flex-wrap gap-2",
-          desplazable && "flex-row flex-nowrap overflow-x-auto sm:flex-nowrap [&>button]:shrink-0",
+          desplazable && "flex-row flex-nowrap overflow-x-auto overflow-y-hidden sm:flex-nowrap [&>button]:shrink-0",
           claseLista
         )}
       >

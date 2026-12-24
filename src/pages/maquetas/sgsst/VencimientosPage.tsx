@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
+import { formatearDia } from "@/shared/formato/fecha";
 import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
 import { FiltroChips } from "@/shared/ui/FiltroChips";
@@ -37,7 +38,7 @@ export default function VencimientosPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader antetitulo="Seguimiento" titulo="Vencimientos" descripcion="Lo que venció y lo que viene, reunido de cada módulo. Nada se copia: se consulta en vivo." />
+      <PageHeader antetitulo="Seguimiento" titulo="Vencimientos" illustration="agenda" ambiente="esquina" descripcion="Lo que venció y lo que viene, reunido de cada módulo. Nada se copia: se consulta en vivo." />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <IndicadorKpi etiqueta="Vencidos" valor={vencidos} contexto="Requieren acción hoy" icono={AlertTriangle} tono="atencion" />
@@ -53,6 +54,8 @@ export default function VencimientosPage() {
           <TablaDatos<Item>
             etiquetaTabla="Vencimientos"
             etiquetaElemento="vencimientos"
+            vacio="No hay vencimientos en este filtro"
+            escenaVacio="agenda"
             filas={filas}
             claveFila={(i) => i.id}
             alActivarFila={(i) => aviso(`Abrir ${i.ruta}`)}
@@ -62,8 +65,8 @@ export default function VencimientosPage() {
             }
             columnas={[
               { clave: "que", titulo: "Qué vence", movil: "titular", celda: (i) => <><span className="font-semibold">{i.que}</span><span className="block text-xs text-rel-muted">{i.fuente}</span></> },
-              { clave: "quien", titulo: "Responsable o persona", celda: (i) => i.quien },
-              { clave: "fecha", titulo: "Fecha", celda: (i) => i.fecha },
+              { clave: "quien", titulo: "A cargo", celda: (i) => i.quien },
+              { clave: "fecha", titulo: "Fecha", celda: (i) => <span className="whitespace-nowrap">{formatearDia(i.fecha)}</span> },
               { clave: "estado", titulo: "Estado", celda: (i) => <Pill tono={i.estado === "vencido" ? "peligro" : "atencion"}>{i.estado === "vencido" ? "Vencido" : "Por vencer"}</Pill> },
             ]}
           />

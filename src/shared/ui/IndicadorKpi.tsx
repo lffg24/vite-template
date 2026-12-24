@@ -53,11 +53,14 @@ export function IndicadorKpi({
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-4 rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs",
-        compacto ? "items-start sm:items-center" : "sm:p-5",
+        "@container min-w-0 rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs",
+        !compacto && "sm:p-5",
         className
       )}
     >
+      {/* Se mide la TARJETA, no la pantalla: en una columna estrecha el icono va
+          encima y la cifra conserva todo el ancho. */}
+      <div className={cn("flex min-w-0 flex-col items-start gap-2 @[15rem]:flex-row @[15rem]:gap-4", compacto ? "@[15rem]:items-start sm:@[15rem]:items-center" : "@[15rem]:items-center")}>
       {visual ?? (icono ? (
         compacto ? (
           <span className="hidden shrink-0 sm:block"><AzulejoIcono icono={icono} tono={tono} /></span>
@@ -91,6 +94,7 @@ export function IndicadorKpi({
             {accion.etiqueta}
           </button>
         ) : null}
+      </div>
       </div>
     </div>
   );

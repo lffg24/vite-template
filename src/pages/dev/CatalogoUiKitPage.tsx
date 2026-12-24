@@ -92,6 +92,8 @@ import { DialogoCargaMasiva } from "@/shared/ui/DialogoCargaMasiva";
 import { GrupoDeCampos } from "@/shared/ui/GrupoDeCampos";
 import { NumeroQueCuenta } from "@/shared/ui/NumeroQueCuenta";
 import { OpcionesExcluyentes } from "@/shared/ui/OpcionesExcluyentes";
+import { OpcionesSegmentadas } from "@/shared/ui/OpcionesSegmentadas";
+import { formatearDia } from "@/shared/formato/fecha";
 import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
@@ -754,6 +756,21 @@ export default function CatalogoUiKitPage() {
                 <div className="rounded-rel-control border border-rel-border px-3 py-2 text-sm">Responsable</div>
                 <div className="rounded-rel-control border border-rel-border px-3 py-2 text-sm">Recursos</div>
               </GrupoDeCampos>
+            </Pieza>
+            <Pieza
+              nombre="OpcionesSegmentadas"
+              archivo="shared/ui/OpcionesSegmentadas.tsx"
+              cuando="Responder eligiendo una de 2 a 4 opciones cortas en listas de chequeo y formularios. Ocupa el ancho en columnas iguales."
+            >
+              <OpcionesSegmentadas
+                leyenda={`Las salidas están despejadas (revisión del ${formatearDia("2026-12-18")})`}
+                valor={unica}
+                alCambiar={setUnica}
+                opciones={[
+                  { valor: "a", etiqueta: "Cumple", tono: "exito" },
+                  { valor: "b", etiqueta: "No cumple", tono: "peligro" },
+                ]}
+              />
             </Pieza>
             <Pieza
               nombre="OpcionesExcluyentes · OpcionesMultiples"

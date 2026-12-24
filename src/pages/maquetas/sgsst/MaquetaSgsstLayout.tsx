@@ -15,6 +15,7 @@ import {
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import type { NavigationEntry } from "@/features/navigation/navigationTree";
 import { Pill } from "@/shared/ui/Pill";
+import { Ambiente } from "@/shared/ui/ambiente";
 import { ESTANDARES } from "./estandares";
 import { rutaEstandar } from "./modelo";
 
@@ -64,7 +65,8 @@ export default function MaquetaSgsstLayout() {
         footerLink=""
         footerLinkLabel=""
       />
-      <main className="min-w-0 flex-1 p-3 sm:p-6">
+      <main className="relative isolate min-w-0 flex-1 p-3 sm:p-6">
+        <Ambiente composicion="puntos" intensidad="sutil" />
         <div className="mx-auto max-w-7xl space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Pill tono="atencion">Maqueta · datos de ejemplo, nada se guarda</Pill>

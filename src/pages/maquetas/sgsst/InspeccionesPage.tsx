@@ -1,13 +1,14 @@
 // Maqueta del motor de inspecciones (core): lista, ejecución en el celular y plantillas.
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, ClipboardList, Plus } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, ClipboardList, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { formatearDia } from "@/shared/formato/fecha";
 import { Aviso } from "@/shared/ui/Aviso";
 import { Caja } from "@/shared/ui/Caja";
-import { FiltroChips } from "@/shared/ui/FiltroChips";
 import { IndicadorKpi } from "@/shared/ui/IndicadorKpi";
+import { OpcionesSegmentadas } from "@/shared/ui/OpcionesSegmentadas";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
 import { Pestanas } from "@/shared/ui/Pestanas";
@@ -58,6 +59,8 @@ export default function InspeccionesPage() {
       <PageHeader
         antetitulo="Operación"
         titulo="Inspecciones"
+        illustration="sgsstCheck"
+        ambiente="esquina"
         descripcion="Listas de chequeo por lugar. Cada «No cumple» queda como hallazgo y puede abrir un caso."
         accion={
           <Button type="button" variant="rel" onClick={() => setEjecutando(true)}>
@@ -86,12 +89,14 @@ export default function InspeccionesPage() {
         <TablaDatos<Inspeccion>
           etiquetaTabla="Inspecciones"
           etiquetaElemento="inspecciones"
+          vacio="Todavía no hay inspecciones"
+          escenaVacio="sgsstCheck"
           filas={INSPECCIONES}
           claveFila={(i) => i.id}
           alActivarFila={() => setEjecutando(true)}
           columnas={[
             { clave: "plantilla", titulo: "Inspección", movil: "titular", celda: (i) => <><span className="font-semibold">{i.plantilla}</span><span className="block text-xs text-rel-muted">{i.lugar}</span></> },
-            { clave: "fecha", titulo: "Fecha", celda: (i) => i.fecha },
+            { clave: "fecha", titulo: "Fecha", celda: (i) => <span className="whitespace-nowrap">{formatearDia(i.fecha)}</span> },
             { clave: "cumplimiento", titulo: "Cumplimiento", celda: (i) => (i.cumplimiento === null ? "Sin dato" : `${i.cumplimiento} %`) },
             { clave: "hallazgos", titulo: "Hallazgos", alineacion: "derecha", celda: (i) => i.hallazgos },
             { clave: "estado", titulo: "Estado", celda: (i) => <Pill tono={i.estado === "Validada" ? "exito" : i.estado === "Enviada" ? "info" : "neutro"}>{i.estado}</Pill> },
@@ -101,6 +106,8 @@ export default function InspeccionesPage() {
         <TablaDatos<Plantilla>
           etiquetaTabla="Plantillas"
           etiquetaElemento="plantillas"
+          vacio="Todavía no hay plantillas"
+          escenaVacio="checklist"
           filas={PLANTILLAS}
           claveFila={(p) => p.id}
           columnas={[
@@ -131,13 +138,11 @@ export default function InspeccionesPage() {
           <p className="text-sm text-rel-muted">Cumplimiento hasta ahora: <strong>{base === 0 ? "sin dato" : `${Math.round((cumplidas / base) * 100)} %`}</strong> («No aplica» no cuenta)</p>
           {PREGUNTAS.map((texto, i) => (
             <Caja key={texto} aire="ajustado">
-              <p className="font-semibold">{i + 1}. {texto}</p>
-              <FiltroChips<Respuesta>
-                etiqueta={`Respuesta a la pregunta ${i + 1}`}
-                className="mt-2"
+              <OpcionesSegmentadas<Respuesta>
+                leyenda={`${i + 1}. ${texto}`}
                 valor={respuestas[i]}
                 alCambiar={(v) => setRespuestas((r) => r.map((x, j) => (j === i ? v : x)))}
-                opciones={[{ valor: "cumple", etiqueta: "Cumple" }, { valor: "no", etiqueta: "No cumple" }, { valor: "na", etiqueta: "No aplica" }]}
+                opciones={[{ valor: "cumple", etiqueta: "Cumple", tono: "exito", icono: Check }, { valor: "no", etiqueta: "No cumple", tono: "peligro", icono: X }, { valor: "na", etiqueta: "No aplica", tono: "neutro", icono: Minus }]}
               />
               {respuestas[i] === "no" ? (
                 <div className="mt-3 space-y-2">
