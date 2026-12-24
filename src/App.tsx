@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/toaster";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import { LEGACY_APP_ROUTES } from "@/lib/accessRoutes";
 import { EffectiveAccessRedirect } from "@/features/navigation/EffectiveAccessRedirect";
+import { ErrorDeRuta } from "@/features/navigation/ErrorDeRuta";
 
 const Login = lazy(() => import("@/pages/Login"));
 const SolicitarRecuperacionClave = lazy(() => import("@/pages/SolicitarRecuperacionClave"));
@@ -164,7 +165,7 @@ function Raiz() {
 
 const enrutador = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<Raiz />}>
+    <Route element={<Raiz />} errorElement={<ErrorDeRuta />}>
           {/* Públicas */}
           {import.meta.env.DEV || import.meta.env.VITE_UI_KIT === "1" ? (
             <Route path="/ui-kit" element={<CatalogoUiKitPage />} />
