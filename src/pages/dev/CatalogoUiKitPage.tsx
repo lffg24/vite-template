@@ -101,6 +101,9 @@ import type { JSONContent } from "@tiptap/react";
 import { CampoEnLinea } from "@/shared/ui/CampoEnLinea";
 import { SeleccionEnLinea } from "@/shared/ui/SeleccionEnLinea";
 import { EtiquetasEnLinea } from "@/shared/ui/EtiquetasEnLinea";
+import { AsistenteImportacion } from "@/shared/ui/AsistenteImportacion";
+import { CreacionRapida } from "@/shared/ui/CreacionRapida";
+import { MenuOpciones } from "@/shared/ui/MenuOpciones";
 import { TextoEnriquecidoEnLinea } from "@/shared/ui/TextoEnriquecidoEnLinea";
 import { VistaEnlace } from "@/shared/ui/VistaEnlace";
 import { Pill, type TonoPill } from "@/shared/ui/Pill";
@@ -316,6 +319,33 @@ const DURACIONES = ["duration-press", "duration-exit", "duration-enter", "durati
 // ---------------------------------------------------------------------------
 // La página
 // ---------------------------------------------------------------------------
+
+function EjemploImportacion() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="relOutline" onClick={() => setAbierto(true)}>Abrir asistente de ejemplo</Button>
+      <AsistenteImportacion
+        abierto={abierto}
+        alCerrar={() => setAbierto(false)}
+        titulo="Importar registros"
+        plantilla={{ nombre: "plantilla.csv", filas: [["Resumen", "Prioridad"]] }}
+        alImportar={() => undefined}
+        analizar={async () => ({
+          columnas: ["Resumen", "Prioridad", "Notas internas"],
+          muestra: [["Actualizar matriz", "Alta", "no va"]],
+          total: 2,
+          destinos: [{ clave: "titulo", etiqueta: "Resumen", requerido: true }, { clave: "prioridad", etiqueta: "Prioridad", requerido: false }],
+          mapeo_sugerido: ["titulo", "prioridad", null],
+        })}
+        importar={async () => ({
+          total: 2, correctas: 1, con_error: 1, importado: false, creadas: [],
+          errores: [{ fila: 3, titulo: "Visita de campo", mensajes: ["Prioridad «Urgente»: usa Baja, Media, Alta o Crítica."] }],
+        })}
+      />
+    </>
+  );
+}
 
 function EjemploEdicionEnLinea() {
   const [resumen, setResumen] = useState("Revisar la matriz de peligros");
@@ -1029,6 +1059,27 @@ export default function CatalogoUiKitPage() {
               <p className="text-sm text-rel-muted">Se muestra en el ejemplo de edición en línea, la descripción.</p>
             </Pieza>
             <Pieza
+              nombre="AsistenteImportacion"
+              archivo="shared/ui/AsistenteImportacion.tsx"
+              cuando="Cargar muchos registros desde CSV: relacionar columnas, ver los errores por fila antes de guardar y descargarlos. Todo o nada."
+            >
+              <EjemploImportacion />
+            </Pieza>
+            <Pieza
+              nombre="CreacionRapida"
+              archivo="shared/ui/CreacionRapida.tsx"
+              cuando="Crear varias cosas seguidas escribiendo el nombre y pulsando Enter, sin abrir un formulario."
+            >
+              <CreacionRapida etiqueta="subtarea" alCrear={async () => undefined} alCerrar={() => undefined} />
+            </Pieza>
+            <Pieza
+              nombre="MenuOpciones"
+              archivo="shared/ui/MenuOpciones.tsx"
+              cuando="El «⋯» de un bloque: filtros que se marcan y acciones sueltas, sin sumar botones a la cabecera."
+            >
+              <MenuOpciones etiqueta="Opciones de ejemplo" filtros={[{ id: "a", texto: "Ocultar finalizadas", marcado: false, alCambiar: () => undefined }]} />
+            </Pieza>
+            <Pieza
               nombre="VistaEnlace"
               archivo="shared/ui/VistaEnlace.tsx"
               cuando="Una URL como lo que es (carpeta, hoja, documento) con «Abrir» y vista previa de Google bajo demanda."
@@ -1295,7 +1346,12 @@ export default function CatalogoUiKitPage() {
               />
               <div className="mt-5 max-w-sm">
                 <BarrasClasificadas compacta etiqueta="Temas en panel estrecho" dominio={[0, 100]} formatear={v => `${v} %`}
-                  filas={[{ clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" }]}
+                  porPagina={2} etiquetaElemento="temas"
+                  filas={[
+                    { clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" },
+                    { clave: "aseo", nombre: "Aseo", valor: 35, detalle: "7 de 20 comentarios" },
+                    { clave: "demora", nombre: "Demoras", valor: 20, detalle: "4 de 20 comentarios" },
+                  ]}
                 />
               </div>
             </Pieza>
@@ -1322,6 +1378,9 @@ export default function CatalogoUiKitPage() {
             >
               <HallazgoClave icono={ShieldCheck} titulo="Limpieza es donde más se separan los grupos" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
                 Promotores 4,42 frente a detractores 1,60. Es una asociación, no prueba de causa.
+              </HallazgoClave>
+              <HallazgoClave compacto icono={ShieldCheck} titulo="El mismo hallazgo, como fila de un panel" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
+                Varios caben en una lista sin una caja por cada uno.
               </HallazgoClave>
               <DatosDeGrafica>
                 <p className="text-sm text-rel-muted">Aquí va un `TablaDatos` con `pieSoloSiExcede`.</p>

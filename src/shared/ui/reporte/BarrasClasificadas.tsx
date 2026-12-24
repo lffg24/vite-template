@@ -10,7 +10,9 @@
 // No ordena ni calcula.
 
 import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 
+import { StandardPagination } from "@/components/common/StandardPagination";
 import { cn } from "@/lib/utils";
 
 import { posicion, RELLENO_TONO, type TonoDato } from "./formato";
@@ -35,6 +37,8 @@ export function BarrasClasificadas({
   alElegir,
   textoAccion = "Ver solo este",
   compacta = false,
+  porPagina,
+  etiquetaElemento = "elementos",
 }: {
   etiqueta: string;
   filas: FilaClasificada[];
@@ -44,11 +48,19 @@ export function BarrasClasificadas({
   textoAccion?: string;
   /** Etiqueta y cifra arriba, barra debajo: conserva espacio en paneles estrechos. */
   compacta?: boolean;
+  /** Cuántas barras a la vez. Si hay más, se pasa de página en vez de alargar la pantalla. */
+  porPagina?: number;
+  /** Qué se está paginando: «cursos», «preguntas»… */
+  etiquetaElemento?: string;
 }) {
+  const [pedida, setPedida] = useState(1);
+  // Se recorta contra el total: otro filtro puede dejar menos páginas que antes.
+  const pagina = porPagina ? Math.min(pedida, Math.max(1, Math.ceil(filas.length / porPagina))) : 1;
+  const visibles = porPagina ? filas.slice((pagina - 1) * porPagina, pagina * porPagina) : filas;
   const origen = posicion(Math.max(0, dominio[0]), dominio);
-  return (
+  const lista = (
     <ul aria-label={etiqueta} className="divide-y divide-rel-border">
-      {filas.map((fila) => {
+      {visibles.map((fila) => {
         const hasta = fila.valor === null ? origen : posicion(fila.valor, dominio);
         const cuerpo = (
           <>
@@ -88,5 +100,12 @@ export function BarrasClasificadas({
         );
       })}
     </ul>
+  );
+  if (!porPagina || filas.length <= porPagina) return lista;
+  return (
+    <div className="min-w-0">
+      {lista}
+      <StandardPagination page={pagina} pageSize={porPagina} total={filas.length} itemLabel={etiquetaElemento} onPageChange={setPedida} />
+    </div>
   );
 }

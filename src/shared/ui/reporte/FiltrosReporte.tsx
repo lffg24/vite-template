@@ -14,6 +14,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Caja } from "../Caja";
 import { PanelLateral } from "../PanelLateral";
@@ -23,14 +24,48 @@ export function BarraFiltros({
   avanzados,
   activosAvanzados = 0,
   descripcionAvanzados,
+  plegarEnMovil = false,
 }: {
   /** Los filtros principales. Tres como mucho. */
   children: ReactNode;
   avanzados?: ReactNode;
   activosAvanzados?: number;
   descripcionAvanzados?: string;
+  /**
+   * En móvil deja solo el botón «Filtros» y lleva todos los campos al panel. Exige
+   * `FiltrosActivos` al lado: con los campos guardados, las fichas son lo que dice
+   * qué está recortando las cifras.
+   */
+  plegarEnMovil?: boolean;
 }) {
   const [abierto, setAbierto] = useState(false);
+  const plegada = useIsMobile() && plegarEnMovil;
+  if (plegada) {
+    return (
+      <div role="search" aria-label="Filtros del reporte">
+        <Button type="button" variant="relOutline" className="min-h-11 w-full" onClick={() => setAbierto(true)}>
+          <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
+          Filtros
+        </Button>
+        <PanelLateral
+          abierto={abierto}
+          alCerrar={() => setAbierto(false)}
+          titulo="Filtros"
+          descripcion={descripcionAvanzados}
+          acciones={
+            <Button type="button" variant="rel" onClick={() => setAbierto(false)}>
+              Ver resultados
+            </Button>
+          }
+        >
+          <div className="grid gap-4">
+            {children}
+            {avanzados}
+          </div>
+        </PanelLateral>
+      </div>
+    );
+  }
   return (
     <Caja papel="caja" como="section">
       <div

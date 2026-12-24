@@ -199,10 +199,12 @@ test("Gestión abre un proyecto y crea un issue en móvil y escritorio", async (
     await expect(page.getByText(`Seguimiento ${width}`)).toBeVisible();
     await page.getByRole("button", { name: `Seguimiento ${width}`, exact: true }).click();
     await expect(page.getByRole("heading", { name: "Actividad", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Historial" }).click();
     await expect(page.getByText("creó el issue.")).toBeVisible();
+    await page.getByRole("tab", { name: "Comentarios" }).click();
     await page.getByLabel("Agregar comentario").fill(`Nota de QA ${width}`);
     await page.getByRole("button", { name: "Comentar" }).click();
-    await expect(page.getByText(`comentó: “Nota de QA ${width}”`)).toBeVisible();
+    await expect(page.getByText(`Nota de QA ${width}`, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Seguimiento ${width} — editar Resumen`, exact: true }).click();
     await page.getByLabel("Resumen").fill(`Seguimiento actualizado ${width}`);
     const peticion = page.waitForRequest(request => request.method() === "PATCH" && request.url().includes("/issues/"));

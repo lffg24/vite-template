@@ -149,7 +149,7 @@ test("Gestión personal crea espacio, abre proyecto, crea issue, transiciona y c
   await expect(page.getByRole("heading", { name: "Actividad", exact: true })).toBeVisible();
   await page.getByLabel("Agregar comentario").fill("Avance personal registrado");
   await page.getByRole("button", { name: "Comentar" }).click();
-  await expect(page.getByText("comentó: “Avance personal registrado”")).toBeVisible();
+  await expect(page.getByText("Avance personal registrado", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).click();
 
   await page.getByRole("button", { name: "Preparar seguimiento personal", exact: true }).click();
@@ -163,7 +163,8 @@ test("Gestión personal crea espacio, abre proyecto, crea issue, transiciona y c
   await page.reload();
 
   await page.getByRole("button", { name: "Seguimiento personal actualizado", exact: true }).click();
-  await page.getByRole("button", { name: "Nueva subtarea" }).click();
+  await page.getByRole("button", { name: "Opciones de subtareas" }).click();
+  await page.getByRole("button", { name: "Crear con todos los campos" }).click();
   await expect(page.getByRole("heading", { name: "Nueva subtarea", exact: true })).toBeVisible();
   await expect(page.getByLabel("Tipo de issue")).toHaveValue("SUBTAREA");
   await expect(page.getByLabel("Issue padre")).toHaveValue("issue-1");

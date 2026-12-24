@@ -89,6 +89,7 @@ export function Pestanas<T extends string>({
   aspecto = "subrayado",
   className,
   claseLista,
+  desplazable = false,
   children,
 }: {
   /** Qué distingue a este grupo de otro de la misma pantalla. */
@@ -99,6 +100,11 @@ export function Pestanas<T extends string>({
   aspecto?: Aspecto;
   className?: string;
   claseLista?: string;
+  /**
+   * Una sola fila que se desliza de lado cuando no cabe, en vez de partirse en
+   * varias y empujar el contenido. La pestaña activa se trae siempre a la vista.
+   */
+  desplazable?: boolean;
   /** El contenido de la vista elegida. Lo decide quien llama, con `valor`. */
   children: ReactNode;
 }) {
@@ -151,6 +157,14 @@ export function Pestanas<T extends string>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aspecto, valor]);
 
+  useLayoutEffect(() => {
+    const caja = lista.current;
+    const el = botones.current.get(valor);
+    if (!desplazable || !caja || !el) return;
+    // Se mueve la lista y no la página: `scrollIntoView` arrastraría también el alto.
+    caja.scrollLeft = el.offsetLeft - (caja.clientWidth - el.offsetWidth) / 2;
+  }, [desplazable, valor]);
+
   const mover = (desde: number, salto: number | "inicio" | "fin") => {
     const ultima = pestanas.length - 1;
     const destino =
@@ -178,6 +192,7 @@ export function Pestanas<T extends string>({
           aspecto === "subrayado"
             ? "flex-col gap-1 border-b border-border/80 sm:flex-row sm:flex-wrap"
             : "flex-wrap gap-2",
+          desplazable && "flex-row flex-nowrap overflow-x-auto sm:flex-nowrap [&>button]:shrink-0",
           claseLista
         )}
       >

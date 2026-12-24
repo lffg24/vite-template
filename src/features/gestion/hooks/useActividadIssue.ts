@@ -2,9 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 
 import { listarComentariosGestion, listarHistorialGestion, type AmbitoGestion } from "../api";
 import { mensajeError } from "../errores";
-import type { ActividadIssue } from "../components/DetalleIssue";
+import type { ComentarioGestion, EventoGestion } from "../types";
+
+export interface ActividadIssue {
+  id: string;
+  autor: string;
+  texto: string;
+  cuando: string;
+}
+
+export type VistaActividad = "comentarios" | "historial";
 
 const CUANDO = { dateStyle: "medium", timeStyle: "short" } as const;
+const fecha = (iso: string) => new Date(iso).toLocaleString("es-CO", CUANDO);
 
 const ACCION: Record<string, string> = {
   CREADO: "creó el issue.",
@@ -15,53 +25,80 @@ const ACCION: Record<string, string> = {
   EDITADO: "actualizó la ficha del issue.",
 };
 
+const deComentario = (c: ComentarioGestion): ActividadIssue => ({
+  id: `comentario-${c.id}`, autor: c.nombre ?? `Usuario ${c.autor_id}`, texto: c.contenido, cuando: fecha(c.creado_en),
+});
+
+function deEvento(h: EventoGestion): ActividadIssue {
+  const detalle = h.nuevo?.estado ?? h.nuevo?.prioridad ?? h.nuevo?.valor;
+  const texto = h.tipo === "TRANSICION" ? `cambió el estado a ${String(detalle ?? "otro estado")}.`
+    : h.tipo === "PRIORIDAD" ? `cambió la prioridad a ${String(detalle ?? "otra prioridad")}.`
+      : (ACCION[h.tipo] ?? "actualizó el issue.");
+  return { id: `evento-${h.id}`, autor: h.nombre ?? `Usuario ${h.actor_id}`, texto, cuando: fecha(h.creado_en) };
+}
+
 /**
- * Comentarios y cambios de UN issue, del más reciente al más antiguo.
- * Cada ventana abierta tiene el suyo: un modal y un panel lateral pueden estar
- * a la vez, cada uno con la actividad de su issue.
+ * La actividad de UN issue, del más reciente al más antiguo y por tandas. Solo
+ * se pide la vista que se está mirando: el historial no se carga si no se abre.
+ * Cada ventana abierta tiene la suya.
  */
 export function useActividadIssue(
   espacioId: string, proyectoId: string, ambito: AmbitoGestion, issueId: string | null,
 ) {
+  const [vista, setVista] = useState<VistaActividad>("comentarios");
   const [actividad, setActividad] = useState<ActividadIssue[]>([]);
+  const [siguiente, setSiguiente] = useState<number | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
-  useEffect(() => {
-    if (!issueId) { setActividad([]); return; }
-    const controller = new AbortController();
+  const pedir = useCallback(async (desde: number, signal?: AbortSignal) => {
+    if (!issueId) return;
     setCargando(true);
     setError(null);
-    Promise.all([
-      listarComentariosGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
-      listarHistorialGestion(espacioId, proyectoId, issueId, controller.signal, ambito),
-    ]).then(([comentarios, historial]) => {
-      if (controller.signal.aborted) return;
-      const eventos = [
-        ...comentarios.items.map((c) => ({
-          id: `comentario-${c.id}`, autor: c.nombre ?? `Usuario ${c.autor_id}`,
-          texto: `comentó: “${c.contenido}”`, creado: c.creado_en,
-        })),
-        ...historial.items.filter((h) => !["COMENTARIO_CREADO", "COMENTARIO_EDITADO"].includes(h.tipo)).map((h) => {
-          const detalle = h.nuevo?.estado ?? h.nuevo?.prioridad ?? h.nuevo?.valor;
-          const texto = h.tipo === "TRANSICION" ? `cambió el estado a ${String(detalle ?? "otro estado")}.`
-            : h.tipo === "PRIORIDAD" ? `cambió la prioridad a ${String(detalle ?? "otra prioridad")}.`
-              : (ACCION[h.tipo] ?? "actualizó el issue.");
-          return { id: `evento-${h.id}`, autor: h.nombre ?? `Usuario ${h.actor_id}`, texto, creado: h.creado_en };
-        }),
-      ].sort((a, b) => Date.parse(b.creado) - Date.parse(a.creado));
-      setActividad(eventos.map((e) => ({
-        id: e.id, autor: e.autor, texto: e.texto, cuando: new Date(e.creado).toLocaleString("es-CO", CUANDO),
-      })));
-    }).catch((e: unknown) => {
-      if (!controller.signal.aborted) setError(mensajeError(e));
-    }).finally(() => {
-      if (!controller.signal.aborted) setCargando(false);
-    });
-    return () => controller.abort();
-  }, [espacioId, proyectoId, ambito, issueId, version]);
+    try {
+      let nuevos: ActividadIssue[];
+      let proximo: number | null;
+      if (vista === "comentarios") {
+        const pagina = await listarComentariosGestion(espacioId, proyectoId, issueId, signal, ambito, desde);
+        nuevos = pagina.items.map(deComentario);
+        proximo = pagina.siguiente;
+      } else {
+        const pagina = await listarHistorialGestion(espacioId, proyectoId, issueId, signal, ambito, desde);
+        // Los comentarios ya tienen su pestaña.
+        nuevos = pagina.items.filter((h) => !["COMENTARIO_CREADO", "COMENTARIO_EDITADO"].includes(h.tipo)).map(deEvento);
+        proximo = pagina.siguiente;
+      }
+      if (signal?.aborted) return;
+      setActividad((actual) => {
+        if (desde === 0) return nuevos;
+        const vistos = new Set(actual.map((a) => a.id));
+        return [...actual, ...nuevos.filter((a) => !vistos.has(a.id))];
+      });
+      setSiguiente(proximo);
+    } catch (e) {
+      if (!signal?.aborted) setError(mensajeError(e));
+    } finally {
+      if (!signal?.aborted) setCargando(false);
+    }
+  }, [espacioId, proyectoId, ambito, issueId, vista]);
 
-  const recargar = useCallback(() => setVersion((v) => v + 1), []);
-  return { actividad, cargando, error, recargar };
+  useEffect(() => {
+    const controller = new AbortController();
+    setActividad([]);
+    setSiguiente(null);
+    void pedir(0, controller.signal);
+    return () => controller.abort();
+  }, [pedir, version]);
+
+  return {
+    vista,
+    cambiarVista: setVista,
+    actividad,
+    cargando,
+    error,
+    hayMas: siguiente !== null,
+    cargarMas: () => { if (siguiente !== null && !cargando) void pedir(siguiente); },
+    recargar: useCallback(() => setVersion((v) => v + 1), []),
+  };
 }

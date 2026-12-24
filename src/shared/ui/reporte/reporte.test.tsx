@@ -19,6 +19,41 @@ import {
 
 const cifra = (v: number) => formatearCifra(v);
 
+it("con `porPagina` las barras pasan de página y no se quedan en una que ya no existe", () => {
+  const filas = Array.from({ length: 5 }, (_, i) => ({ clave: `${i}`, nombre: `Fila ${i}`, valor: i, detalle: "n=5" }));
+  const pintar = (n: number) => <BarrasClasificadas etiqueta="Barras" dominio={[0, 100]} formatear={cifra} porPagina={2} etiquetaElemento="cursos" filas={filas.slice(0, n)} />;
+  const { rerender } = render(pintar(5));
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /Última/ }));
+  expect(screen.getByText("Fila 4")).toBeInTheDocument();
+  rerender(pintar(3));
+  expect(screen.getByText("Fila 2")).toBeInTheDocument();
+  rerender(pintar(2));
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: /Siguiente/ })).not.toBeInTheDocument();
+});
+
+it("el hallazgo compacto conserva evidencia y acción en un solo control", () => {
+  const ir = vi.fn();
+  render(<HallazgoClave compacto icono={Activity} titulo="Alturas va atrás" accion={{ etiqueta: "Comparar", alActivar: ir }}>35 % de 20</HallazgoClave>);
+  fireEvent.click(screen.getByRole("button", { name: /Alturas va atrás.*35 % de 20.*Comparar/ }));
+  expect(ir).toHaveBeenCalledOnce();
+});
+
+it("en móvil la barra plegada guarda todos los filtros tras un botón", () => {
+  const ancho = window.innerWidth;
+  window.innerWidth = 390;
+  try {
+    render(<BarraFiltros plegarEnMovil avanzados={<label>Área<input /></label>}><label>Curso<input /></label></BarraFiltros>);
+    expect(screen.queryByLabelText("Curso")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.getByLabelText("Curso")).toBeInTheDocument();
+    expect(screen.getByLabelText("Área")).toBeInTheDocument();
+  } finally {
+    window.innerWidth = ancho;
+  }
+});
+
 it("las barras compactas conservan valores, ausencia de datos y acceso a evidencia", () => {
   const elegir = vi.fn();
   const { rerender } = render(<BarrasClasificadas compacta etiqueta="Temas compactos" dominio={[0, 100]} formatear={cifra} alElegir={elegir}
