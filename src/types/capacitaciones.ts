@@ -500,6 +500,8 @@ export interface ParticipanteResumen {
   nombres: string;
   apellidos: string;
   cargo: string | null;
+  area: string | null;
+  sede: string | null;
   correo: string | null;
   telefono: string | null;
   /**
@@ -519,6 +521,8 @@ export interface ParticipanteCrear {
   nombres: string;
   apellidos: string;
   cargo?: string | null;
+  area?: string | null;
+  sede?: string | null;
   correo?: string | null;
   telefono?: string | null;
 }
@@ -527,6 +531,8 @@ export interface ParticipanteEditar {
   nombres?: string;
   apellidos?: string;
   cargo?: string | null;
+  area?: string | null;
+  sede?: string | null;
   correo?: string | null;
   telefono?: string | null;
 }

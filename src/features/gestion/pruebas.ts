@@ -7,7 +7,7 @@ export function issueDePrueba(cambios: Partial<IssueGestion> = {}): IssueGestion
     estado_codigo: "POR_HACER", estado_nombre: "Por hacer", estado_categoria: "POR_HACER",
     padre_issue_id: null, titulo: "Actualizar matriz de peligros", descripcion: "Revisar con el COPASST.",
     prioridad: "MEDIA", asignado_a: 7, fecha_inicio: "2026-12-01", fecha_vencimiento: "2026-12-30",
-    horas_estimadas: 20.5, link_entrega: null, servicio_id: null, servicio_codigo: null, servicio_nombre: null,
+    horas_estimadas: 20.5, horas_contratadas: null, link_entrega: null, servicio_id: null, servicio_codigo: null, servicio_nombre: null,
     cliente_empresa_id: null, cliente_empresa_nombre: null, cliente_empresa_disponible: true, cliente_etiqueta: null,
     cliente_correos: [], descripcion_rica: null,
     campos: {}, orden: "a", version: 3, estado_registro: "ACTIVO", creado_por: 7,

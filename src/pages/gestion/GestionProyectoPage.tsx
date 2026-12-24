@@ -1,5 +1,6 @@
+import { MenuOpciones } from "@/shared/ui/MenuOpciones";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Plus, SquareKanban, Users } from "lucide-react";
+import { ArrowLeft, FileUp, Plus, SquareKanban, Users } from "lucide-react";
 import { Link, useMatch, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,11 @@ import { Panel } from "@/shared/ui/Panel";
 import { VistaTareas } from "@/shared/ui/tablero";
 import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/features/gestion/adaptador";
 import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
+import { ImportarIssues } from "@/features/gestion/components/ImportarIssues";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
-  buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion,
+  buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion, obtenerIssueGestion,
   listarServiciosGestion, obtenerConfiguracionGestion, obtenerProyectoGestion, transicionarIssueGestion,
 } from "@/features/gestion/api";
 import type { AmbitoGestion } from "@/features/gestion/api";
@@ -29,10 +31,17 @@ export default function GestionProyectoPage() {
   const [proyecto, setProyecto] = useState<ProyectoGestion | null>(null);
   const [configuracion, setConfiguracion] = useState<ConfiguracionGestion | null>(null);
   const [issues, setIssues] = useState<IssueGestion[]>([]);
+  // El tablero llega por tandas; `siguiente` dice desde dónde seguir.
+  const [siguiente, setSiguiente] = useState<number | null>(null);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  // Subtareas abiertas en esta sesión: no están en el tablero.
+  const [sueltos, setSueltos] = useState<Record<string, IssueGestion>>({});
+  const [cambio, setCambio] = useState<{ issue: IssueGestion; nuevo: boolean } | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState(false);
   const [dialogoMiembros, setDialogoMiembros] = useState(false);
+  const [dialogoImportar, setDialogoImportar] = useState(false);
   const [tipoCodigo, setTipoCodigo] = useState("");
   // Qué issue está abierto en cada ventana: el padre en el modal central y la
   // subtarea en el panel lateral. Pueden estar las dos a la vez.
@@ -44,6 +53,14 @@ export default function GestionProyectoPage() {
   const [padreId, setPadreId] = useState("");
   const [enVuelo, setEnVuelo] = useState<Set<string>>(() => new Set());
   const [revision, setRevision] = useState(0);
+  // Por defecto las subtareas viven dentro de su padre; quien quiera las ve en el tablero.
+  const [mostrarSubtareas, setMostrarSubtareas] = useState(() => {
+    try { return window.localStorage.getItem("abril360.gestion.tablero.subtareas") === "1"; } catch { return false; }
+  });
+  function cambiarMostrarSubtareas(valor: boolean) {
+    setMostrarSubtareas(valor);
+    try { window.localStorage.setItem("abril360.gestion.tablero.subtareas", valor ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  }
 
   const cargar = useCallback(async (signal?: AbortSignal) => {
     if (!espacioId || !proyectoId) return;
@@ -52,7 +69,7 @@ export default function GestionProyectoPage() {
       const [p, c, i, personas, servicioLista, clienteLista] = await Promise.all([
         obtenerProyectoGestion(espacioId, proyectoId, signal, ambito),
         obtenerConfiguracionGestion(espacioId, signal, ambito),
-        listarIssuesGestion(espacioId, proyectoId, signal, ambito),
+        listarIssuesGestion(espacioId, proyectoId, signal, ambito, 0, mostrarSubtareas),
         // Los catálogos mejoran la ficha pero no son imprescindibles: si fallan,
         // el tablero se ve igual y los selectores quedan vacíos.
         listarAsignablesGestion(espacioId, proyectoId, signal, ambito).catch(() => []),
@@ -60,7 +77,7 @@ export default function GestionProyectoPage() {
         buscarClientesGestion("", signal).catch(() => []),
       ]);
       if (!signal?.aborted) {
-        setProyecto(p); setConfiguracion(c); setIssues(i.items);
+        setProyecto(p); setConfiguracion(c); setIssues(i.items); setSiguiente(i.siguiente);
         setMiembros(personas); setServicios(servicioLista); setClientes(clienteLista);
       }
     } catch (e) {
@@ -68,7 +85,7 @@ export default function GestionProyectoPage() {
     } finally {
       if (!signal?.aborted) setCargando(false);
     }
-  }, [espacioId, proyectoId, ambito]);
+  }, [espacioId, proyectoId, ambito, mostrarSubtareas]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -81,8 +98,35 @@ export default function GestionProyectoPage() {
 
   async function crearIssue(datos: NuevoIssue) {
     const nuevo = await crearIssueGestion(espacioId, proyectoId, datos, ambito);
-    setIssues((actual) => [...actual, nuevo]);
+    registrarCreado(nuevo);
     setDialogo(false);
+  }
+
+  function esSubtarea(issue: IssueGestion) {
+    return tiposSubtarea.some((t) => t.codigo === issue.tipo_codigo);
+  }
+
+  function registrarCreado(nuevo: IssueGestion) {
+    if (mostrarSubtareas || !esSubtarea(nuevo)) setIssues((actual) => [...actual, nuevo]);
+    setCambio({ issue: nuevo, nuevo: true });
+    refrescarPadre(nuevo);
+  }
+
+  async function cargarMas() {
+    if (siguiente === null) return;
+    setCargandoMas(true);
+    try {
+      const pagina = await listarIssuesGestion(espacioId, proyectoId, undefined, ambito, siguiente, mostrarSubtareas);
+      setIssues((actual) => {
+        const vistos = new Set(actual.map((i) => i.id));
+        return [...actual, ...pagina.items.filter((i) => !vistos.has(i.id))];
+      });
+      setSiguiente(pagina.siguiente);
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setCargandoMas(false);
+    }
   }
 
   async function moverIssue(tarea: ReturnType<typeof adaptarIssueATarea>, destino: { id: string }) {
@@ -99,7 +143,8 @@ export default function GestionProyectoPage() {
         version_esperada: issue.version,
         estado_destino: destino.id,
       }, ambito);
-      setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
+      actualizarIssue(actualizado);
+      refrescarPadre(actualizado);
     } catch (e) {
       setError(mensajeError(e));
       setRevision((r) => r + 1);
@@ -128,6 +173,7 @@ export default function GestionProyectoPage() {
 
   /** Una subtarea se abre en el panel lateral; cualquier otro issue, en el modal central. */
   const abrirIssue = useCallback((issue: IssueGestion) => {
+    setSueltos((actual) => ({ ...actual, [issue.id]: issue }));
     if (issue.padre_issue_id) {
       setLateralId(issue.id);
     } else {
@@ -138,15 +184,49 @@ export default function GestionProyectoPage() {
 
   const actualizarIssue = useCallback((actualizado: IssueGestion) => {
     setIssues((actual) => actual.map((item) => item.id === actualizado.id ? actualizado : item));
+    setSueltos((actual) => actual[actualizado.id] ? { ...actual, [actualizado.id]: actualizado } : actual);
+    setCambio({ issue: actualizado, nuevo: false });
   }, []);
+
+  /** El avance que muestra la tarjeta del padre lo calcula el servidor. */
+  const refrescarPadre = useCallback((hija: IssueGestion) => {
+    if (!hija.padre_issue_id) return;
+    void obtenerIssueGestion(espacioId, proyectoId, hija.padre_issue_id, ambito)
+      .then((padre) => {
+        setIssues((actual) => actual.map((i) => i.id === padre.id ? padre : i));
+        setSueltos((actual) => actual[padre.id] ? { ...actual, [padre.id]: padre } : actual);
+      })
+      .catch(() => undefined);
+  }, [espacioId, proyectoId, ambito]);
+
+  const actualizarDesdeVentana = useCallback((actualizado: IssueGestion) => {
+    actualizarIssue(actualizado);
+    refrescarPadre(actualizado);
+  }, [actualizarIssue, refrescarPadre]);
+
+  /** El que está en el tablero manda; si no está (subtarea), el que se abrió. */
+  const buscarIssue = useCallback(
+    (id: string | null) => (id === null ? null : issues.find((i) => i.id === id) ?? sueltos[id] ?? null),
+    [issues, sueltos],
+  );
+
+  const resolverConflicto = useCallback(() => {
+    setRevision((r) => r + 1);
+    for (const id of [modalId, lateralId]) {
+      if (!id) continue;
+      void obtenerIssueGestion(espacioId, proyectoId, id, ambito).then(actualizarIssue).catch(() => undefined);
+    }
+  }, [modalId, lateralId, espacioId, proyectoId, ambito, actualizarIssue]);
 
   const contextoVentana = useMemo(() => configuracion ? {
     espacioId, proyectoId, ambito, definicion: configuracion.definicion, issues, miembros, servicios, clientes,
-    alActualizar: actualizarIssue,
-    alConflicto: () => setRevision((r) => r + 1),
+    cambio,
+    alCreado: registrarCreado,
+    alActualizar: actualizarDesdeVentana,
+    alConflicto: resolverConflicto,
     alAbrirIssue: abrirIssue,
     alNuevaSubtarea: abrirCreacionSubtarea,
-  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, actualizarIssue, abrirIssue]);
+  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, actualizarDesdeVentana, mostrarSubtareas, resolverConflicto, abrirIssue]);
 
   return (
     <div className="space-y-5">
@@ -166,7 +246,16 @@ export default function GestionProyectoPage() {
         titulo="Trabajo del proyecto"
         descripcion="Cambia entre lista y tablero. Las transiciones se validan con el flujo del tipo de issue."
         icono={SquareKanban}
-        accion={<Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>}
+        accion={
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="relOutline" onClick={() => setDialogoImportar(true)} disabled={!configuracion || tipos.length === 0}><FileUp aria-hidden="true" />Importar CSV</Button>
+            <Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>
+            <MenuOpciones
+              etiqueta="Opciones del tablero"
+              filtros={[{ id: "subtareas", texto: "Mostrar subtareas en el tablero", marcado: mostrarSubtareas, alCambiar: cambiarMostrarSubtareas }]}
+            />
+          </div>
+        }
       >
         {configuracion && issues.length > 0 ? (
           <VistaTareas
@@ -189,6 +278,11 @@ export default function GestionProyectoPage() {
             accion={<Button type="button" variant="rel" onClick={abrirCreacion} disabled={tipos.length === 0}><Plus aria-hidden="true" />Crear primer issue</Button>}
           />
         ) : null}
+        {siguiente !== null ? (
+          <Button type="button" variant="relOutline" className="mt-3 w-full" disabled={cargandoMas} onClick={() => void cargarMas()}>
+            {cargandoMas ? "Cargando…" : "Cargar más issues"}
+          </Button>
+        ) : null}
       </Panel>
 
       {configuracion ? (
@@ -205,16 +299,27 @@ export default function GestionProyectoPage() {
           padreInicial={padreId}
         />
       ) : null}
+      {configuracion ? (
+        <ImportarIssues
+          abierto={dialogoImportar}
+          alCerrar={() => setDialogoImportar(false)}
+          alImportar={() => setRevision((r) => r + 1)}
+          espacioId={espacioId}
+          proyectoId={proyectoId}
+          ambito={ambito}
+          definicion={configuracion.definicion}
+        />
+      ) : null}
       {contextoVentana ? (
         <>
           <VentanaIssue
-            issue={issues.find((i) => i.id === modalId) ?? null}
+            issue={buscarIssue(modalId)}
             disposicion="modal"
             alCerrar={() => { setModalId(null); setLateralId(null); }}
             contexto={contextoVentana}
           />
           <VentanaIssue
-            issue={issues.find((i) => i.id === lateralId) ?? null}
+            issue={buscarIssue(lateralId)}
             disposicion="lateral"
             alCerrar={() => setLateralId(null)}
             contexto={{

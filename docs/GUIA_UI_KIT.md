@@ -83,6 +83,9 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Un bloque largo que se pliega | `SeccionPlegable` | `shared/ui/SeccionPlegable.tsx` |
 | Un dato que se edita donde se lee (texto, número, fecha) | `CampoEnLinea` | `shared/ui/CampoEnLinea.tsx` |
 | Elegir de una lista y guardar al elegir | `SeleccionEnLinea` | `shared/ui/SeleccionEnLinea.tsx` |
+| Cargar muchos registros desde un CSV (columnas, errores por fila, todo o nada) | `AsistenteImportacion` | `shared/ui/AsistenteImportacion.tsx` |
+| Crear varias cosas seguidas con Enter (nombre y descripción opcional) | `CreacionRapida` | `shared/ui/CreacionRapida.tsx` |
+| Filtros y acciones de un bloque en el botón «⋯» | `MenuOpciones` | `shared/ui/MenuOpciones.tsx` |
 | Varios valores cortos como etiquetas (correos, opciones múltiples), guardados al instante | `EtiquetasEnLinea` | `shared/ui/EtiquetasEnLinea.tsx` |
 | Un texto largo con formato (títulos, listas, tablas) que se edita donde se lee | `TextoEnriquecidoEnLinea` | `shared/ui/TextoEnriquecidoEnLinea.tsx` |
 | Una URL con su tipo, «Abrir» y vista previa de Google | `VistaEnlace` | `shared/ui/VistaEnlace.tsx` |

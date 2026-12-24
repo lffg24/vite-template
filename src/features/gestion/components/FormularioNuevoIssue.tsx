@@ -39,6 +39,7 @@ export interface NuevoIssue {
   fecha_inicio?: string;
   fecha_vencimiento?: string;
   horas_estimadas?: number;
+  horas_contratadas?: number;
   servicio_id?: string;
   cliente_empresa_id?: string;
   cliente_etiqueta?: string;
@@ -83,6 +84,7 @@ export function FormularioNuevoIssue({
   const [inicio, setInicio] = useState("");
   const [fin, setFin] = useState("");
   const [horas, setHoras] = useState("");
+  const [contratadas, setContratadas] = useState("");
   const [servicio, setServicio] = useState("");
   const [cliente, setCliente] = useState<ClienteElegido>({ empresaId: null, etiqueta: null });
   const [correos, setCorreos] = useState<string[]>([]);
@@ -95,7 +97,7 @@ export function FormularioNuevoIssue({
   useEffect(() => {
     if (!abierto) return;
     setTipoCodigo(tipoInicial); setPadreId(padreInicial); setTitulo(""); setDescripcion(DOC_VACIO);
-    setPrioridad("MEDIA"); setAsignado(""); setInicio(""); setFin(""); setHoras(""); setServicio("");
+    setPrioridad("MEDIA"); setAsignado(""); setInicio(""); setFin(""); setHoras(""); setContratadas(""); setServicio("");
     setCliente({ empresaId: null, etiqueta: null }); setCorreos([]); setLink(""); setCamposIssue({});
     setError(null);
   }, [abierto, tipoInicial, padreInicial]);
@@ -123,6 +125,11 @@ export function FormularioNuevoIssue({
       return;
     }
     if (inicio && fin && fin < inicio) { setError("El vencimiento no puede ser anterior al inicio."); return; }
+    const contratadasNumero = esSubtarea || contratadas.trim() === "" ? undefined : Number(contratadas);
+    if (contratadasNumero !== undefined && (!Number.isFinite(contratadasNumero) || contratadasNumero < 0 || contratadasNumero > 99999.99)) {
+      setError("Las horas contratadas deben ser un número entre 0 y 99999,99.");
+      return;
+    }
     const horasNumero = horas.trim() === "" ? undefined : Number(horas);
     if (horasNumero !== undefined && (!Number.isFinite(horasNumero) || horasNumero < 0 || horasNumero > 99999.99)) {
       setError("Las horas estimadas deben ser un número entre 0 y 99999,99.");
@@ -142,6 +149,7 @@ export function FormularioNuevoIssue({
       ...(inicio ? { fecha_inicio: inicio } : {}),
       ...(fin ? { fecha_vencimiento: fin } : {}),
       ...(horasNumero !== undefined ? { horas_estimadas: horasNumero } : {}),
+      ...(contratadasNumero !== undefined ? { horas_contratadas: contratadasNumero } : {}),
       ...(servicio ? { servicio_id: servicio } : {}),
       ...(cliente.empresaId ? { cliente_empresa_id: cliente.empresaId } : {}),
       ...(cliente.etiqueta ? { cliente_etiqueta: cliente.etiqueta } : {}),
@@ -221,6 +229,12 @@ export function FormularioNuevoIssue({
               <Label htmlFor="nuevo-issue-horas">Horas estimadas</Label>
               <Input id="nuevo-issue-horas" type="number" inputMode="decimal" min={0} step={0.5} value={horas} onChange={(e) => setHoras(e.target.value)} />
             </div>
+            {!esSubtarea ? (
+              <div className="space-y-2">
+                <Label htmlFor="nuevo-issue-contratadas">Horas contratadas</Label>
+                <Input id="nuevo-issue-contratadas" type="number" inputMode="decimal" min={0} step={0.5} value={contratadas} onChange={(e) => setContratadas(e.target.value)} />
+              </div>
+            ) : null}
             <div className="space-y-2">
               <Label htmlFor="nuevo-issue-servicio">Servicio prestado</Label>
               <Seleccion

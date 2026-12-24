@@ -50,6 +50,8 @@ export function ListaTareas<T>({
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-rel-muted">
           {t.icono ? <t.icono className="h-4 w-4 shrink-0 text-rel-primary" aria-hidden="true" /> : null}
           {t.clave ?? "—"}
+          {t.pertenece ? <span className="font-normal">de {t.pertenece}</span> : null}
+          {t.avance ? <Pill tono="marca" punto={false}>{t.avance.hechas}/{t.avance.total} subtareas</Pill> : null}
         </span>
       ),
       valor: (t) => t.clave,
