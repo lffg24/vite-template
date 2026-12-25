@@ -13,6 +13,7 @@ import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/fe
 import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
 import { ImportarIssues } from "@/features/gestion/components/ImportarIssues";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
+import { CompartirProyectoDialog } from "@/features/gestion/components/CompartirProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
   buscarClientesGestion, crearIssueGestion, listarAsignablesGestion, listarIssuesGestion, obtenerIssueGestion,
@@ -93,6 +94,7 @@ export default function GestionProyectoPage() {
     return () => controller.abort();
   }, [cargar, revision]);
 
+  const soloLectura = proyecto?.mi_rol === "OBSERVADOR";
   const tipos = useMemo(() => configuracion?.definicion.tipos.filter((tipo) => !tipo.archivado) ?? [], [configuracion]);
   const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
 
@@ -237,8 +239,10 @@ export default function GestionProyectoPage() {
           ? "Organiza tus tareas y sigue su avance en tu espacio personal."
           : "Organiza el trabajo, sus estados y las subtareas del equipo.")}
         icono={SquareKanban}
-        accion={<div className="flex flex-wrap gap-2">{!esPersonal ? <Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />Equipo</Button> : null}<Button asChild type="button" variant="relOutline"><Link to={esPersonal ? "/gestion/personal" : "/gestion/proyectos"} viewTransition><ArrowLeft aria-hidden="true" />{esPersonal ? "Volver a mi espacio" : "Volver a proyectos"}</Link></Button></div>}
+        accion={<div className="flex flex-wrap gap-2">{!esPersonal || proyecto?.mi_rol === "ADMIN_PROYECTO" ? <Button type="button" variant="relOutline" onClick={() => setDialogoMiembros(true)} disabled={!proyecto}><Users aria-hidden="true" />{esPersonal ? "Compartir" : "Equipo"}</Button> : null}<Button asChild type="button" variant="relOutline"><Link to={esPersonal ? "/gestion/personal" : "/gestion/proyectos"} viewTransition><ArrowLeft aria-hidden="true" />{esPersonal ? "Volver a mi espacio" : "Volver a proyectos"}</Link></Button></div>}
       />
+
+      {soloLectura ? <Aviso tono="info" titulo="Acceso de solo lectura">Puedes consultar el trabajo de este proyecto, pero no crear ni cambiar nada.</Aviso> : null}
 
       {error ? <Aviso titulo="No se pudo completar la operación" acciones={<Button type="button" size="sm" variant="relOutline" onClick={() => setRevision((r) => r + 1)}>Recargar</Button>}>{error}</Aviso> : null}
 
@@ -248,8 +252,10 @@ export default function GestionProyectoPage() {
         icono={SquareKanban}
         accion={
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="relOutline" onClick={() => setDialogoImportar(true)} disabled={!configuracion || tipos.length === 0}><FileUp aria-hidden="true" />Importar CSV</Button>
-            <Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>
+            {soloLectura ? null : <>
+              <Button type="button" variant="relOutline" onClick={() => setDialogoImportar(true)} disabled={!configuracion || tipos.length === 0}><FileUp aria-hidden="true" />Importar CSV</Button>
+              <Button type="button" variant="rel" onClick={abrirCreacion} disabled={!configuracion || tipos.length === 0}><Plus aria-hidden="true" />Nuevo issue</Button>
+            </>}
             <MenuOpciones
               etiqueta="Opciones del tablero"
               filtros={[{ id: "subtareas", texto: "Mostrar subtareas en el tablero", marcado: mostrarSubtareas, alCambiar: cambiarMostrarSubtareas }]}
@@ -274,8 +280,8 @@ export default function GestionProyectoPage() {
           <EstadoVacio
             escena="ninguna"
             titulo="Este proyecto todavía no tiene trabajo"
-            descripcion="Crea el primer issue o una subtarea y el equipo podrá seguir su avance aquí."
-            accion={<Button type="button" variant="rel" onClick={abrirCreacion} disabled={tipos.length === 0}><Plus aria-hidden="true" />Crear primer issue</Button>}
+            descripcion={soloLectura ? "Cuando haya trabajo en este proyecto, lo verás aquí." : "Crea el primer issue o una subtarea y el equipo podrá seguir su avance aquí."}
+            accion={soloLectura ? undefined : <Button type="button" variant="rel" onClick={abrirCreacion} disabled={tipos.length === 0}><Plus aria-hidden="true" />Crear primer issue</Button>}
           />
         ) : null}
         {siguiente !== null ? (
@@ -330,7 +336,9 @@ export default function GestionProyectoPage() {
           />
         </>
       ) : null}
-      {!esPersonal ? <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} /> : null}
+      {esPersonal
+        ? <CompartirProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} alActualizar={setMiembros} />
+        : <MiembrosProyectoDialog abierto={dialogoMiembros} alCambiar={setDialogoMiembros} espacioId={espacioId} proyectoId={proyectoId} />}
     </div>
   );
 }

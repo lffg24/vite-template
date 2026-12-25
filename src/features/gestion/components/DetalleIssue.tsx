@@ -231,7 +231,7 @@ export function DetalleIssue({
       <Fila etiqueta="Persona asignada">
         <SeleccionEnLinea
           etiqueta="Persona asignada"
-          opciones={miembros.map((m) => ({ valor: String(m.usuario_id), etiqueta: m.nombre }))}
+          opciones={miembros.filter((m) => m.rol !== "OBSERVADOR").map((m) => ({ valor: String(m.usuario_id), etiqueta: m.nombre }))}
           valor={issue.asignado_a === null ? "" : String(issue.asignado_a)}
           valorVisible={issue.asignado_a === null ? undefined : (nombres.get(issue.asignado_a) ?? `Usuario ${issue.asignado_a}`)}
           textoSinValor="Sin asignar"

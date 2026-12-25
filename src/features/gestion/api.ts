@@ -1,7 +1,7 @@
 import type { AnalisisImportacion, ResultadoImportacion } from "@/shared/ui/AsistenteImportacion";
 import { api } from "@/lib/apiClient";
 import type {
-  CandidatoMiembroGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
+  CandidatoMiembroGestion, ProyectoCompartidoGestion, RolCompartidoGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
   Pagina, PaginaSubtareas, ProyectoGestion, ServicioGestion,
 } from "./types";
 
@@ -190,8 +190,8 @@ export async function transicionarIssueGestion(
   return data;
 }
 
-export async function listarMiembrosGestion(espacioId: string, proyectoId: string, signal?: AbortSignal, desde = 0) {
-  const { data } = await api.get<Pagina<MiembroGestion>>(`${rutaProyecto(espacioId, proyectoId)}/miembros`, {
+export async function listarMiembrosGestion(espacioId: string, proyectoId: string, signal?: AbortSignal, desde = 0, ambito: AmbitoGestion = "empresa") {
+  const { data } = await api.get<Pagina<MiembroGestion>>(`${rutaProyecto(espacioId, proyectoId, ambito)}/${ambito === "personal" ? "asignables" : "miembros"}`, {
     params: { limite: LIMITE, desde }, signal,
   });
   return data;
@@ -261,9 +261,35 @@ export async function buscarClientesGestion(consulta: string, signal?: AbortSign
   return data.items;
 }
 
+/** Proyectos personales que otras personas compartieron conmigo. */
+export async function listarCompartidosGestion(signal?: AbortSignal) {
+  const { data } = await api.get<Pagina<ProyectoCompartidoGestion>>("/gestion/personal/compartidos", {
+    params: { limite: LIMITE }, signal,
+  });
+  return data.items;
+}
+
+export async function compartirProyectoGestion(
+  espacioId: string, proyectoId: string, email: string, rol: RolCompartidoGestion,
+) {
+  const { data } = await api.put<MiembroGestion>(`${rutaProyecto(espacioId, proyectoId, "personal")}/miembros`, { email, rol });
+  return data;
+}
+
+export async function cambiarRolInvitadoGestion(
+  espacioId: string, proyectoId: string, usuarioId: number, rol: RolCompartidoGestion,
+) {
+  const { data } = await api.patch<MiembroGestion>(`${rutaProyecto(espacioId, proyectoId, "personal")}/miembros/${usuarioId}`, { rol });
+  return data;
+}
+
+export async function retirarInvitadoGestion(espacioId: string, proyectoId: string, usuarioId: number) {
+  await api.delete(`${rutaProyecto(espacioId, proyectoId, "personal")}/miembros/${usuarioId}`);
+}
+
 /**
- * Quién puede quedar a cargo de un issue. En un proyecto de empresa son sus
- * miembros; en el espacio personal, solo la persona dueña.
+ * El equipo del proyecto. Incluye observadores para poder nombrarlos; quién
+ * puede quedar a cargo lo filtra `asignables`.
  */
 export async function listarAsignablesGestion(
   espacioId: string, proyectoId: string, signal?: AbortSignal, ambito: AmbitoGestion = "empresa",
