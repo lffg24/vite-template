@@ -50,6 +50,8 @@ const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const CasosPage = lazy(() => import("@/features/casos/CasosPage"));
 const InspeccionesPage = lazy(() => import("@/features/inspecciones/InspeccionesPage"));
 const VencimientosPage = lazy(() => import("@/features/vencimientos/VencimientosPage"));
+const AccionesPage = lazy(() => import("@/features/acciones/AccionesPage"));
+const IndicadoresPage = lazy(() => import("@/features/indicadores/IndicadoresPage"));
 const TableroPage = lazy(() => import("@/features/tableros/TableroPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
@@ -307,7 +309,7 @@ const enrutador = createBrowserRouter(
               <Route index element={<ResultadosCxPage />} />
             </Route>
             <Route path="/sgsst" element={<SgsstLayout />}>
-              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
+              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos", Indicadores: "/sgsst/indicadores", "Acciones y mejora": "/sgsst/acciones" }} />} />
               <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
@@ -319,6 +321,8 @@ const enrutador = createBrowserRouter(
               <Route path="casos" element={<CasosPage />} />
               <Route path="inspecciones" element={<InspeccionesPage />} />
               <Route path="vencimientos" element={<VencimientosPage />} />
+              <Route path="acciones" element={<AccionesPage />} />
+              <Route path="indicadores" element={<IndicadoresPage />} />
               <Route path="tablero" element={<TableroPage clave="resumen" antetitulo="Seguridad y salud" descripcion="Las cifras del sistema de un vistazo. Cada una sale del módulo donde se trabaja y la puedes abrir para ver el detalle." />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />

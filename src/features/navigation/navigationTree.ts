@@ -1,6 +1,8 @@
 import {
   ListChecks,
   AlarmClock,
+  ChartLine,
+  Wrench,
   BarChart3, BookOpen, BriefcaseBusiness, Building2, CalendarCheck, CircleHelp, ClipboardCheck, ClipboardList, CreditCard, FileBadge, FileText, Gauge, GraduationCap, Grid3x3, House, Image, KeyRound, Layers3, LayoutDashboard, Link2, Map, Send, ShieldAlert, ShieldCheck, Siren, ToggleRight, Users, UsersRound, type LucideIcon, HeartPulse,
 } from "lucide-react";
 
@@ -70,6 +72,8 @@ const groups: NavigationGroup[] = [
     { label: "Casos", to: "/sgsst/casos", icon: Siren },
     { label: "Inspecciones", to: "/sgsst/inspecciones", icon: ListChecks },
     { label: "Vencimientos", to: "/sgsst/vencimientos", icon: AlarmClock },
+    { label: "Acciones de mejora", to: "/sgsst/acciones", icon: Wrench },
+    { label: "Indicadores", to: "/sgsst/indicadores", icon: ChartLine },
     { label: "Estructura", to: "/sgsst/configuracion/estructura", icon: Building2 },
   ] },
   { label: "Gestión de proyectos", icon: ClipboardList, landing: "/gestion/proyectos", children: [

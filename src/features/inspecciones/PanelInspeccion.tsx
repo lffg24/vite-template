@@ -1,6 +1,7 @@
 // Diligenciar y revisar UNA inspección. Lo enviado es solo lectura; desde ahí
 // cada hallazgo puede abrir su caso de seguimiento.
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Check, Minus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -177,6 +178,11 @@ export function PanelInspeccion({
                     />
                   ) : notas[c.codigo] ? (
                     <p className="text-sm text-rel-muted">{notas[c.codigo]}</p>
+                  ) : null}
+                  {detalle && ["ENVIADA", "VALIDADA"].includes(detalle.estado) ? (
+                    <Link className="block text-sm font-semibold text-rel-primary underline" to={`/sgsst/acciones?origen=inspeccion&id=${inspeccionId}`}>
+                      Abrir acción de mejora
+                    </Link>
                   ) : null}
                   {detalle && ["ENVIADA", "VALIDADA"].includes(detalle.estado) ? (
                     detalle.casos_por_campo[c.codigo] ? (

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DetalleInspeccion } from "@/services/inspeccionesService";
@@ -48,14 +49,14 @@ beforeEach(() => {
 });
 
 async function abrir() {
-  render(<InspeccionesPage />);
+  render(<MemoryRouter><InspeccionesPage /></MemoryRouter>);
   fireEvent.click(await screen.findByRole("button", { name: "Locativa" }));
   return screen.findByRole("dialog");
 }
 
 describe("Inspecciones", () => {
   it("sin base dice «Sin dato», nunca 0 %", async () => {
-    render(<InspeccionesPage />);
+    render(<MemoryRouter><InspeccionesPage /></MemoryRouter>);
     expect((await screen.findAllByText("Sin dato")).length).toBeGreaterThan(0);
     expect(screen.queryByText("0 %")).not.toBeInTheDocument();
   });
