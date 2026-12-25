@@ -144,3 +144,28 @@ export type FichaIssueEditable = Partial<{
   descripcion_rica: JSONContent | null;
   campos: Record<string, unknown>;
 }>;
+
+export type FiltrosBusqueda = {
+  texto: string; tipos: string; categorias: string; prioridades: string; responsables: string;
+  vence_hasta: string; solo_vencidos: boolean;
+};
+export type OrdenBusqueda = "actualizado" | "vencimiento" | "prioridad" | "clave";
+export type FilaBusqueda = {
+  id: string; clave: string; titulo: string; tipo_nombre: string; es_subtarea: boolean;
+  estado_nombre: string; estado_categoria: "POR_HACER" | "EN_CURSO" | "HECHO"; prioridad: string;
+  asignado_a: number | null; asignado_nombre: string | null; fecha_vencimiento: string | null;
+};
+export type ConteoBusqueda = { clave: string; cantidad: number; nombre?: string | null };
+export type ResultadoBusqueda = {
+  items: FilaBusqueda[]; total: number; siguiente: number | null;
+  resumen: {
+    vencidos: number; sin_responsable: number; terminados: number;
+    por_estado: ConteoBusqueda[]; por_prioridad: ConteoBusqueda[]; por_responsable: ConteoBusqueda[];
+  };
+};
+export type CambiosEnLote = { prioridad?: string; asignado_a?: number | null; fecha_vencimiento?: string };
+export type PeticionLote = { ids: string[]; cambios: CambiosEnLote; estado_destino?: string; comentario?: string; simular: boolean };
+export type RespuestaLote = {
+  simulado: boolean; cambian: number; sin_cambios: number; con_error: number;
+  resultados: Array<{ id: string; clave: string | null; titulo: string | null; estado: "CAMBIA" | "SIN_CAMBIOS" | "ERROR"; motivo: string | null }>;
+};

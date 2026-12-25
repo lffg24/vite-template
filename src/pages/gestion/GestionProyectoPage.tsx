@@ -13,6 +13,8 @@ import { adaptarIssueATarea, columnasDeGestion, transicionPermitida } from "@/fe
 import { FormularioNuevoIssue, type NuevoIssue } from "@/features/gestion/components/FormularioNuevoIssue";
 import { ImportarIssues } from "@/features/gestion/components/ImportarIssues";
 import { MiembrosProyectoDialog } from "@/features/gestion/components/MiembrosProyectoDialog";
+import { BuscarIssues } from "@/features/gestion/components/BuscarIssues";
+import { Pestanas } from "@/shared/ui/Pestanas";
 import { CompartirProyectoDialog } from "@/features/gestion/components/CompartirProyectoDialog";
 import { VentanaIssue } from "@/features/gestion/components/VentanaIssue";
 import {
@@ -95,6 +97,7 @@ export default function GestionProyectoPage() {
   }, [cargar, revision]);
 
   const soloLectura = proyecto?.mi_rol === "OBSERVADOR";
+  const [vistaProyecto, setVistaProyecto] = useState<"trabajo" | "buscar">("trabajo");
   const tipos = useMemo(() => configuracion?.definicion.tipos.filter((tipo) => !tipo.archivado) ?? [], [configuracion]);
   const tiposSubtarea = useMemo(() => tipos.filter((tipo) => tipo.es_subtarea), [tipos]);
 
@@ -246,6 +249,25 @@ export default function GestionProyectoPage() {
 
       {error ? <Aviso titulo="No se pudo completar la operación" acciones={<Button type="button" size="sm" variant="relOutline" onClick={() => setRevision((r) => r + 1)}>Recargar</Button>}>{error}</Aviso> : null}
 
+      <Pestanas<"trabajo" | "buscar">
+        etiqueta="Vistas del proyecto"
+        pestanas={[{ id: "trabajo" as const, nombre: "Trabajo" }, { id: "buscar" as const, nombre: "Buscar y reporte" }]}
+        valor={vistaProyecto}
+        alCambiar={setVistaProyecto}
+      >
+        {vistaProyecto === "buscar" && configuracion ? (
+          <BuscarIssues
+            espacioId={espacioId}
+            proyectoId={proyectoId}
+            ambito={ambito}
+            definicion={configuracion.definicion}
+            miembros={miembros}
+            soloLectura={soloLectura}
+            recarga={cambio}
+            alAbrir={(id) => { void obtenerIssueGestion(espacioId, proyectoId, id, ambito).then(abrirIssue).catch(() => setError("No pudimos abrir el issue.")); }}
+            alCambiar={() => setRevision((r) => r + 1)}
+          />
+        ) : (
       <Panel
         titulo="Trabajo del proyecto"
         descripcion="Cambia entre lista y tablero. Las transiciones se validan con el flujo del tipo de issue."
@@ -290,6 +312,8 @@ export default function GestionProyectoPage() {
           </Button>
         ) : null}
       </Panel>
+        )}
+      </Pestanas>
 
       {configuracion ? (
         <FormularioNuevoIssue
