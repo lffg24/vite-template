@@ -2,7 +2,7 @@
 // búsqueda rápida (Ctrl/⌘ + K). Solo existe en desarrollo.
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { AlarmClock, CalendarRange, ClipboardCheck, ListChecks, FileText, Gauge, Map, Search, ShieldAlert } from "lucide-react";
+import { ChartLine, Wrench, AlarmClock, CalendarRange, ClipboardCheck, ListChecks, FileText, Gauge, Map, Search, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -27,6 +27,8 @@ const MENU: NavigationEntry[] = [
   { label: "Plan de trabajo", to: "/maquetas/sgsst/plan", icon: CalendarRange },
   { label: "Documentos", to: "/maquetas/sgsst/documentos", icon: FileText },
   { label: "Inspecciones", to: "/maquetas/sgsst/inspecciones", icon: ListChecks },
+  { label: "Acciones", to: "/maquetas/sgsst/acciones", icon: Wrench },
+  { label: "Indicadores", to: "/maquetas/sgsst/indicadores", icon: ChartLine },
   { label: "Vencimientos", to: "/maquetas/sgsst/vencimientos", icon: AlarmClock },
 ];
 

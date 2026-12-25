@@ -21,6 +21,7 @@ export function LineaTemporal({
   marcas,
   formatear,
   compacta = false,
+  sinMuestra = false,
 }: {
   etiqueta: string;
   puntos: PuntoTemporal[];
@@ -30,6 +31,8 @@ export function LineaTemporal({
   formatear: (valor: number) => string;
   /** Más baja (8 rem en vez de 12) para tableros donde varias gráficas comparten fila. */
   compacta?: boolean;
+  /** Para series que no vienen de una muestra (un indicador calculado): no rotula «n=». */
+  sinMuestra?: boolean;
 }) {
   const alto = compacta ? "h-32" : "h-48";
   const ejes = marcas ?? [dominio[0], (dominio[0] + dominio[1]) / 2, dominio[1]];
@@ -89,7 +92,7 @@ export function LineaTemporal({
               {puntos.map((p) => (
                 <span key={p.clave} className="flex min-w-0 flex-1 flex-col items-center text-xs text-rel-muted">
                   <span className="whitespace-nowrap font-semibold">{p.etiqueta}</span>
-                  <span className="whitespace-nowrap tabular-nums">n={p.n}</span>
+                  {sinMuestra ? null : <span className="whitespace-nowrap tabular-nums">n={p.n}</span>}
                 </span>
               ))}
             </div>
@@ -98,7 +101,7 @@ export function LineaTemporal({
       </div>
       <ul className="sr-only">
         {puntos.map((p) => (
-          <li key={p.clave}>{`${p.etiqueta}: ${p.valor === null ? "sin muestra suficiente" : formatear(p.valor)}, n=${p.n}`}</li>
+          <li key={p.clave}>{`${p.etiqueta}: ${p.valor === null ? (sinMuestra ? "sin dato" : "sin muestra suficiente") : formatear(p.valor)}${sinMuestra ? "" : `, n=${p.n}`}`}</li>
         ))}
       </ul>
     </figure>

@@ -101,6 +101,8 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Otro formulario lateral (filtros, método, firma) | `PanelLateral` | `shared/ui/PanelLateral.tsx` |
 | Filtros de un reporte y sus fichas | `BarraFiltros` + `FiltrosActivos` | `shared/ui/reporte/FiltrosReporte.tsx` |
 | Evolución de un indicador | `LineaTemporal` | `shared/ui/reporte/LineaTemporal.tsx` |
+| Forma de una serie dentro de una tarjeta, con su meta | `MiniTendencia` | `shared/ui/reporte/MiniTendencia.tsx` |
+| Un indicador con estado, meta y tendencia que abre su ficha | `TarjetaIndicador` | `shared/ui/reporte/TarjetaIndicador.tsx` |
 | Partes de un total | `ComposicionBarra` | `shared/ui/reporte/ComposicionBarra.tsx` |
 | Varias distribuciones de un total, con leyenda que refluye | `ComposicionBarra compacta` (misma semántica y valores accesibles) | `shared/ui/reporte/ComposicionBarra.tsx` |
 | Distribución sobre una escala | `Histograma` | `shared/ui/reporte/Histograma.tsx` |

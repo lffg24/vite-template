@@ -139,6 +139,8 @@ import {
   Histograma,
   LineaTemporal,
   Mancuerna,
+  MiniTendencia,
+  TarjetaIndicador,
 } from "@/shared/ui/reporte";
 import { CifraDelCuadro } from "@/shared/ui/cuadro/CifraDelCuadro";
 import { CuadroDeMando } from "@/shared/ui/cuadro/CuadroDeMando";
@@ -1290,6 +1292,24 @@ export default function CatalogoUiKitPage() {
                   { clave: "4", etiqueta: "nov", valor: 43, n: 30 },
                 ]}
               />
+            </Pieza>
+            <Pieza
+              nombre="MiniTendencia"
+              archivo="shared/ui/reporte/MiniTendencia.tsx"
+              cuando="La forma de una serie dentro de una tarjeta, con la meta punteada. Sin ejes."
+            >
+              <div className="max-w-xs">
+                <MiniTendencia etiqueta="Frecuencia de ejemplo" valores={[2.1, 1.4, null, 1.9, 0.8]} meta={1} />
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="TarjetaIndicador"
+              archivo="shared/ui/reporte/TarjetaIndicador.tsx"
+              cuando="Rejilla de indicadores con meta: estado, cifra, tendencia y un clic a la ficha."
+            >
+              <div className="max-w-xs">
+                <TarjetaIndicador nombre="Frecuencia de ejemplo" estado={{ texto: "En meta", tono: "exito" }} valor="0,7" referencia="meta máx. 1" serie={[2.1, 1.4, null, 0.7]} meta={1} etiquetaSerie="Frecuencia de ejemplo" pie="Resultado · Calculado" alAbrir={() => {}} />
+              </div>
             </Pieza>
             <Pieza
               nombre="CuadroDeMando"

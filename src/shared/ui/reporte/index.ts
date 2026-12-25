@@ -8,4 +8,6 @@ export { DatosDeGrafica } from "./DatosDeGrafica";
 export { HallazgoClave } from "./HallazgoClave";
 export { Histograma, type BarraHistograma } from "./Histograma";
 export { LineaTemporal, type PuntoTemporal } from "./LineaTemporal";
+export { MiniTendencia } from "./MiniTendencia";
+export { TarjetaIndicador } from "./TarjetaIndicador";
 export { Mancuerna, type FilaMancuerna, type SerieMancuerna } from "./Mancuerna";

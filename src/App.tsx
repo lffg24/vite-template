@@ -121,6 +121,8 @@ const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/Estandares
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
 const InspeccionesMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/InspeccionesPage"));
 const VencimientosMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/VencimientosPage"));
+const AccionesMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/AccionesPage"));
+const IndicadoresMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/IndicadoresPage"));
 const DocumentosPage = lazy(() => import("@/pages/maquetas/documentos/DocumentosPage"));
 const ConstructorPage = lazy(() => import("@/pages/maquetas/documentos/ConstructorPage"));
 const ConfiguracionDocumentalPage = lazy(() => import("@/pages/maquetas/documentos/ConfiguracionDocumentalPage"));
@@ -184,6 +186,8 @@ const enrutador = createBrowserRouter(
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
               <Route path="inspecciones" element={<InspeccionesMaquetaPage />} />
               <Route path="vencimientos" element={<VencimientosMaquetaPage />} />
+              <Route path="acciones" element={<AccionesMaquetaPage />} />
+              <Route path="indicadores" element={<IndicadoresMaquetaPage />} />
               <Route path="documentos" element={<DocumentosPage />} />
               <Route path="documentos/configuracion" element={<ConfiguracionDocumentalPage />} />
               <Route path="documentos/:codigo" element={<ConstructorPage />} />
