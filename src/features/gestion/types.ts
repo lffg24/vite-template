@@ -22,6 +22,8 @@ export type ProyectoGestion = {
   estado: string;
   creado_en: string;
   actualizado_en: string;
+  /** Mi rol en este proyecto; solo llega al consultar uno. */
+  mi_rol?: RolProyectoGestion | null;
 };
 
 export type IssueGestion = {
@@ -97,6 +99,8 @@ export type CampoConfiguradoGestion = {
 export type ConfiguracionGestion = { version: number; definicion: DefinicionGestion };
 export type RolProyectoGestion = "ADMIN_PROYECTO" | "MIEMBRO" | "OBSERVADOR";
 export type MiembroGestion = { usuario_id: number; rol: RolProyectoGestion; creado_en: string; nombre: string };
+export type RolCompartidoGestion = "MIEMBRO" | "OBSERVADOR";
+export type ProyectoCompartidoGestion = ProyectoGestion & { espacio_nombre: string; propietario_nombre: string };
 export type CandidatoMiembroGestion = { usuario_id: number; nombre: string; email: string | null };
 
 export type ComentarioGestion = {
