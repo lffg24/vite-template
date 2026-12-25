@@ -1,7 +1,7 @@
 import type { AnalisisImportacion, ResultadoImportacion } from "@/shared/ui/AsistenteImportacion";
 import { api } from "@/lib/apiClient";
 import type {
-  CandidatoMiembroGestion, ProyectoCompartidoGestion, RolCompartidoGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
+  CandidatoMiembroGestion, FiltrosBusqueda, OrdenBusqueda, PeticionLote, RespuestaLote, ResultadoBusqueda, ProyectoCompartidoGestion, RolCompartidoGestion, ClienteGestion, ComentarioGestion, ConfiguracionGestion, EspacioGestion, EventoGestion, FichaIssueEditable, IssueGestion, MiembroGestion,
   Pagina, PaginaSubtareas, ProyectoGestion, ServicioGestion,
 } from "./types";
 
@@ -299,4 +299,42 @@ export async function listarAsignablesGestion(
     : `${rutaProyecto(espacioId, proyectoId)}/miembros`;
   const { data } = await api.get<Pagina<MiembroGestion>>(ruta, { params: { limite: LIMITE }, signal });
   return data.items;
+}
+
+/** Los filtros vacíos no viajan; el servidor admite listas. */
+function parametrosDeBusqueda(filtros: FiltrosBusqueda, orden: OrdenBusqueda) {
+  const parametros = new URLSearchParams({ orden });
+  for (const [clave, valor] of Object.entries(filtros)) {
+    if (valor !== "" && valor !== false) parametros.set(clave, String(valor));
+  }
+  return parametros;
+}
+
+export async function buscarIssuesGestion(
+  espacioId: string, proyectoId: string, filtros: FiltrosBusqueda, orden: OrdenBusqueda,
+  desde: number, limite: number, ambito: AmbitoGestion = "empresa", signal?: AbortSignal,
+) {
+  const parametros = parametrosDeBusqueda(filtros, orden);
+  parametros.set("desde", String(desde));
+  parametros.set("limite", String(limite));
+  const { data } = await api.get<ResultadoBusqueda>(
+    `${rutaProyecto(espacioId, proyectoId, ambito)}/busqueda`, { params: parametros, signal },
+  );
+  return data;
+}
+
+export async function exportarIssuesGestion(
+  espacioId: string, proyectoId: string, filtros: FiltrosBusqueda, orden: OrdenBusqueda, ambito: AmbitoGestion = "empresa",
+) {
+  const { data } = await api.get<Blob>(`${rutaProyecto(espacioId, proyectoId, ambito)}/busqueda/exportar`, {
+    params: parametrosDeBusqueda(filtros, orden), responseType: "blob",
+  });
+  return data;
+}
+
+export async function cambiarIssuesEnLoteGestion(
+  espacioId: string, proyectoId: string, peticion: PeticionLote, ambito: AmbitoGestion = "empresa",
+) {
+  const { data } = await api.post<RespuestaLote>(`${rutaProyecto(espacioId, proyectoId, ambito)}/cambios-masivos`, peticion);
+  return data;
 }
