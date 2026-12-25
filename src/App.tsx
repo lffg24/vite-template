@@ -48,6 +48,7 @@ const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const InicioSgsstReal = lazy(() => import("@/features/inicio/InicioSgsstPage"));
 const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const CasosPage = lazy(() => import("@/features/casos/CasosPage"));
+const InspeccionesPage = lazy(() => import("@/features/inspecciones/InspeccionesPage"));
 const TableroPage = lazy(() => import("@/features/tableros/TableroPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
@@ -117,6 +118,8 @@ const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
 const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
 const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
+const InspeccionesMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/InspeccionesPage"));
+const VencimientosMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/VencimientosPage"));
 const DocumentosPage = lazy(() => import("@/pages/maquetas/documentos/DocumentosPage"));
 const ConstructorPage = lazy(() => import("@/pages/maquetas/documentos/ConstructorPage"));
 const ConfiguracionDocumentalPage = lazy(() => import("@/pages/maquetas/documentos/ConfiguracionDocumentalPage"));
@@ -178,6 +181,8 @@ const enrutador = createBrowserRouter(
               <Route path="inicio" element={<InicioSgsstPage />} />
               <Route path="estandares" element={<EstandaresSgsstPage />} />
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
+              <Route path="inspecciones" element={<InspeccionesMaquetaPage />} />
+              <Route path="vencimientos" element={<VencimientosMaquetaPage />} />
               <Route path="documentos" element={<DocumentosPage />} />
               <Route path="documentos/configuracion" element={<ConfiguracionDocumentalPage />} />
               <Route path="documentos/:codigo" element={<ConstructorPage />} />
@@ -307,6 +312,7 @@ const enrutador = createBrowserRouter(
               <Route path="examenes" element={<ExamenesPage />} />
               <Route path="formacion" element={<FormacionPage />} />
               <Route path="casos" element={<CasosPage />} />
+              <Route path="inspecciones" element={<InspeccionesPage />} />
               <Route path="tablero" element={<TableroPage clave="resumen" antetitulo="Seguridad y salud" descripcion="Las cifras del sistema de un vistazo. Cada una sale del módulo donde se trabaja y la puedes abrir para ver el detalle." />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />

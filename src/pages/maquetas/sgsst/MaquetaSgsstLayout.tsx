@@ -2,7 +2,7 @@
 // búsqueda rápida (Ctrl/⌘ + K). Solo existe en desarrollo.
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { CalendarRange, ClipboardCheck, FileText, Gauge, Map, Search, ShieldAlert } from "lucide-react";
+import { AlarmClock, CalendarRange, ClipboardCheck, ListChecks, FileText, Gauge, Map, Search, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -15,6 +15,7 @@ import {
 import RoleSidebar from "@/features/navigation/components/RoleSidebar";
 import type { NavigationEntry } from "@/features/navigation/navigationTree";
 import { Pill } from "@/shared/ui/Pill";
+import { Ambiente } from "@/shared/ui/ambiente";
 import { ESTANDARES } from "./estandares";
 import { rutaEstandar } from "./modelo";
 
@@ -25,6 +26,8 @@ const MENU: NavigationEntry[] = [
   { label: "Estándares", to: "/maquetas/sgsst/estandares", icon: ClipboardCheck },
   { label: "Plan de trabajo", to: "/maquetas/sgsst/plan", icon: CalendarRange },
   { label: "Documentos", to: "/maquetas/sgsst/documentos", icon: FileText },
+  { label: "Inspecciones", to: "/maquetas/sgsst/inspecciones", icon: ListChecks },
+  { label: "Vencimientos", to: "/maquetas/sgsst/vencimientos", icon: AlarmClock },
 ];
 
 export default function MaquetaSgsstLayout() {
@@ -62,7 +65,8 @@ export default function MaquetaSgsstLayout() {
         footerLink=""
         footerLinkLabel=""
       />
-      <main className="min-w-0 flex-1 p-3 sm:p-6">
+      <main className="relative isolate min-w-0 flex-1 p-3 sm:p-6">
+        <Ambiente composicion="puntos" intensidad="sutil" />
         <div className="mx-auto max-w-7xl space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Pill tono="atencion">Maqueta · datos de ejemplo, nada se guarda</Pill>
