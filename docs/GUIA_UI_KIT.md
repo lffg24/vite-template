@@ -63,6 +63,7 @@ Archivo: `src/pages/dev/CatalogoUiKitPage.tsx`.
 | Una lista sin nada | `EstadoVacio` | `shared/ui/EstadoVacio.tsx` |
 | Carga de una forma conocida | `Esqueleto` | `shared/ui/Esqueleto.tsx` |
 | Listar registros | `TablaDatos` | `shared/ui/TablaDatos.tsx` |
+| Tabla que junto a la barra lateral esconde columnas | `TablaDatos tarjetasBajo={px}` | `shared/ui/TablaDatos.tsx` |
 | Paginar por cursor un listado del servidor | `useListadoCursor` + `TablaDatos` | `hooks/useListadoCursor.ts` |
 | Buscar en un listado del servidor | `BuscadorListado` (en la `cabecera` de la tabla) | `shared/ui/BuscadorListado.tsx` |
 | Un listado que no cargó | `ErrorDeCarga` | `shared/ui/ErrorDeCarga.tsx` |

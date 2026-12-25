@@ -198,16 +198,18 @@ export default function InspeccionesPage() {
       ) : (
         <>
           {resumen ? (
-            <div className="grid gap-3 sm:grid-cols-3">
-              <IndicadorKpi
-                etiqueta="Cumplimiento (90 días)" valor={porcentaje(resumen.cumplimiento)} icono={CheckCircle2}
-                contexto={`${resumen.enviadas} inspecciones enviadas`}
-              />
-              <IndicadorKpi
-                etiqueta="Hallazgos" valor={resumen.hallazgos} icono={AlertTriangle}
-                tono={resumen.hallazgos_sin_caso ? "atencion" : "neutro"} contexto={`${resumen.hallazgos_sin_caso} sin caso de seguimiento`}
-              />
-              <IndicadorKpi etiqueta="Borradores" valor={resumen.borradores} icono={ClipboardList} contexto="No cuentan en las cifras" />
+            <div className="@container">
+              <div className="grid gap-3 @[36rem]:grid-cols-3">
+                <IndicadorKpi
+                  etiqueta="Cumplimiento (90 días)" valor={porcentaje(resumen.cumplimiento)} icono={CheckCircle2}
+                  contexto={resumen.enviadas === 1 ? "1 inspección enviada" : `${resumen.enviadas} inspecciones enviadas`}
+                />
+                <IndicadorKpi
+                  etiqueta="Hallazgos" valor={resumen.hallazgos} icono={AlertTriangle}
+                  tono={resumen.hallazgos_sin_caso ? "atencion" : "neutro"} contexto={`${resumen.hallazgos_sin_caso} sin caso de seguimiento`}
+                />
+                <IndicadorKpi etiqueta="Borradores" valor={resumen.borradores} icono={ClipboardList} contexto="No cuentan en las cifras" />
+              </div>
             </div>
           ) : null}
 
@@ -233,6 +235,7 @@ export default function InspeccionesPage() {
                 <TablaDatos<Inspeccion>
                   etiquetaTabla="Inspecciones"
                   etiquetaElemento="inspecciones"
+                  tarjetasBajo={640}
                   filas={datos?.elementos ?? []}
                   cargando={datos === null}
                   claveFila={(i) => i.id}
@@ -253,6 +256,7 @@ export default function InspeccionesPage() {
                 <TablaDatos<Plantilla>
                   etiquetaTabla="Listas de chequeo"
                   etiquetaElemento="listas"
+                  tarjetasBajo={720}
                   filas={plantillas ?? []}
                   cargando={plantillas === null}
                   claveFila={(p) => p.id}
