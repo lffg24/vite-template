@@ -555,7 +555,7 @@ export function TablaDatos<T>({
       )}
     </TablaPanel>
   );
-  return tarjetasBajo ? <div ref={medidaRef} className="min-w-0">{panel}</div> : panel;
+  return tarjetasBajo ? <div ref={medidaRef} className="min-w-0">{panel}</div> : panel;
 }
 
 /**
