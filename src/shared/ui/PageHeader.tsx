@@ -132,7 +132,7 @@ export function PageHeader({
   return (
     <section
       className={cn(
-        "rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs sm:p-6",
+        "@container rounded-rel-panel border border-rel-border bg-rel-surface p-4 shadow-xs sm:p-6",
         ambiente && "relative isolate",
         className
       )}
@@ -156,9 +156,10 @@ export function PageHeader({
           </div>
         </div>
         {illustration ? (
-          // Adorno opcional del encabezado claro: solo en pantallas anchas, nunca
-          // empuja la acción principal ni el título (`aria-hidden`, sin interacción).
-          <div className="pointer-events-none ml-auto hidden h-28 w-36 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
+          // Adorno opcional del encabezado claro: solo si la CABECERA es ancha (se
+          // mide ella, no la pantalla: con menú lateral no coinciden). Nunca empuja
+          // la acción principal a otra fila (`aria-hidden`, sin interacción).
+          <div className="pointer-events-none ml-auto hidden h-28 w-36 shrink-0 items-center justify-center @[56rem]:flex" aria-hidden="true">
             <Illustration name={illustration} variant="spot" size="full" decorative className="max-h-24 w-full object-contain" />
           </div>
         ) : null}

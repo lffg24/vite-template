@@ -28,3 +28,6 @@ export function escribirCuenta(g: CuentasReporte): string {
 const MES = new Intl.DateTimeFormat("es-CO", { month: "short", timeZone: "UTC" });
 export const escribirMes = (mes: string) =>
   `${MES.format(new Date(`${mes}-15T12:00:00Z`)).replace(".", "")} ${mes.slice(0, 4)}`;
+
+/** Las píldoras de segundo nivel miden lo que se puede pulsar. */
+export const PILDORAS = "[&>button]:min-h-11";

@@ -48,6 +48,10 @@ const ProgramaPage = lazy(() => import("@/features/programas/ProgramaPage"));
 const InicioSgsstReal = lazy(() => import("@/features/inicio/InicioSgsstPage"));
 const FormacionPage = lazy(() => import("@/features/formacion/FormacionPage"));
 const CasosPage = lazy(() => import("@/features/casos/CasosPage"));
+const InspeccionesPage = lazy(() => import("@/features/inspecciones/InspeccionesPage"));
+const VencimientosPage = lazy(() => import("@/features/vencimientos/VencimientosPage"));
+const AccionesPage = lazy(() => import("@/features/acciones/AccionesPage"));
+const IndicadoresPage = lazy(() => import("@/features/indicadores/IndicadoresPage"));
 const TableroPage = lazy(() => import("@/features/tableros/TableroPage"));
 const ExamenesPage = lazy(() => import("@/features/examenes/ExamenesPage"));
 const EncuestasCxPage = lazy(() => import("@/pages/cx/EncuestasCxPage"));
@@ -117,6 +121,10 @@ const PeligrosPage = lazy(() => import("@/pages/maquetas/sgsst/PeligrosPage"));
 const InicioSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/InicioSgsstPage"));
 const EstandaresSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/EstandaresSgsstPage"));
 const PlanTrabajoSgsstPage = lazy(() => import("@/pages/maquetas/sgsst/PlanTrabajoSgsstPage"));
+const InspeccionesMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/InspeccionesPage"));
+const VencimientosMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/VencimientosPage"));
+const AccionesMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/AccionesPage"));
+const IndicadoresMaquetaPage = lazy(() => import("@/pages/maquetas/sgsst/IndicadoresPage"));
 const DocumentosPage = lazy(() => import("@/pages/maquetas/documentos/DocumentosPage"));
 const ConstructorPage = lazy(() => import("@/pages/maquetas/documentos/ConstructorPage"));
 const ConfiguracionDocumentalPage = lazy(() => import("@/pages/maquetas/documentos/ConfiguracionDocumentalPage"));
@@ -178,6 +186,10 @@ const enrutador = createBrowserRouter(
               <Route path="inicio" element={<InicioSgsstPage />} />
               <Route path="estandares" element={<EstandaresSgsstPage />} />
               <Route path="plan" element={<PlanTrabajoSgsstPage />} />
+              <Route path="inspecciones" element={<InspeccionesMaquetaPage />} />
+              <Route path="vencimientos" element={<VencimientosMaquetaPage />} />
+              <Route path="acciones" element={<AccionesMaquetaPage />} />
+              <Route path="indicadores" element={<IndicadoresMaquetaPage />} />
               <Route path="documentos" element={<DocumentosPage />} />
               <Route path="documentos/configuracion" element={<ConfiguracionDocumentalPage />} />
               <Route path="documentos/:codigo" element={<ConstructorPage />} />
@@ -297,8 +309,8 @@ const enrutador = createBrowserRouter(
               <Route index element={<ResultadosCxPage />} />
             </Route>
             <Route path="/sgsst" element={<SgsstLayout />}>
-              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos" }} />} />
-              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" />} />
+              <Route path="mapa" element={<MapaCumplimientoPage base="/sgsst/mapa" rutas={{ Documentos: "/sgsst/documentos", Indicadores: "/sgsst/indicadores", "Acciones y mejora": "/sgsst/acciones" }} />} />
+              <Route path="peligros" element={<MatrizPage base="/sgsst/peligros" antetitulo="Seguridad y salud" rutaCentros="/sgsst/configuracion/estructura?vista=centros" accionesEn="/sgsst/acciones" />} />
               <Route path="configuracion/estructura" element={<EstructuraPage />} />
               <Route path="documentos" element={<ListadoDocumentosPage base="/sgsst/documentos" sistemaSugerido="SST" />} />
               <Route path="programas" element={<ProgramasPage base="/sgsst/programas" />} />
@@ -307,6 +319,10 @@ const enrutador = createBrowserRouter(
               <Route path="examenes" element={<ExamenesPage />} />
               <Route path="formacion" element={<FormacionPage />} />
               <Route path="casos" element={<CasosPage />} />
+              <Route path="inspecciones" element={<InspeccionesPage />} />
+              <Route path="vencimientos" element={<VencimientosPage />} />
+              <Route path="acciones" element={<AccionesPage />} />
+              <Route path="indicadores" element={<IndicadoresPage />} />
               <Route path="tablero" element={<TableroPage clave="resumen" antetitulo="Seguridad y salud" descripcion="Las cifras del sistema de un vistazo. Cada una sale del módulo donde se trabaja y la puedes abrir para ver el detalle." />} />
               <Route path="documentos/codificacion" element={<CodificacionPage base="/sgsst/documentos" />} />
               <Route path="documentos/:documentoId" element={<DocumentoPage base="/sgsst/documentos" />} />

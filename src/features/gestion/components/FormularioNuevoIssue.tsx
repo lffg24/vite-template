@@ -213,7 +213,7 @@ export function FormularioNuevoIssue({
               <Label htmlFor="nuevo-issue-asignado">Persona asignada</Label>
               <Desplegable id="nuevo-issue-asignado" value={asignado} onChange={(e) => setAsignado(e.target.value)}>
                 <option value="">Sin asignar</option>
-                {miembros.map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.nombre}</option>)}
+                {miembros.filter((m) => m.rol !== "OBSERVADOR").map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.nombre}</option>)}
               </Desplegable>
             </div>
             <div className="space-y-2">

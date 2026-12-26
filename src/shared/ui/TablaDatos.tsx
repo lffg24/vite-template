@@ -49,6 +49,7 @@ import type { IllustrationName } from "./illustration";
 import { CursorPagination, StandardPagination } from "@/components/common/StandardPagination";
 import { Esqueleto, useCargaVisible } from "./Esqueleto";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useAnchoMenorQue } from "@/hooks/useAnchoMenorQue";
 import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { TablaBody, TablaHead, TablaPanel } from "./Panel";
 
@@ -192,6 +193,7 @@ export function TablaDatos<T>({
   escenaVacio = "ninguna",
   pieSoloSiExcede = false,
   alActivarFila,
+  tarjetasBajo,
 }: {
   filas: T[];
   columnas: ColumnaTabla<T>[];
@@ -242,6 +244,12 @@ export function TablaDatos<T>({
    * (enlace, botón, casilla) conserva su propio efecto.
    */
   alActivarFila?: (fila: T) => void;
+  /**
+   * Opt-in: ancho del CONTENEDOR (px) por debajo del cual se pintan tarjetas,
+   * aunque la ventana no sea de móvil. Para tablas que no caben junto a la
+   * barra lateral y esconderían columnas o acciones.
+   */
+  tarjetasBajo?: number;
 }) {
   const [ordenPropio, setOrdenPropio] = useState<Orden | null>(
     ordenInicial ? { clave: ordenInicial.clave, direccion: ordenInicial.direccion ?? "asc" } : null
@@ -311,7 +319,9 @@ export function TablaDatos<T>({
   // `useIsMobile` ya existía (lo usa la barra lateral) y corta en el mismo
   // ancho que `md`. Se reutiliza en vez de añadir una segunda idea de «móvil»,
   // que es justo cómo aparecen dos definiciones de lo mismo.
-  const esMovil = useIsMobile();
+  const enMovil = useIsMobile();
+  const [medidaRef, estrecho] = useAnchoMenorQue(tarjetasBajo);
+  const esMovil = enMovil || estrecho;
 
   const { titulares, acciones, detalle } = repartirMovil(columnas);
   /* Los primeros 300 ms de espera no se pintan. Por debajo de ese umbral el
@@ -353,7 +363,7 @@ export function TablaDatos<T>({
     </div>
   );
 
-  return (
+  const panel = (
     <TablaPanel
       cabecera={cabecera}
       aria-busy={cargando || undefined}
@@ -545,6 +555,7 @@ export function TablaDatos<T>({
       )}
     </TablaPanel>
   );
+  return tarjetasBajo ? <div ref={medidaRef} className="min-w-0">{panel}</div> : panel;
 }
 
 /**
