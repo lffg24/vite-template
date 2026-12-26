@@ -15,7 +15,8 @@ export function ActividadIssuePanel({
   alComentar,
 }: {
   datos: ReturnType<typeof useActividadIssue>;
-  alComentar: (texto: string) => Promise<void>;
+  /** Sin esto no se ofrece comentar. */
+  alComentar?: (texto: string) => Promise<void>;
 }) {
   const id = useId();
   const [texto, setTexto] = useState("");
@@ -26,7 +27,7 @@ export function ActividadIssuePanel({
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const limpio = texto.trim();
-    if (!limpio) return;
+    if (!limpio || !alComentar) return;
     setEnviando(true);
     setErrorEnvio(null);
     try {
@@ -53,7 +54,7 @@ export function ActividadIssuePanel({
         ]}
       >
         <div className="space-y-3 pt-3">
-          {enComentarios ? (
+          {enComentarios && alComentar ? (
             <form className="space-y-2" onSubmit={enviar}>
               <Textarea
                 aria-label="Agregar comentario"

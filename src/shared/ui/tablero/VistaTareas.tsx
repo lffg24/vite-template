@@ -197,7 +197,7 @@ export function VistaTareas<T>({
         <Tablero
           columnas={columnas}
           tareas={visibles}
-          alSolicitarMovimiento={alSolicitarMovimiento ?? (() => {})}
+          alSolicitarMovimiento={alSolicitarMovimiento}
           alAbrir={abrir}
           enVuelo={enVuelo}
           cargando={cargando}
