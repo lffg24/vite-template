@@ -102,3 +102,11 @@ describe("DialogoTransicion", () => {
     expect(screen.getByRole("button", { name: "Confirmar" })).toBeDisabled();
   });
 });
+
+describe("tablero de solo lectura", () => {
+  it("sin función de mover no ofrece arrastrar ni «Mover a»", () => {
+    render(<VistaTareas columnas={COLUMNAS} tareas={TAREAS} />);
+    expect(screen.queryByRole("button", { name: /más acciones para/i })).toBeNull();
+    expect(document.querySelector('[aria-roledescription="tarea movible"]')).toBeNull();
+  });
+});
