@@ -40,6 +40,8 @@ export interface ContextoVentanaIssue {
   miembros: MiembroGestion[];
   servicios: ServicioGestion[];
   clientes: ClienteGestion[];
+  /** Observador: consulta sin poder cambiar nada. */
+  soloLectura?: boolean;
   /** Último issue creado o editado: actualiza las subtareas ya cargadas. */
   cambio: CambioIssue | null;
   /** Se creó un issue desde esta ventana. */
@@ -115,7 +117,8 @@ export function VentanaIssue({
   }, [issue, aplicar, espacioId, proyectoId, ambito, recargar]);
 
   const padre = issue?.padre_issue_id ? (issues.find((i) => i.id === issue.padre_issue_id) ?? null) : null;
-  const crearRapida = issue && tiposHijo.length > 0 ? async (datos: { titulo: string; descripcion: string; opcion: string }) => {
+  const soloLectura = Boolean(contexto.soloLectura);
+  const crearRapida = !soloLectura && issue && tiposHijo.length > 0 ? async (datos: { titulo: string; descripcion: string; opcion: string }) => {
     const creada = await aplicar(() => crearIssueGestion(espacioId, proyectoId, {
       tipo_codigo: datos.opcion || tiposHijo[0].valor, titulo: datos.titulo, prioridad: "MEDIA",
       padre_issue_id: issue.id, ...(datos.descripcion ? { descripcion: datos.descripcion } : {}),
@@ -136,22 +139,23 @@ export function VentanaIssue({
           tipos={tiposHijo}
           alAbrir={contexto.alAbrirIssue}
           alCrearRapida={crearRapida}
-          alCrearCompleta={tiposHijo.length > 0 ? () => contexto.alNuevaSubtarea(issue) : undefined}
+          alCrearCompleta={!soloLectura && tiposHijo.length > 0 ? () => contexto.alNuevaSubtarea(issue) : undefined}
         />
       )}
       definicion={definicion}
       miembros={contexto.miembros}
       servicios={contexto.servicios}
       clientes={contexto.clientes}
-      actividad={<ActividadIssuePanel key={`actividad-${issue.id}`} datos={actividad} alComentar={alComentar} />}
+      actividad={<ActividadIssuePanel key={`actividad-${issue.id}`} datos={actividad} alComentar={soloLectura ? undefined : alComentar} />}
       alEditar={alEditar}
       alTransicionar={alTransicionar}
       alAbrirIssue={contexto.alAbrirIssue}
       disposicion={disposicion}
+      soloLectura={soloLectura}
     />
   ) : null;
 
-  const descripcionOculta = `Detalle de ${issue?.clave ?? "issue"}. Los datos se editan haciendo clic sobre ellos.`;
+  const descripcionOculta = `Detalle de ${issue?.clave ?? "issue"}. ${contexto.soloLectura ? "Solo lectura." : "Los datos se editan haciendo clic sobre ellos."}`;
 
   if (disposicion === "modal") {
     return (

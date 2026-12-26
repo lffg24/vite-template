@@ -72,6 +72,7 @@ export function DetalleIssue({
   alTransicionar,
   alAbrirIssue,
   disposicion,
+  soloLectura = false,
 }: {
   issue: IssueGestion;
   padre: IssueGestion | null;
@@ -88,6 +89,8 @@ export function DetalleIssue({
   alTransicionar: (destino: string, comentario?: string) => Promise<void>;
   alAbrirIssue: (issue: IssueGestion) => void;
   disposicion: "modal" | "lateral";
+  /** Quien solo observa lee los mismos datos, sin ningún control para cambiarlos. */
+  soloLectura?: boolean;
 }) {
   const esModal = disposicion === "modal";
   const idComentario = useId();
@@ -143,6 +146,7 @@ export function DetalleIssue({
       case "texto_largo":
         return (
           <CampoEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             tipo={campo.tipo === "texto" ? "texto" : "textoLargo"}
             valor={comoTexto}
@@ -153,6 +157,7 @@ export function DetalleIssue({
       case "numero":
         return (
           <CampoEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             tipo="numero"
             valor={comoTexto}
@@ -163,6 +168,7 @@ export function DetalleIssue({
       case "fecha":
         return (
           <CampoEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             tipo="fecha"
             valor={comoTexto}
@@ -172,6 +178,7 @@ export function DetalleIssue({
       case "seleccion":
         return (
           <SeleccionEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             opciones={(campo.opciones ?? []).map((o) => ({ valor: o, etiqueta: o }))}
             valor={comoTexto}
@@ -183,6 +190,7 @@ export function DetalleIssue({
       case "booleano":
         return (
           <SeleccionEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             opciones={[{ valor: "true", etiqueta: "Sí" }, { valor: "false", etiqueta: "No" }]}
             valor={valor === true ? "true" : valor === false ? "false" : ""}
@@ -193,6 +201,7 @@ export function DetalleIssue({
       case "seleccion_multiple":
         return (
           <EtiquetasEnLinea
+            soloLectura={soloLectura}
             etiqueta={campo.etiqueta}
             valores={Array.isArray(valor) ? valor.map(String) : []}
             opciones={campo.opciones ?? []}
@@ -215,13 +224,13 @@ export function DetalleIssue({
       <Desplegable
         aria-label="Estado"
         value={issue.estado_codigo}
-        disabled={destinos.length === 0}
+        disabled={soloLectura || destinos.length === 0}
         onChange={(e) => { void cambiarEstado(e.target.value); }}
       >
         <option value={issue.estado_codigo}>{issue.estado_nombre}</option>
         {destinos.map((t) => <option key={t.hacia} value={t.hacia}>{nombreEstado(t.hacia)}</option>)}
       </Desplegable>
-      {destinos.length === 0 ? <p className="text-xs text-rel-muted">Este estado no tiene transiciones disponibles.</p> : null}
+      {!soloLectura && destinos.length === 0 ? <p className="text-xs text-rel-muted">Este estado no tiene transiciones disponibles.</p> : null}
       {errorEstado ? <p role="alert" className="text-sm text-rel-danger">{errorEstado}</p> : null}
     </Fila>
   );
@@ -230,6 +239,7 @@ export function DetalleIssue({
     <div className={cn("grid gap-4", !esModal && "sm:grid-cols-2")}>
       <Fila etiqueta="Persona asignada">
         <SeleccionEnLinea
+          soloLectura={soloLectura}
           etiqueta="Persona asignada"
           opciones={miembros.filter((m) => m.rol !== "OBSERVADOR").map((m) => ({ valor: String(m.usuario_id), etiqueta: m.nombre }))}
           valor={issue.asignado_a === null ? "" : String(issue.asignado_a)}
@@ -240,6 +250,7 @@ export function DetalleIssue({
       </Fila>
       <Fila etiqueta="Prioridad">
         <SeleccionEnLinea
+          soloLectura={soloLectura}
           etiqueta="Prioridad"
           opciones={PRIORIDADES}
           valor={issue.prioridad}
@@ -248,6 +259,7 @@ export function DetalleIssue({
       </Fila>
       <Fila etiqueta="Fecha de inicio">
         <CampoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Fecha de inicio"
           tipo="fecha"
           valor={issue.fecha_inicio ?? ""}
@@ -257,6 +269,7 @@ export function DetalleIssue({
       </Fila>
       <Fila etiqueta="Fecha de vencimiento">
         <CampoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Fecha de vencimiento"
           tipo="fecha"
           valor={issue.fecha_vencimiento ?? ""}
@@ -266,6 +279,7 @@ export function DetalleIssue({
       </Fila>
       <Fila etiqueta="Horas estimadas">
         <CampoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Horas estimadas"
           tipo="numero"
           minimo={0}
@@ -279,6 +293,7 @@ export function DetalleIssue({
       {!esSubtarea ? (
         <Fila etiqueta="Horas contratadas">
           <CampoEnLinea
+            soloLectura={soloLectura}
             etiqueta="Horas contratadas"
             tipo="numero"
             minimo={0}
@@ -292,6 +307,7 @@ export function DetalleIssue({
       ) : null}
       <Fila etiqueta="Servicio prestado">
         <SeleccionEnLinea
+          soloLectura={soloLectura}
           etiqueta="Servicio prestado"
           opciones={servicios.map((s) => ({ valor: s.id, etiqueta: s.nombre }))}
           valor={issue.servicio_id ?? ""}
@@ -305,6 +321,7 @@ export function DetalleIssue({
       <Fila etiqueta="Cliente">
         {nombreLibre ? (
           <CampoEnLinea
+            soloLectura={soloLectura}
             etiqueta="Nombre del cliente"
             valor=""
             vacio="Escribe el nombre del cliente"
@@ -315,6 +332,7 @@ export function DetalleIssue({
           />
         ) : (
           <SeleccionEnLinea
+            soloLectura={soloLectura}
             etiqueta="Cliente"
             opciones={clientes.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
             valor={issue.cliente_etiqueta ? "etiqueta" : (issue.cliente_empresa_id ?? "")}
@@ -339,6 +357,7 @@ export function DetalleIssue({
       {!esSubtarea ? (
         <Fila etiqueta="Correos del cliente">
           <EtiquetasEnLinea
+            soloLectura={soloLectura}
             etiqueta="Correos del cliente"
             valores={issue.cliente_correos}
             validar={validarCorreo}
@@ -365,6 +384,7 @@ export function DetalleIssue({
     <div className="min-w-0 space-y-6">
       <Fila etiqueta="Descripción">
         <TextoEnriquecidoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Descripción"
           valor={issue.descripcion_rica ?? (issue.descripcion ? documentoDesdeTexto(issue.descripcion) : null)}
           vacio="Agrega una descripción…"
@@ -376,6 +396,7 @@ export function DetalleIssue({
 
       <Fila etiqueta="Link de entrega">
         <CampoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Link de entrega"
           valor={issue.link_entrega ?? ""}
           vacio="Agregar el link de entrega…"
@@ -412,6 +433,7 @@ export function DetalleIssue({
           ) : null}
         </div>
         <CampoEnLinea
+          soloLectura={soloLectura}
           etiqueta="Resumen"
           variante="titulo"
           valor={issue.titulo}

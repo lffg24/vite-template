@@ -53,7 +53,7 @@ const VISTAS: readonly Vista[] = ["resumen", "matriz", "versiones"];
 
 type Panel = "" | "configuracion" | "version" | "participantes" | "comunicacion" | "nueva";
 
-export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: string; antetitulo: string; /** Dónde se registran los centros de trabajo, si la matriz los necesita. */ rutaCentros?: string }) {
+export default function MatrizPage({ base, antetitulo, rutaCentros, accionesEn }: { base: string; antetitulo: string; /** Dónde se registran los centros de trabajo, si la matriz los necesita. */ rutaCentros?: string; accionesEn?: string }) {
   const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const [portada, setPortada] = useState<PortadaMatriz | null>(null);
@@ -602,6 +602,7 @@ export default function MatrizPage({ base, antetitulo, rutaCentros }: { base: st
           metodo={metodo}
           fila={enEdicion}
           puedeSeguir={permisos.elaborar && vigente}
+          accionesEn={accionesEn}
           alCerrar={() => setAbierta("")}
           alCambiar={cargarDetalle}
         />

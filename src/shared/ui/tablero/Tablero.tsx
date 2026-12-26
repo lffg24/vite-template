@@ -71,22 +71,21 @@ function TarjetaArrastrable<T>({
   tarea: TareaVista<T>;
   columnas: ColumnaTablero[];
   alAbrir?: (t: TareaVista<T>) => void;
-  alSolicitarMovimiento: SolicitudMovimiento<T>;
+  alSolicitarMovimiento?: SolicitudMovimiento<T>;
   enVuelo: boolean;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: tarea.id,
-    disabled: enVuelo,
+    disabled: enVuelo || !alSolicitarMovimiento,
   });
   return (
     <div
       ref={setNodeRef}
-      {...attributes}
-      {...listeners}
+      {...(alSolicitarMovimiento ? { ...attributes, ...listeners } : {})}
       // dnd-kit pone `role="button"`: aquí la tarjeta es un `article` con un
       // botón dentro, y dos botones anidados confundirían al lector de pantalla.
       role="group"
-      aria-roledescription="tarea movible"
+      aria-roledescription={alSolicitarMovimiento ? "tarea movible" : undefined}
       aria-label={tarea.titulo}
       // El original se queda como hueco tenue mientras la copia viaja.
       className={cn("touch-manipulation rounded-rel-card outline-hidden focus-visible:ring-2 focus-visible:ring-rel-primary", isDragging && "opacity-35")}
@@ -118,7 +117,7 @@ function Columna<T>({
   tareas: TareaVista<T>[];
   columnas: ColumnaTablero[];
   alAbrir?: (t: TareaVista<T>) => void;
-  alSolicitarMovimiento: SolicitudMovimiento<T>;
+  alSolicitarMovimiento?: SolicitudMovimiento<T>;
   enVuelo: ReadonlySet<string>;
   cargando: boolean;
 }) {
@@ -193,7 +192,8 @@ export function Tablero<T>({
 }: {
   columnas: ColumnaTablero[];
   tareas: TareaVista<T>[];
-  alSolicitarMovimiento: SolicitudMovimiento<T>;
+  /** Sin esto el tablero es de solo lectura: ni arrastre ni «Mover a…». */
+  alSolicitarMovimiento?: SolicitudMovimiento<T>;
   alAbrir?: (tarea: TareaVista<T>) => void;
   /** Ids de tareas cuyo movimiento se está guardando. */
   enVuelo?: ReadonlySet<string>;
@@ -223,7 +223,7 @@ export function Tablero<T>({
     setActiva(null);
     const tarea = tareas.find((t) => t.id === e.active.id);
     const destino = columnas.find((c) => c.id === e.over?.id);
-    if (tarea && destino && destino.id !== tarea.columna) alSolicitarMovimiento(tarea, destino);
+    if (tarea && destino && destino.id !== tarea.columna) alSolicitarMovimiento?.(tarea, destino);
   }
 
   return (

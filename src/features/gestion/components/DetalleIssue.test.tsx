@@ -205,4 +205,14 @@ describe("DetalleIssue", () => {
       await waitFor(() => expect(p.alEditar).toHaveBeenCalledWith({ campos: {} }));
     });
   });
+
+  it("de solo lectura muestra los datos sin un solo control para cambiarlos", () => {
+    montar(issueDePrueba({ cliente_correos: ["a@cliente.com"] }), { soloLectura: true });
+    expect(screen.queryByRole("button", { name: /editar/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /quitar/i })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    const controles = screen.queryAllByRole("combobox");
+    expect(controles.every((c) => (c as HTMLSelectElement).disabled)).toBe(true);
+    expect(screen.getByText("a@cliente.com")).toBeTruthy();
+  });
 });

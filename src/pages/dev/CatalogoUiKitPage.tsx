@@ -92,6 +92,8 @@ import { DialogoCargaMasiva } from "@/shared/ui/DialogoCargaMasiva";
 import { GrupoDeCampos } from "@/shared/ui/GrupoDeCampos";
 import { NumeroQueCuenta } from "@/shared/ui/NumeroQueCuenta";
 import { OpcionesExcluyentes } from "@/shared/ui/OpcionesExcluyentes";
+import { OpcionesSegmentadas } from "@/shared/ui/OpcionesSegmentadas";
+import { formatearDia } from "@/shared/formato/fecha";
 import { OpcionesMultiples } from "@/shared/ui/OpcionesMultiples";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PanelLateral } from "@/shared/ui/PanelLateral";
@@ -137,6 +139,8 @@ import {
   Histograma,
   LineaTemporal,
   Mancuerna,
+  MiniTendencia,
+  TarjetaIndicador,
 } from "@/shared/ui/reporte";
 import { CifraDelCuadro } from "@/shared/ui/cuadro/CifraDelCuadro";
 import { CuadroDeMando } from "@/shared/ui/cuadro/CuadroDeMando";
@@ -756,6 +760,21 @@ export default function CatalogoUiKitPage() {
               </GrupoDeCampos>
             </Pieza>
             <Pieza
+              nombre="OpcionesSegmentadas"
+              archivo="shared/ui/OpcionesSegmentadas.tsx"
+              cuando="Responder eligiendo una de 2 a 4 opciones cortas en listas de chequeo y formularios. Ocupa el ancho en columnas iguales."
+            >
+              <OpcionesSegmentadas
+                leyenda={`Las salidas están despejadas (revisión del ${formatearDia("2026-12-18")})`}
+                valor={unica}
+                alCambiar={setUnica}
+                opciones={[
+                  { valor: "a", etiqueta: "Cumple", tono: "exito" },
+                  { valor: "b", etiqueta: "No cumple", tono: "peligro" },
+                ]}
+              />
+            </Pieza>
+            <Pieza
               nombre="OpcionesExcluyentes · OpcionesMultiples"
               archivo="shared/ui/Opciones*.tsx"
               cuando="Elegir una (radio) o varias (casillas) entre pocas. Más de 7 opciones: un Desplegable."
@@ -1275,6 +1294,24 @@ export default function CatalogoUiKitPage() {
               />
             </Pieza>
             <Pieza
+              nombre="MiniTendencia"
+              archivo="shared/ui/reporte/MiniTendencia.tsx"
+              cuando="La forma de una serie dentro de una tarjeta, con la meta punteada. Sin ejes."
+            >
+              <div className="max-w-xs">
+                <MiniTendencia etiqueta="Frecuencia de ejemplo" valores={[2.1, 1.4, null, 1.9, 0.8]} meta={1} />
+              </div>
+            </Pieza>
+            <Pieza
+              nombre="TarjetaIndicador"
+              archivo="shared/ui/reporte/TarjetaIndicador.tsx"
+              cuando="Rejilla de indicadores con meta: estado, cifra, tendencia y un clic a la ficha."
+            >
+              <div className="max-w-xs">
+                <TarjetaIndicador nombre="Frecuencia de ejemplo" estado={{ texto: "En meta", tono: "exito" }} valor="0,7" referencia="meta máx. 1" serie={[2.1, 1.4, null, 0.7]} meta={1} etiquetaSerie="Frecuencia de ejemplo" pie="Resultado · Calculado" alAbrir={() => {}} />
+              </div>
+            </Pieza>
+            <Pieza
               nombre="CuadroDeMando"
               archivo="shared/ui/cuadro/CuadroDeMando.tsx"
               cuando="Un tablero de cifras parametrizable: la rejilla recibe cifras ya calculadas por el servidor y las coloca."
@@ -1346,7 +1383,12 @@ export default function CatalogoUiKitPage() {
               />
               <div className="mt-5 max-w-sm">
                 <BarrasClasificadas compacta etiqueta="Temas en panel estrecho" dominio={[0, 100]} formatear={v => `${v} %`}
-                  filas={[{ clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" }]}
+                  porPagina={2} etiquetaElemento="temas"
+                  filas={[
+                    { clave: "atencion", nombre: "Atención del personal", valor: 60, detalle: "12 de 20 comentarios" },
+                    { clave: "aseo", nombre: "Aseo", valor: 35, detalle: "7 de 20 comentarios" },
+                    { clave: "demora", nombre: "Demoras", valor: 20, detalle: "4 de 20 comentarios" },
+                  ]}
                 />
               </div>
             </Pieza>
@@ -1373,6 +1415,9 @@ export default function CatalogoUiKitPage() {
             >
               <HallazgoClave icono={ShieldCheck} titulo="Limpieza es donde más se separan los grupos" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
                 Promotores 4,42 frente a detractores 1,60. Es una asociación, no prueba de causa.
+              </HallazgoClave>
+              <HallazgoClave compacto icono={ShieldCheck} titulo="El mismo hallazgo, como fila de un panel" accion={{ etiqueta: "Ver la evidencia", alActivar: () => {} }}>
+                Varios caben en una lista sin una caja por cada uno.
               </HallazgoClave>
               <DatosDeGrafica>
                 <p className="text-sm text-rel-muted">Aquí va un `TablaDatos` con `pieSoloSiExcede`.</p>

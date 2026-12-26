@@ -55,7 +55,6 @@ export function ListaTareas<T>({
         </span>
       ),
       valor: (t) => t.clave,
-      movil: "pie",
     },
     {
       clave: "titulo",
@@ -91,7 +90,6 @@ export function ListaTareas<T>({
         return <Pill tono={c?.tono ?? "neutro"}>{c?.titulo ?? t.columna}</Pill>;
       },
       valor: (t) => columnas.findIndex((c) => c.id === t.columna),
-      movil: "pie",
     },
     {
       clave: "prioridad",
@@ -99,7 +97,6 @@ export function ListaTareas<T>({
       ordenable: true,
       celda: (t) => (t.prioridad ? <IndicadorPrioridad prioridad={t.prioridad} conTexto /> : <span className="text-rel-muted">—</span>),
       valor: (t) => (t.prioridad ? ORDEN_PRIORIDAD[t.prioridad] : 99),
-      movil: "pie",
     },
     {
       clave: "responsables",
@@ -133,19 +130,21 @@ export function ListaTareas<T>({
           <span className="text-rel-muted">—</span>
         ),
       valor: (t) => t.vence,
-      movil: "pie",
     },
   ];
 
   return (
     <TablaDatos
       filas={tareas}
-      columnas={definicion}
+      // Igual que el filtro de `VistaTareas`: sin ninguna prioridad, la columna solo pinta rayas.
+      columnas={definicion.filter((c) => c.clave !== "prioridad" || tareas.some((t) => t.prioridad))}
       claveFila={(t) => t.id}
       etiquetaTabla={etiquetaTabla}
       etiquetaElemento={etiquetaElemento}
       ordenInicial={{ clave: "clave" }}
       cargando={cargando}
+      // Junto al menú lateral una tabla de seis columnas no cabe aunque la ventana no sea de teléfono.
+      tarjetasBajo={640}
     />
   );
 }

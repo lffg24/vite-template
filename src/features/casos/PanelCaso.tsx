@@ -1,5 +1,6 @@
 // Un caso: en qué paso va, qué le falta para avanzar, sus plazos, soportes y bitácora.
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, Ban, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,12 @@ export function PanelCaso({
               <Pill tono="marca" punto={false}>{caso.paso_etiqueta}</Pill>
               {caso.anulado_motivo ? <span className="text-sm text-rel-muted">Motivo: {caso.anulado_motivo}</span> : null}
             </div>
+
+            {!caso.anulado_motivo ? (
+              <Link className="block text-sm font-semibold text-rel-primary underline" to={`/sgsst/acciones?origen=caso&id=${caso.id}`}>
+                Abrir acción de mejora
+              </Link>
+            ) : null}
 
             <ol className="flex flex-wrap gap-2" aria-label="Pasos del caso">
               {tipo.pasos.map((p) => (
