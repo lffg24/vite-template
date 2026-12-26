@@ -226,12 +226,13 @@ export default function GestionProyectoPage() {
   const contextoVentana = useMemo(() => configuracion ? {
     espacioId, proyectoId, ambito, definicion: configuracion.definicion, issues, miembros, servicios, clientes,
     cambio,
+    soloLectura,
     alCreado: registrarCreado,
     alActualizar: actualizarDesdeVentana,
     alConflicto: resolverConflicto,
     alAbrirIssue: abrirIssue,
     alNuevaSubtarea: abrirCreacionSubtarea,
-  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, actualizarDesdeVentana, mostrarSubtareas, resolverConflicto, abrirIssue]);
+  } : null, [configuracion, espacioId, proyectoId, ambito, issues, miembros, servicios, clientes, cambio, soloLectura, actualizarDesdeVentana, mostrarSubtareas, resolverConflicto, abrirIssue]);
 
   return (
     <div className="space-y-5">
@@ -289,7 +290,8 @@ export default function GestionProyectoPage() {
           <VistaTareas
             columnas={columnas}
             tareas={tareas}
-            alSolicitarMovimiento={moverIssue}
+            // Sin función de mover, el tablero no ofrece arrastrar: es lo que ve un observador.
+            alSolicitarMovimiento={soloLectura ? undefined : moverIssue}
             cargando={cargando}
             enVuelo={enVuelo}
             nombreElemento="issues"
