@@ -130,7 +130,7 @@ export function VentanaIssue({
       esSubtarea={esSubtarea}
       subtareas={esSubtarea ? null : (
         <SubtareasIssue
-          key={issue.id}
+          key={`subtareas-${issue.id}`}
           subtareas={subtareas}
           nombres={nombres}
           tipos={tiposHijo}
@@ -143,7 +143,7 @@ export function VentanaIssue({
       miembros={contexto.miembros}
       servicios={contexto.servicios}
       clientes={contexto.clientes}
-      actividad={<ActividadIssuePanel key={issue.id} datos={actividad} alComentar={alComentar} />}
+      actividad={<ActividadIssuePanel key={`actividad-${issue.id}`} datos={actividad} alComentar={alComentar} />}
       alEditar={alEditar}
       alTransicionar={alTransicionar}
       alAbrirIssue={contexto.alAbrirIssue}
