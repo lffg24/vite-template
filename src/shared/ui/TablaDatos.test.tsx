@@ -243,3 +243,26 @@ describe("Aviso", () => {
     expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 });
+
+describe("TablaDatos · tarjetas por ancho del contenedor", () => {
+  const conAncho = (ancho: number) =>
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(ancho);
+
+  it("si el contenedor es estrecho pinta tarjetas aunque la ventana sea ancha", () => {
+    const espia = conAncho(400);
+    pintar({ tarjetasBajo: 640 });
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(FILAS.length);
+    espia.mockRestore();
+  });
+
+  it("con sitio suficiente, o sin pedirlo, sigue siendo tabla", () => {
+    const espia = conAncho(900);
+    pintar({ tarjetasBajo: 640 });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    espia.mockReturnValue(400);
+    pintar();
+    expect(screen.getAllByRole("table")).toHaveLength(2);
+    espia.mockRestore();
+  });
+});

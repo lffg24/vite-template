@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CasoDetalle, CasoFila, ResumenCasos, TipoCaso } from "@/services/casosService";
@@ -60,7 +61,7 @@ beforeEach(() => {
 
 describe("Casos con seguimiento", () => {
   it("lista los casos con su paso, el plazo vencido y la persona reservada", async () => {
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     expect(await screen.findAllByText("Caída en bodega")).not.toHaveLength(0);
     expect(screen.getByText("Plazo vencido")).toBeInTheDocument();
     expect(screen.getByText("Reservada")).toBeInTheDocument();
@@ -70,21 +71,21 @@ describe("Casos con seguimiento", () => {
   it("sin casos muestra el vacío con la acción de registrar", async () => {
     servicio.resumenCasos.mockResolvedValue({ ...resumen, total: 0, abiertos: 0, plazos_vencidos: 0 });
     servicio.listarCasos.mockResolvedValue({ total: 0, pagina: 1, tamano: 25, items: [] });
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     expect(await screen.findByText(/Aún no hay casos en/)).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Registrar caso/ }).length).toBeGreaterThan(0);
   });
 
   it("quien solo consulta no ve registrar", async () => {
     servicio.obtenerPermisosCasos.mockResolvedValue({ gestionar: false, personas: false });
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     await screen.findAllByText("Caída en bodega");
     expect(screen.queryByRole("button", { name: /Registrar caso/ })).not.toBeInTheDocument();
   });
 
   it("abre el caso al pulsar la fila, muestra el plazo como sugerido y avanza con una nota", async () => {
     servicio.avanzarCaso.mockResolvedValue({ paso: "atendido" });
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     fireEvent.click((await screen.findAllByText("Reportado"))[0]);
     const panel = await screen.findByRole("dialog");
     expect(await within(panel).findByText(/Plazos sugeridos, pendientes de validar/)).toBeInTheDocument();
@@ -98,7 +99,7 @@ describe("Casos con seguimiento", () => {
     servicio.obtenerCaso.mockResolvedValue({
       ...detalle, siguiente: { clave: "atendido", etiqueta: "Atendido", faltan: [{ tipo: "soporte", clave: "informe_investigacion", etiqueta: "Informe de investigación" }] },
     });
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     fireEvent.click((await screen.findAllByText("Reportado"))[0]);
     const panel = await screen.findByRole("dialog");
     expect(await within(panel).findByText(/Para avanzar falta/)).toBeInTheDocument();
@@ -107,7 +108,7 @@ describe("Casos con seguimiento", () => {
 
   it("registra un caso: los campos salen del tipo y el número se valida", async () => {
     servicio.crearCaso.mockResolvedValue({ id: "c2", numero: 8 });
-    render(<CasosPage />);
+    render(<MemoryRouter><CasosPage /></MemoryRouter>);
     await screen.findAllByText("Caída en bodega");
     fireEvent.click(screen.getAllByRole("button", { name: /Registrar caso/ })[0]);
     const panel = await screen.findByRole("dialog");

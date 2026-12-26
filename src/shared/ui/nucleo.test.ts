@@ -1226,7 +1226,8 @@ describe("el núcleo es uno solo", () => {
   ];
 
   it("elegir una opcion sale de OpcionesExcluyentes, y esa deuda tampoco crece", () => {
-    const IMPLEMENTACION = ["shared/ui/OpcionesExcluyentes.tsx"];
+    // `OpcionesSegmentadas` es la hermana para respuestas cortas en fila.
+    const IMPLEMENTACION = ["shared/ui/OpcionesExcluyentes.tsx", "shared/ui/OpcionesSegmentadas.tsx"];
     const ESCALA = ["shared/ui/ScoreRail.tsx"];
 
     const locales = TODOS.filter((ruta) => contenido(ruta).includes('type="radio"'))

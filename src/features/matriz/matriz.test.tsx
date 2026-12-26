@@ -64,10 +64,10 @@ const detalle = (v: Partial<servicio.VersionMatriz> = {}): servicio.DetalleMatri
 });
 
 // Sin vista la pantalla abre en el resumen; las pruebas de la tabla piden la suya.
-const abrir = (vista = "matriz") =>
+const abrir = (vista = "matriz", accionesEn?: string) =>
   render(
     <RouterProvider
-      router={createMemoryRouter([{ path: "/", element: <MatrizPage base="/api/m" antetitulo="Sistema" /> }], { initialEntries: [`/?vista=${vista}`] })}
+      router={createMemoryRouter([{ path: "/", element: <MatrizPage base="/api/m" antetitulo="Sistema" accionesEn={accionesEn} /> }], { initialEntries: [`/?vista=${vista}`] })}
     />,
   );
 
@@ -144,6 +144,14 @@ describe("matriz valorada", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Marcar ejecutado" }));
     await waitFor(() => expect(mock.registrarEjecucion).toHaveBeenCalledWith("/api/m", "m1", "x1", true));
     expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+  });
+
+  it("desde un control vigente se puede abrir su acción de mejora", async () => {
+    mock.obtenerMatriz.mockResolvedValue(detalle({ estado: "vigente" }));
+    abrir("matriz", "/sgsst/acciones");
+    fireEvent.click(await screen.findByRole("button", { name: "Ruido de la prensa" }));
+    const enlace = await screen.findByRole("link", { name: "Abrir acción" });
+    expect(enlace.getAttribute("href")).toMatch(/^\/sgsst\/acciones\?origen=control_[a-z0-9_]+&id=x1$/);
   });
 
   it("guarda la fila sin enviar ningún resultado", async () => {

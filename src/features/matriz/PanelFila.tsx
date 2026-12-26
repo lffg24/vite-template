@@ -1,5 +1,6 @@
 // Una fila de la matriz: se edita en el borrador; publicada, se consulta, se
 // marca qué controles se hicieron y se ve cómo cambió su nivel.
+import { Link } from "react-router-dom";
 import { useEffect, useState, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 
@@ -489,6 +490,7 @@ export function PanelFilaConsulta({
   metodo,
   fila,
   puedeSeguir,
+  accionesEn,
   alCerrar,
   alCambiar,
 }: {
@@ -499,6 +501,8 @@ export function PanelFilaConsulta({
   fila: FilaMatriz;
   /** Registrar ejecuciones: quien elabora, sobre la versión vigente. */
   puedeSeguir: boolean;
+  /** Ruta de las acciones de mejora; si llega, cada control puede abrir la suya. */
+  accionesEn?: string;
   alCerrar: () => void;
   alCambiar: () => Promise<unknown>;
 }) {
@@ -555,6 +559,11 @@ export function PanelFilaConsulta({
               <div className="flex flex-wrap items-center gap-2">
                 <Pill tono={c.ejecucion?.ejecutado ? "exito" : "atencion"}>{c.ejecucion?.ejecutado ? "Ejecutado" : "Por ejecutar"}</Pill>
                 {c.ejecucion ? <span className="text-xs text-rel-muted">{c.ejecucion.autor}</span> : null}
+                {accionesEn && c.id ? (
+                  <Link className="text-sm font-semibold text-rel-primary underline" to={`${accionesEn}?origen=control_${definicion.codigo}&id=${c.id}`}>
+                    Abrir acción
+                  </Link>
+                ) : null}
                 {puedeSeguir ? (
                   <Button type="button" variant="relOutline" size="sm" disabled={ocupado === c.id} onClick={() => void marcar(c.id!, !c.ejecucion?.ejecutado)}>
                     {c.ejecucion?.ejecutado ? "Volver a pendiente" : "Marcar ejecutado"}

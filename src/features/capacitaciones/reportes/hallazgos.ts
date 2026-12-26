@@ -35,7 +35,7 @@ export function calcularHallazgos({ cumplimiento, evaluaciones }: ReporteCapacit
       titulo: reprobadas === 1 ? "1 evaluación quedó reprobada" : `${reprobadas} evaluaciones quedaron reprobadas`,
       evidencia: `De ${evaluaciones.respondidas} respondidas. No aprobaron y ya no les quedan intentos.`,
       accion: "Ver quiénes",
-      destino: { vista: "evaluaciones", estado: "REPROBADA" },
+      destino: { vista: "personas", estado: "REPROBADA" },
     });
   }
 
@@ -46,7 +46,7 @@ export function calcularHallazgos({ cumplimiento, evaluaciones }: ReporteCapacit
       titulo: `La pregunta más fallada: «${pregunta.enunciado}»`,
       evidencia: `La fallaron ${pregunta.fallos} de ${pregunta.respuestas} en el primer intento (${escribirPorcentaje(pregunta.porcentaje_fallo)}). Curso: ${pregunta.curso}.`,
       accion: "Ver preguntas",
-      destino: { vista: "evaluaciones" },
+      destino: { vista: "preguntas" },
     });
   }
   return salida;
