@@ -99,6 +99,19 @@ function estadoSgsst(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabilita
   });
 }
 
+function estadoLicitaciones(over: Partial<EstadoDeHabilitacion> = {}): EstadoDeHabilitacion {
+  return estado({
+    modulo: "LICITACIONES",
+    banderas: [{
+      clave: "licitaciones.piloto",
+      nombre: "Acceso a Licitaciones",
+      para_que: "Acceso a Licitaciones para esta empresa.",
+      efectiva: false,
+    }],
+    ...over,
+  });
+}
+
 async function elegirEmpresa() {
   render(
     <MemoryRouter>
@@ -120,7 +133,7 @@ beforeEach(() => {
     page_size: 20,
   });
   vi.mocked(obtenerHabilitacion).mockImplementation(async (_id, modulo) =>
-    modulo === "CX" ? estadoCx() : modulo === "GESTION" ? estadoGestion() : modulo === "SGSST" ? estadoSgsst() : estado()
+    modulo === "CX" ? estadoCx() : modulo === "GESTION" ? estadoGestion() : modulo === "SGSST" ? estadoSgsst() : modulo === "LICITACIONES" ? estadoLicitaciones() : estado()
   );
   vi.mocked(obtenerHabilitacionPlataforma).mockImplementation(async (modulo) => ({
     modulo,
@@ -141,6 +154,23 @@ beforeEach(() => {
  * para esta empresa». Habilitarla era SQL a mano.
  */
 describe("Habilitar módulos", () => {
+  it("ofrece Licitaciones y consulta contrato y bandera con el módulo registrado", async () => {
+    await elegirEmpresa();
+    fireEvent.click(screen.getByRole("button", { name: /Licitaciones/ }));
+
+    await vi.waitFor(() => expect(obtenerHabilitacion).toHaveBeenCalledWith("e1", "LICITACIONES"));
+    expect(obtenerHabilitacionPlataforma).toHaveBeenCalledWith("LICITACIONES");
+    expect(await screen.findByText("Acceso a Licitaciones encendido")).toBeInTheDocument();
+    const acceso = screen.getByLabelText("Acceso a Licitaciones para Constructora del Norte");
+    expect(acceso).not.toBeChecked();
+    fireEvent.click(acceso);
+    await vi.waitFor(() => expect(cambiarBandera).toHaveBeenCalledWith("e1", {
+      modulo: "LICITACIONES",
+      clave: "licitaciones.piloto",
+      habilitado: true,
+    }));
+  });
+
   it("separa acceso de empresa, plataforma y permisos personales", async () => {
     await elegirEmpresa();
 

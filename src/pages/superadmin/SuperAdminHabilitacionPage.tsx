@@ -20,7 +20,7 @@
 import { DialogoConfirmacion } from "@/shared/ui/DialogoConfirmacion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, CheckCircle2, Circle, FolderKanban, HardHat, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, FileSearch, FolderKanban, HardHat, Loader2, MessageSquareHeart, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EsqueletoTexto, ZonaCargando } from "@/shared/ui/Esqueleto";
@@ -81,6 +81,14 @@ const MODULOS = [
     // La que abre la estructura de la empresa; las demás funciones se ofrecen abajo.
     banderaPrincipal: "hseq.estructura",
     tituloAcceso: "Estructura organizacional encendida",
+  },
+  {
+    codigo: "LICITACIONES",
+    nombre: "Licitaciones",
+    descripcion: "Oportunidades, documentos, reportes, revisiones y decisiones comerciales.",
+    icono: FileSearch,
+    banderaPrincipal: "licitaciones.piloto",
+    tituloAcceso: "Acceso a Licitaciones encendido",
   },
 ] as const;
 type Modulo = (typeof MODULOS)[number]["codigo"];
