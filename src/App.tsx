@@ -256,19 +256,10 @@ const enrutador = createBrowserRouter(
             </Route>
           </Route>
 
-          {/* Integración aislada: la UI vive en Abril360, los datos y reglas de
-              licitaciones viven en su microservicio. La guarda requiere un
-              permiso explícito; SUPER_ADMIN por sí solo no abre la ruta. */}
-          <Route
-            element={
-              <ProtectedRoute
-                requirePermission={[
-                  "licitaciones.opportunities.view",
-                  "licitaciones.admin",
-                ]}
-              />
-            }
-          >
+          {/* El permiso pertenece a la empresa activa, no al JWT global.
+              El layout comprueba el destino efectivo y la API autoriza cada
+              operación. SUPER_ADMIN por sí solo no abre el módulo. */}
+          <Route element={<ProtectedRoute />}>
             <Route path="/licitaciones" element={<LicitacionesLayout />}>
               <Route index element={<LicitacionesPage />} />
             </Route>
